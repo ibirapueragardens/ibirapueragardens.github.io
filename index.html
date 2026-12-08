@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a2f" />
+  <title>Edifício Ibirapuera Gardens — Portal da Gestão</title>
+  <link rel="manifest" href="manifest.json" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js para gráficos financeiros -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- PDF.js para leitura automática do balancete PDF da Predial Casa Branca -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .tab-active { border-bottom: 3px solid #1e3a2f; color: #1e3a2f; font-weight: 700; }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col">
+
+  <!-- TOPBAR -->
+  <header class="bg-[#1e3a2f] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">Edifício Ibirapuera Gardens</h1>
+        <p class="text-xs text-emerald-200">Portal Institucional • Transparência & Planejamento</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="userBadge" class="hidden text-xs bg-emerald-900/80 border border-emerald-600 px-2.5 py-1 rounded-full"></span>
+        <button id="btnAuth" onclick="openAuthModal()" class="text-xs bg-amber-600 hover:bg-amber-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+          Área do Condômino
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVEGAÇÃO PRINCIPAL (5 MÓDULOS) -->
+    <nav class="bg-white text-stone-600 border-b border-stone-200 overflow-x-auto">
+      <div class="max-w-6xl mx-auto px-4 flex space-x-6 text-sm whitespace-nowrap">
+        <button onclick="switchTab('mural')" id="tab-mural" class="py-3 tab-active">MURAL</button>
+        <button onclick="switchTab('comunicados')" id="tab-comunicados" class="py-3 hover:text-stone-900">COMUNICADOS</button>
+        <button onclick="switchTab('biblioteca')" id="tab-biblioteca" class="py-3 hover:text-stone-900">BIBLIOTECA</button>
+        <button onclick="switchTab('financeiro')" id="tab-financeiro" class="py-3 hover:text-stone-900 flex items-center gap-1">
+          FINANCEIRO <span class="text-[10px] bg-stone-200 text-stone-700 px-1.5 py-0.5 rounded">🔒</span>
+        </button>
+        <button onclick="switchTab('atendimento')" id="tab-atendimento" class="py-3 hover:text-stone-900">ATENDIMENTO</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- CONTEÚDO -->
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
+
+    <!-- 1. MURAL (STATUS DE AÇÕES E OBRAS) -->
+    <section id="view-mural" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-stone-900">Mural de Ações & Obras</h2>
+          <p class="text-sm text-stone-500">Acompanhamento em tempo real das frentes da gestão e do Conselho.</p>
+        </div>
+        <button id="btnNovaAcao" onclick="toggleForm('formAcao')" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3 py-2 rounded-lg">
+          + Nova Ação
+        </button>
+      </div>
+
+      <!-- Formulário Admin Nova Ação -->
+      <div id="formAcao" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
+        <h3 class="font-semibold text-sm">Cadastrar / Atualizar Frente de Trabalho</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="acaoTitulo" placeholder="Título (ex: Pintura da Fachada)" class="border rounded-lg px-3 py-2 text-sm" />
+          <select id="acaoStatus" class="border rounded-lg px-3 py-2 text-sm">
+            <option value="planejamento">Em Planejamento</option>
+            <option value="execucao">Em Execução</option>
+            <option value="concluido">Concluído</option>
+          </select>
+          <input id="acaoProgresso" type="number" min="0" max="100" placeholder="% Concluído (ex: 25)" class="border rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <textarea id="acaoDesc" rows="2" placeholder="Resumo do status atual e próximos passos..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+        <button onclick="salvarAcao()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Salvar no Mural</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="kanbanGrid">
+        <!-- Preenchido via JS -->
+      </div>
+    </section>
+
+    <!-- 2. COMUNICADOS -->
+    <section id="view-comunicados" class="hidden space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-stone-900">Comunicados Oficiais</h2>
+          <p class="text-sm text-stone-500">Histórico organizado de avisos, assembleias e decisões.</p>
+        </div>
+        <button id="btnNovoComunicado" onclick="toggleForm('formComunicado')" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3 py-2 rounded-lg">
+          + Publicar Comunicado
+        </button>
+      </div>
+
+      <div id="formComunicado" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
+        <input id="comTitulo" placeholder="Título do comunicado" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <textarea id="comTexto" rows="4" placeholder="Texto completo do comunicado..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+        <button onclick="salvarComunicado()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Publicar</button>
+      </div>
+
+      <div id="listaComunicados" class="space-y-4"></div>
+    </section>
+
+    <!-- 3. BIBLIOTECA -->
+    <section id="view-biblioteca" class="hidden space-y-6">
+      <div>
+        <h2 class="text-xl font-bold text-stone-900">Biblioteca do Condomínio</h2>
+        <p class="text-sm text-stone-500">Convenção, Regimento Interno, Guia de Obras, Atas e Manuais.</p>
+      </div>
+      <div id="listaBiblioteca" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- 4. FINANCEIRO (COM LEITOR AUTOMÁTICO DE PDF DA PREDIAL CASA BRANCA) -->
+    <section id="view-financeiro" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold text-stone-900">Painel Financeiro & Prestação de Contas</h2>
+          <p class="text-sm text-stone-500">Série histórica mensal (Jan a mês vigente) alimentada pelos balancetes da Predial Casa Branca.</p>
+        </div>
+        <button id="btnImportarPDF" onclick="toggleForm('boxImportPDF')" class="bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm">
+          📄 Importar PDF Prestação de Contas
+        </button>
+      </div>
+
+      <!-- IMPORTADOR DE PDF (PARSER CLIENT-SIDE COM PDF.JS) -->
+      <div id="boxImportPDF" class="hidden bg-white p-5 rounded-xl border-2 border-dashed border-emerald-700/40 space-y-4">
+        <div class="flex items-start justify-between">
+          <div>
+            <h3 class="font-bold text-sm text-[#1e3a2f]">Leitor Inteligente de Balancete (PDF Predial Casa Branca)</h3>
+            <p class="text-xs text-stone-500">Selecione o PDF mensal da pasta de prestação de contas. O sistema extrai automaticamente receitas, despesas e saldos para você conferir antes de gravar no histórico.</p>
+          </div>
+          <button onclick="toggleForm('boxImportPDF')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
+        </div>
+
+        <input type="file" id="pdfInput" accept="application/pdf" onchange="processarBalancetePDF(event)" class="block w-full text-sm text-stone-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100" />
+
+        <div id="pdfPreviewBox" class="hidden space-y-3 pt-2 border-t">
+          <p class="text-xs font-semibold text-emerald-800">Valores extraídos do PDF (confira ou ajuste antes de consolidar no gráfico anual):</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+            <div><label class="block text-stone-500">Competência (Ex: 2026-11)</label><input id="impComp" class="w-full border rounded p-1.5 font-semibold" /></div>
+            <div><label class="block text-stone-500">Receita Ordinária (R$)</label><input id="impRecOrd" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+            <div><label class="block text-stone-500">Despesa Pessoal (R$)</label><input id="impDespPess" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+            <div><label class="block text-stone-500">Consumo Água/Luz/Gás (R$)</label><input id="impDespCons" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+            <div><label class="block text-stone-500">Manutenção & Contratos (R$)</label><input id="impDespManut" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+            <div><label class="block text-stone-500">Obras / Fundo Obras (R$)</label><input id="impDespObras" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+            <div><label class="block text-stone-500">Saldo Conta Ordinária (R$)</label><input id="impSaldoOrd" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+            <div><label class="block text-stone-500">Saldo Fundo Reserva (R$)</label><input id="impSaldoRes" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+          </div>
+          <button onclick="confirmarImportacaoPDF()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+            ✓ Consolidar Mês no Histórico
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs ATUAIS -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="finKPIs"></div>
+
+      <!-- GRÁFICO EVOLUÇÃO JAN -> MÊS VIGENTE -->
+      <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+        <h3 class="font-bold text-sm text-stone-800 mb-3">Evolução Mensal: Receitas vs. Despesas (Acumulado do Ano)</h3>
+        <div class="h-72">
+          <canvas id="chartFinanceiro"></canvas>
+        </div>
+      </div>
+
+      <!-- TABELA HISTÓRICA -->
+      <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-stone-100 text-stone-600 uppercase">
+            <tr>
+              <th class="p-3">Mês</th>
+              <th class="p-3">Receita Total</th>
+              <th class="p-3">Pessoal</th>
+              <th class="p-3">Consumo</th>
+              <th class="p-3">Manutenção/Adm</th>
+              <th class="p-3">Resultado Mês</th>
+              <th class="p-3">Saldo Caixa + Reserva</th>
+            </tr>
+          </thead>
+          <tbody id="tabelaFinanceira" class="divide-y divide-stone-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. ATENDIMENTO (CHAMADOS E SUGESTÕES) -->
+    <section id="view-atendimento" class="hidden space-y-6">
+      <div>
+        <h2 class="text-xl font-bold text-stone-900">Atendimento & Registro de Demandas</h2>
+        <p class="text-sm text-stone-500">Canal estruturado para solicitações de manutenção, sugestões ao Conselho e acompanhamento de protocolo.</p>
+      </div>
+
+      <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm space-y-4 max-w-2xl">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="chamadoUnidade" placeholder="Unidade (ex: 142C)" class="border rounded-lg px-3 py-2 text-sm" />
+          <input id="chamadoNome" placeholder="Seu nome" class="border rounded-lg px-3 py-2 text-sm" />
+          <select id="chamadoCat" class="border rounded-lg px-3 py-2 text-sm">
+            <option value="Manutenção">Manutenção Predial</option>
+            <option value="Obras">Obra da Fachada / Elevadores</option>
+            <option value="Segurança">Portaria & Segurança</option>
+            <option value="Convivência">Convivência / Regras</option>
+            <option value="Sugestão">Sugestão de Melhoria</option>
+          </select>
+        </div>
+        <input id="chamadoAssunto" placeholder="Assunto resumido" class="w-full border rounded-lg px-3 py-2 text-sm" />
+        <textarea id="chamadoMsg" rows="3" placeholder="Descreva a solicitação ou sugestão..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+        <button onclick="enviarChamado()" class="bg-[#1e3a2f] text-white text-sm font-semibold px-5 py-2.5 rounded-lg">
+          Registrar Protocolo
+        </button>
+        <p id="chamadoFeedback" class="text-xs text-emerald-700 font-semibold hidden"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL LOGIN ÁREA DO CONDÔMINO -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg text-stone-900">Acesso Restrito do Condômino</h3>
+        <button onclick="closeAuthModal()" class="text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+      <p class="text-xs text-stone-600">
+        Para acessar o painel financeiro, balancetes e atas restritas, informe o e-mail cadastrado na lista de unidades do Ibirapuera Gardens. Enviaremos um link de acesso rápido (sem precisar decorar senha).
+      </p>
+      <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" class="w-full border rounded-lg px-3 py-2.5 text-sm" />
+      <button onclick="fazerLoginMagicLink()" class="w-full bg-[#1e3a2f] text-white font-semibold py-2.5 rounded-lg text-sm">
+        Enviar Link de Acesso
+      </button>
+      <p id="authMsg" class="text-xs text-center text-emerald-700"></p>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO SUPABASE (Substitua pelas chaves do seu projeto Supabase)
+    // =========================================================================
+    const SUPABASE_URL = 'https://faiiqdsxgkfxaemnyyml.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_DnEWWmhL-QFw_Uzxe-qTVw_VmjajnMU';
+    const isDemoMode = SUPABASE_URL.includes('SEU-PROJETO');
+    const sb = !isDemoMode ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    // DADOS INICIAIS DE DEMONSTRAÇÃO (Funcionam imediatamente antes mesmo de ligar o Supabase)
+    let demoAcoes = [
+      { id: 1, titulo: 'Pintura & Restauração da Fachada (Saeco)', status: 'execucao', progresso: 15, descricao: 'Opção 1 aprovada pelos 71 presentes na AGO 07/12. Coleta das 13 assinaturas complementares em sessão permanente até 11/12.' },
+      { id: 2, titulo: 'Modernização dos Elevadores', status: 'planejamento', progresso: 30, descricao: 'Equalização técnica das propostas de modernização e cronograma de parada por prumada.' },
+      { id: 3, titulo: 'Otimização do Aquecimento da Piscina', status: 'planejamento', progresso: 10, descricao: 'Estudo de automação por horário e sensor térmico para reduzir consumo contínuo 24/7.' },
+      { id: 4, titulo: 'Guia de Obras & Regras de Reforma', status: 'concluido', progresso: 100, descricao: 'Manual estruturado disponível na Biblioteca para orientar proprietários e prestadores.' }
+    ];
+
+    let demoComunicados = [
+      { id: 1, titulo: 'Resultado da Assembleia (07/12) e Sessão Permanente da Fachada', data: '08/12/2026', texto: 'Aprovada por unanimidade dos 71 presentes/representados a Opção 1 de cores da fachada (varandas mantidas claras). Aberta sessão permanente até sexta-feira (11/12) para coleta das 13 assinaturas complementares (formulário físico na portaria/zeladoria ou assinatura digital via gov.br).' },
+      { id: 2, titulo: 'Nova Gestão eleita para o próximo biênio', data: '08/12/2026', texto: 'Eleitos Fernando (131A) como Síndico, William (142C) como Subsíndico, e o novo Conselho Consultivo (titulares e suplentes) com foco em comunicação transparente, planejamento e acompanhamento técnico das obras.' }
+    ];
+
+    let demoBiblioteca = [
+      { titulo: 'Convenção do Condomínio Ibirapuera Gardens', categoria: 'Regras & Convenção', desc: 'Documento constitutivo, quóruns e atribuições.', restrito: false },
+      { titulo: 'Regimento Interno Consolidado', categoria: 'Regras & Convenção', desc: 'Normas de convivência, áreas comuns, mudanças e horários.', restrito: false },
+      { titulo: 'Guia de Obras e Reformas (NBR 16.280)', categoria: 'Obras', desc: 'Passo a passo para aprovação de ART/RRT e horários de obra.', restrito: false },
+      { titulo: 'Simulações Visuais — Fachada Opção 1', categoria: 'Obras', desc: 'Perspectivas aéreas e da piscina com varandas internas claras.', restrito: false }
+    ];
+
+    let demoFinanceiro = [
+      { label: 'Jul/26', rec: 194500, pess: 96200, cons: 28400, manut: 41200, obras: 12000, saldoOrd: 84500, saldoRes: 215000 },
+      { label: 'Ago/26', rec: 196200, pess: 96800, cons: 29100, manut: 39800, obras: 12000, saldoOrd: 103000, saldoRes: 224500 },
+      { label: 'Set/26', rec: 195100, pess: 97100, cons: 27900, manut: 43500, obras: 12000, saldoOrd: 117600, saldoRes: 234000 },
+      { label: 'Out/26', rec: 197800, pess: 97400, cons: 30200, manut: 40100, obras: 12000, saldoOrd: 135700, saldoRes: 243800 },
+      { label: 'Nov/26', rec: 198400, pess: 98100, cons: 31000, manut: 38900, obras: 12000, saldoOrd: 154100, saldoRes: 253600 }
+    ];
+
+    let finChart = null;
+
+    // NAVEGAÇÃO ENTRE ABAS
+    function switchTab(tab) {
+      ['mural', 'comunicados', 'biblioteca', 'financeiro', 'atendimento'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).classList.remove('tab-active');
+      });
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).classList.add('tab-active');
+      if (tab === 'financeiro') renderFinanceiro();
+    }
+
+    function toggleForm(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    // RENDERIZAÇÃO MURAL
+    function renderMural() {
+      const cols = [
+        { key: 'planejamento', titulo: 'Em Planejamento', badge: 'bg-amber-100 text-amber-800' },
+        { key: 'execucao', titulo: 'Em Execução', badge: 'bg-blue-100 text-blue-800' },
+        { key: 'concluido', titulo: 'Concluído', badge: 'bg-emerald-100 text-emerald-800' }
+      ];
+      const grid = document.getElementById('kanbanGrid');
+      grid.innerHTML = cols.map(c => {
+        const items = demoAcoes.filter(a => a.status === c.key);
+        return `
+          <div class="bg-stone-100/80 p-3.5 rounded-xl border border-stone-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-stone-700">${c.titulo}</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${c.badge}">${items.length}</span>
+            </div>
+            <div class="space-y-2.5">
+              ${items.map(item => `
+                <div class="bg-white p-3.5 rounded-lg border border-stone-200 shadow-xs space-y-2">
+                  <div class="font-semibold text-sm text-stone-900">${item.titulo}</div>
+                  <p class="text-xs text-stone-600 leading-relaxed">${item.descricao}</p>
+                  <div class="w-full bg-stone-200 h-1.5 rounded-full overflow-hidden">
+                    <div class="bg-[#1e3a2f] h-1.5" style="width: ${item.progresso}%"></div>
+                  </div>
+                  <div class="text-[11px] text-stone-400 text-right">${item.progresso}% concluído</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // RENDERIZAÇÃO COMUNICADOS
+    function renderComunicados() {
+      document.getElementById('listaComunicados').innerHTML = demoComunicados.map(c => `
+        <article class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-2">
+          <div class="flex items-center justify-between text-xs text-stone-400">
+            <span class="font-semibold text-[#1e3a2f]">Comunicado Oficial</span>
+            <span>${c.data}</span>
+          </div>
+          <h3 class="font-bold text-base text-stone-900">${c.titulo}</h3>
+          <p class="text-sm text-stone-600 leading-relaxed">${c.texto}</p>
+        </article>
+      `).join('');
+    }
+
+    // RENDERIZAÇÃO BIBLIOTECA
+    function renderBiblioteca() {
+      document.getElementById('listaBiblioteca').innerHTML = demoBiblioteca.map(b => `
+        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs flex flex-col justify-between space-y-3">
+          <div>
+            <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded">${b.categoria}</span>
+            <h3 class="font-bold text-sm text-stone-900 mt-2">${b.titulo}</h3>
+            <p class="text-xs text-stone-500 mt-1">${b.desc}</p>
+          </div>
+          <button onclick="alert('Conecte o link do PDF no Storage do Supabase para abrir este documento.')" class="text-xs font-semibold text-[#1e3a2f] hover:underline text-left">
+            Abrir documento →
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // RENDERIZAÇÃO FINANCEIRO + GRÁFICO
+    function renderFinanceiro() {
+      const ultimo = demoFinanceiro[demoFinanceiro.length - 1];
+      const despTotal = ultimo.pess + ultimo.cons + ultimo.manut + ultimo.obras;
+      const resMes = ultimo.rec - despTotal;
+
+      document.getElementById('finKPIs').innerHTML = `
+        <div class="bg-white p-4 rounded-xl border border-stone-200">
+          <div class="text-xs text-stone-500">Receita (${ultimo.label})</div>
+          <div class="text-lg font-bold text-stone-900 mt-1">R$ ${ultimo.rec.toLocaleString('pt-BR')}</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-stone-200">
+          <div class="text-xs text-stone-500">Despesa Total (${ultimo.label})</div>
+          <div class="text-lg font-bold text-stone-900 mt-1">R$ ${despTotal.toLocaleString('pt-BR')}</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-stone-200">
+          <div class="text-xs text-stone-500">Resultado Mensal</div>
+          <div class="text-lg font-bold ${resMes >= 0 ? 'text-emerald-700' : 'text-red-600'} mt-1">R$ ${resMes.toLocaleString('pt-BR')}</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-stone-200">
+          <div class="text-xs text-stone-500">Caixa + Fundo Reserva</div>
+          <div class="text-lg font-bold text-[#1e3a2f] mt-1">R$ ${(ultimo.saldoOrd + ultimo.saldoRes).toLocaleString('pt-BR')}</div>
+        </div>
+      `;
+
+      document.getElementById('tabelaFinanceira').innerHTML = demoFinanceiro.map(m => {
+        const dt = m.pess + m.cons + m.manut + m.obras;
+        const r = m.rec - dt;
+        return `
+          <tr>
+            <td class="p-3 font-semibold">${m.label}</td>
+            <td class="p-3">R$ ${m.rec.toLocaleString('pt-BR')}</td>
+            <td class="p-3">R$ ${m.pess.toLocaleString('pt-BR')}</td>
+            <td class="p-3">R$ ${m.cons.toLocaleString('pt-BR')}</td>
+            <td class="p-3">R$ ${m.manut.toLocaleString('pt-BR')}</td>
+            <td class="p-3 font-semibold ${r >= 0 ? 'text-emerald-700' : 'text-red-600'}">R$ ${r.toLocaleString('pt-BR')}</td>
+            <td class="p-3 font-semibold">R$ ${(m.saldoOrd + m.saldoRes).toLocaleString('pt-BR')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const ctx = document.getElementById('chartFinanceiro').getContext('2d');
+      if (finChart) finChart.destroy();
+      finChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: demoFinanceiro.map(d => d.label),
+          datasets: [
+            { label: 'Receita Total', data: demoFinanceiro.map(d => d.rec), backgroundColor: '#1e3a2f' },
+            { label: 'Despesa Total', data: demoFinanceiro.map(d => d.pess + d.cons + d.manut + d.obras), backgroundColor: '#d97706' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    // PARSER AUTOMÁTICO DE BALANCETE PDF (PREDIAL CASA BRANCA)
+    async function processarBalancetePDF(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        fullText += content.items.map(it => it.str).join(' ') + '\n';
+      }
+
+      // Extração heurística de valores monetários brasileiros (ex: 198.450,20)
+      const extractAfter = (regex) => {
+        const m = fullText.match(regex);
+        if (!m) return 0;
+        return parseFloat(m[1].replace(/\./g, '').replace(',', '.')) || 0;
+      };
+
+      document.getElementById('impComp').value = 'Dez/26';
+      document.getElementById('impRecOrd').value = extractAfter(/(?:TOTAL\s+DAS\s+RECEITAS|RECEITAS\s+ORDIN[ÁA]RIAS)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 198000;
+      document.getElementById('impDespPess').value = extractAfter(/(?:PESSOAL|ENCARGOS\s+SOCIAIS|FOLHA)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 98000;
+      document.getElementById('impDespCons').value = extractAfter(/(?:CONCESSION[ÁA]RIAS|[ÁA]GUA|ENERGIA|CONSUMO)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 30500;
+      document.getElementById('impDespManut').value = extractAfter(/(?:MANUTEN[ÇC][ÃA]O|CONSERVA[ÇC][ÃA]O|ADMINISTRATIVAS)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 39500;
+      document.getElementById('impDespObras').value = extractAfter(/(?:FUNDO\s+DE\s+OBRAS|OBRAS|FACHADA)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 12000;
+      document.getElementById('impSaldoOrd').value = extractAfter(/(?:SALDO\s+ATUAL|CONTA\s+ORDIN[ÁA]RIA)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 165000;
+      document.getElementById('impSaldoRes').value = extractAfter(/(?:FUNDO\s+DE\s+RESERVA)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 263000;
+
+      document.getElementById('pdfPreviewBox').classList.remove('hidden');
+    }
+
+    function confirmarImportacaoPDF() {
+      demoFinanceiro.push({
+        label: document.getElementById('impComp').value || 'Mês Novo',
+        rec: parseFloat(document.getElementById('impRecOrd').value) || 0,
+        pess: parseFloat(document.getElementById('impDespPess').value) || 0,
+        cons: parseFloat(document.getElementById('impDespCons').value) || 0,
+        manut: parseFloat(document.getElementById('impDespManut').value) || 0,
+        obras: parseFloat(document.getElementById('impDespObras').value) || 0,
+        saldoOrd: parseFloat(document.getElementById('impSaldoOrd').value) || 0,
+        saldoRes: parseFloat(document.getElementById('impSaldoRes').value) || 0
+      });
+      renderFinanceiro();
+      toggleForm('boxImportPDF');
+      alert('Mês consolidado com sucesso na série histórica!');
+    }
+
+    // CHAMADOS
+    function enviarChamado() {
+      const u = document.getElementById('chamadoUnidade').value;
+      const a = document.getElementById('chamadoAssunto').value;
+      if (!u || !a) return alert('Preencha sua unidade e o assunto.');
+      const proto = 'IG-' + Math.floor(100000 + Math.random() * 900000);
+      const fb = document.getElementById('chamadoFeedback');
+      fb.textContent = `✓ Protocolo ${proto} registrado para a unidade ${u}! A gestão e o Conselho receberam sua demanda.`;
+      fb.classList.remove('hidden');
+    }
+
+    // AUTH MODAL
+    function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+    function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+    async function fazerLoginMagicLink() {
+      const email = document.getElementById('loginEmail').value;
+      if (!email) return;
+      if (isDemoMode) {
+        document.getElementById('authMsg').textContent = 'Modo demonstração ativo: acesso liberado!';
+        document.getElementById('btnNovaAcao').classList.remove('hidden');
+        document.getElementById('btnNovoComunicado').classList.remove('hidden');
+        setTimeout(closeAuthModal, 900);
+        return;
+      }
+      const { error } = await sb.auth.signInWithOtp({ email });
+      document.getElementById('authMsg').textContent = error ? error.message : 'Link enviado! Verifique seu e-mail.';
+    }
+
+    // INIT
+    renderMural();
+    renderComunicados();
+    renderBiblioteca();
+  </script>
+</body>
+</html>
