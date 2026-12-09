@@ -3,591 +3,308 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1e3a2f" />
-  <title>Edifício Ibirapuera Gardens — Portal da Gestão</title>
-  <link rel="manifest" href="manifest.json" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .tab-active { border-bottom: 3px solid #1e3a2f; color: #1e3a2f; font-weight: 700; }
-  </style>
+  <title>Condomínio Edifício IBIRAPUERA GARDENS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col">
-
-  <!-- TOPBAR -->
-  <header class="bg-[#1e3a2f] text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div>
-        <h1 class="text-lg font-bold tracking-tight">Edifício Ibirapuera Gardens</h1>
-        <p class="text-xs text-emerald-200">Portal Institucional • Transparência & Planejamento</p>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-sub">Condomínio Edifício</span>
+        <h1 class="brand-title">IBIRAPUERA GARDENS</h1>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="userBadge" class="hidden text-xs bg-emerald-900/80 border border-emerald-500 px-2.5 py-1 rounded-full"></span>
-        <button id="btnAuth" onclick="openAuthModal()" class="text-xs bg-amber-600 hover:bg-amber-500 text-white font-semibold px-3 py-1.5 rounded-lg transition">
-          Área do Condômino
-        </button>
-        <button id="btnLogout" onclick="fazerLogout()" class="hidden text-xs bg-stone-700 hover:bg-stone-600 text-white px-2.5 py-1.5 rounded-lg transition">
-          Sair
-        </button>
+      <div class="auth-box" id="authBox">
+        <span id="userStatus" class="status-pill">Visitante</span>
+        <button id="btnOpenLogin" class="btn btn-outline">Entrar (Morador / Gestão)</button>
+        <button id="btnLogout" class="btn btn-ghost hidden">Sair</button>
       </div>
     </div>
-
-    <!-- NAVEGAÇÃO PRINCIPAL -->
-    <nav class="bg-white text-stone-600 border-b border-stone-200 overflow-x-auto">
-      <div class="max-w-6xl mx-auto px-4 flex space-x-6 text-sm whitespace-nowrap">
-        <button onclick="switchTab('mural')" id="tab-mural" class="py-3 tab-active">MURAL</button>
-        <button onclick="switchTab('comunicados')" id="tab-comunicados" class="py-3 hover:text-stone-900">COMUNICADOS</button>
-        <button onclick="switchTab('biblioteca')" id="tab-biblioteca" class="py-3 hover:text-stone-900">BIBLIOTECA</button>
-        <button onclick="switchTab('financeiro')" id="tab-financeiro" class="py-3 hover:text-stone-900 flex items-center gap-1">
-          FINANCEIRO <span id="lockIcon" class="text-[10px] bg-stone-200 text-stone-700 px-1.5 py-0.5 rounded">🔒</span>
-        </button>
-        <button onclick="switchTab('atendimento')" id="tab-atendimento" class="py-3 hover:text-stone-900">ATENDIMENTO</button>
+    <nav class="nav-bar">
+      <div class="container nav-inner">
+        <button class="nav-tab active" data-tab="inicio">Início</button>
+        <button class="nav-tab" data-tab="agenda">Agenda do Prédio</button>
+        <button class="nav-tab" data-tab="regulamento">Regulamento</button>
+        <button class="nav-tab" data-tab="condominio">O Condomínio 🔒</button>
+        <button class="nav-tab" data-tab="atendimento">Atendimento</button>
       </div>
     </nav>
   </header>
 
-  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
-
-    <!-- 1. MURAL -->
-    <section id="view-mural" class="space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  <main class="container main-content">
+    <!-- ABA 1: INÍCIO -->
+    <section id="tab-inicio" class="tab-panel active">
+      <div class="hero-card">
         <div>
-          <h2 class="text-xl font-bold text-stone-900">Mural de Ações & Obras</h2>
-          <p class="text-sm text-stone-500">Acompanhamento em tempo real das frentes da gestão e do Conselho.</p>
+          <span class="badge">Portal Oficial • Vila Clementino</span>
+          <h2>Bem-vindo ao portal do Condomínio Edifício <strong>IBIRAPUERA GARDENS</strong></h2>
+          <p>Acompanhe o cronograma de obras e manutenções do edifício, consulte o resumo do regulamento interno, abra protocolos de atendimento e acesse a prestação de contas.</p>
         </div>
-        <button id="btnNovaAcao" onclick="toggleForm('formAcao')" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3 py-2 rounded-lg">
-          + Nova Ação
-        </button>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-jump="atendimento">Abrir Protocolo</button>
+          <button class="btn btn-secondary" data-jump="agenda">Ver Agenda do Prédio</button>
+        </div>
       </div>
 
-      <div id="formAcao" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
-        <h3 class="font-semibold text-sm">Cadastrar / Atualizar Frente de Trabalho</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input id="acaoTitulo" placeholder="Título (ex: Pintura da Fachada)" class="border rounded-lg px-3 py-2 text-sm" />
-          <select id="acaoStatus" class="border rounded-lg px-3 py-2 text-sm">
-            <option value="planejamento">Em Planejamento</option>
-            <option value="execucao">Em Execução</option>
-            <option value="concluido">Concluído</option>
+      <div class="grid-3">
+        <div class="card">
+          <h3>📅 Próximos Eventos</h3>
+          <div id="inicioProximosEventos" class="mini-list"></div>
+          <button class="link-btn" data-jump="agenda">Ver agenda completa →</button>
+        </div>
+        <div class="card">
+          <h3>📘 Regras Rápidas</h3>
+          <ul class="bullet-list">
+            <li><strong>Silêncio:</strong> 22h às 08h.</li>
+            <li><strong>Obras:</strong> Seg a Sex (08h–17h), com ART/RRT.</li>
+            <li><strong>Reservas de áreas:</strong> Livro físico na portaria.</li>
+            <li><strong>Garagem:</strong> Velocidade máxima de 10 km/h.</li>
+          </ul>
+          <button class="link-btn" data-jump="regulamento">Consultar regulamento →</button>
+        </div>
+        <div class="card">
+          <h3>📊 Transparência</h3>
+          <p class="muted">Balancete mensal, fundo de fachada e contatos úteis da zeladoria e administradora.</p>
+          <div class="kpi-preview">
+            <span>Saldo Total (Out/2026)</span>
+            <strong>R$ 681.414,33</strong>
+          </div>
+          <button class="link-btn" data-jump="condominio">Acessar área do morador 🔒 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: AGENDA DO PRÉDIO -->
+    <section id="tab-agenda" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Agenda do Prédio</h2>
+          <p class="muted">Cronograma de obras, manutenções preventivas, paradas programadas e assembleias. <em>(Reservas de Salão de Festas e Churrasqueira permanecem no livro físico na portaria.)</em></p>
+        </div>
+        <div class="filter-group">
+          <select id="filtroCategoriaAgenda" class="input">
+            <option value="todas">Todas as categorias</option>
+            <option value="Obra">Obra</option>
+            <option value="Manutenção">Manutenção</option>
+            <option value="Parada Programada">Parada Programada</option>
+            <option value="Assembleia">Assembleia</option>
+            <option value="Aviso Geral">Aviso Geral</option>
           </select>
-          <input id="acaoProgresso" type="number" min="0" max="100" placeholder="% Concluído (ex: 25)" class="border rounded-lg px-3 py-2 text-sm" />
         </div>
-        <textarea id="acaoDesc" rows="2" placeholder="Resumo do status atual e próximos passos..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
-        <button onclick="salvarAcao()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Salvar no Mural</button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="kanbanGrid"></div>
-    </section>
-
-    <!-- 2. COMUNICADOS -->
-    <section id="view-comunicados" class="hidden space-y-6">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-xl font-bold text-stone-900">Comunicados Oficiais</h2>
-          <p class="text-sm text-stone-500">Histórico organizado de avisos, assembleias e decisões.</p>
-        </div>
-        <button id="btnNovoComunicado" onclick="toggleForm('formComunicado')" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3 py-2 rounded-lg">
-          + Publicar Comunicado
-        </button>
-      </div>
-
-      <div id="formComunicado" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
-        <input id="comTitulo" placeholder="Título do comunicado" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <textarea id="comTexto" rows="4" placeholder="Texto completo do comunicado..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
-        <button onclick="salvarComunicado()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Publicar</button>
-      </div>
-
-      <div id="listaComunicados" class="space-y-4"></div>
-    </section>
-
-    <!-- 3. BIBLIOTECA -->
-    <section id="view-biblioteca" class="hidden space-y-6">
-      <div>
-        <h2 class="text-xl font-bold text-stone-900">Biblioteca do Condomínio</h2>
-        <p class="text-sm text-stone-500">Convenção, Regimento Interno, Guia de Obras, Atas e Manuais.</p>
-      </div>
-      <div id="listaBiblioteca" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </section>
-
-    <!-- 4. FINANCEIRO (BLOQUEADO ANTES DO LOGIN) -->
-    <section id="view-financeiro" class="hidden space-y-6">
-
-      <!-- TELA DE BLOQUEIO PARA VISITANTES NÃO LOGADOS -->
-      <div id="finLockedBox" class="bg-white p-8 rounded-2xl border border-stone-200 shadow-sm text-center max-w-lg mx-auto space-y-4 my-8">
-        <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto text-xl">🔒</div>
-        <h2 class="text-lg font-bold text-stone-900">Acesso Restrito aos Condôminos</h2>
-        <p class="text-sm text-stone-600 leading-relaxed">
-          Por segurança e privacidade do condomínio, os balancetes mensais, saldos de conta e contratos são visíveis apenas para proprietários e moradores cadastrados.
-        </p>
-        <button onclick="openAuthModal()" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition">
-          Entrar com meu E-mail Cadastrado
-        </button>
-      </div>
-
-      <!-- CONTEÚDO REAL (EXIBIDO APENAS APÓS LOGIN AUTORIZADO) -->
-      <div id="finUnlockedContent" class="hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- Painel exclusivo para Síndico / Conselho / Zeladoria -->
+      <div id="adminAgendaBox" class="card admin-panel hidden">
+        <h3>➕ Cadastrar Novo Evento no Prédio</h3>
+        <form id="formNovoEvento" class="form-grid">
           <div>
-            <h2 class="text-xl font-bold text-stone-900">Painel Financeiro & Prestação de Contas</h2>
-            <p class="text-sm text-stone-500">Série histórica mensal (Jan a mês vigente) alimentada pelos balancetes da Predial Casa Branca.</p>
+            <label>Título do Evento *</label>
+            <input type="text" id="evTitulo" class="input" placeholder="Ex: Obra no piso elevado da garagem" required />
           </div>
-          <button id="btnImportarPDF" onclick="toggleForm('boxImportPDF')" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm">
-            📄 Importar PDF Prestação de Contas
-          </button>
+          <div>
+            <label>Categoria *</label>
+            <select id="evCategoria" class="input" required>
+              <option value="Obra">Obra</option>
+              <option value="Manutenção">Manutenção</option>
+              <option value="Parada Programada">Parada Programada</option>
+              <option value="Assembleia">Assembleia</option>
+              <option value="Aviso Geral">Aviso Geral</option>
+            </select>
+          </div>
+          <div>
+            <label>Data Início *</label>
+            <input type="date" id="evDataInicio" class="input" required />
+          </div>
+          <div>
+            <label>Data Fim</label>
+            <input type="date" id="evDataFim" class="input" />
+          </div>
+          <div>
+            <label>Horário / Turno</label>
+            <input type="text" id="evHorario" class="input" placeholder="Ex: 08h00 às 17h00" />
+          </div>
+          <div>
+            <label>Local / Impacto</label>
+            <input type="text" id="evLocal" class="input" placeholder="Ex: Elevador Social / Subsolo 1" />
+          </div>
+          <div class="span-2">
+            <label>Descrição / Orientações aos Moradores *</label>
+            <textarea id="evDescricao" class="input" rows="2" placeholder="Detalhes da intervenção, interdições ou recomendações..." required></textarea>
+          </div>
+          <div class="span-2 align-right">
+            <button type="submit" class="btn btn-primary">Publicar na Agenda</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="listaEventosAgenda" class="events-list"></div>
+    </section>
+
+    <!-- ABA 3: REGULAMENTO -->
+    <section id="tab-regulamento" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Resumo do Regulamento Interno</h2>
+          <p class="muted">Consulta rápida às normas de convivência, horários e utilização das áreas comuns.</p>
+        </div>
+        <input type="search" id="buscaRegulamento" class="input search-input" placeholder="Buscar tema (ex: piscina, obra, pet, garagem)..." />
+      </div>
+      <div id="gridRegulamento" class="grid-2"></div>
+    </section>
+
+    <!-- ABA 4: O CONDOMÍNIO (PROTEGIDO) -->
+    <section id="tab-condominio" class="tab-panel">
+      <div id="condominioGate" class="gate-card">
+        <h3>🔒 Área Restrita aos Moradores</h3>
+        <p>Faça login com sua unidade para acessar a Prestação de Contas, documentos internos e contatos úteis.</p>
+        <button class="btn btn-primary" onclick="openLoginModal()">Fazer Login</button>
+      </div>
+
+      <div id="condominioConteudo" class="hidden">
+        <div class="section-header">
+          <div>
+            <h2>O Condomínio — Transparência & Gestão</h2>
+            <p class="muted">Demonstrativo financeiro (Outubro/2026) e contatos operacionais.</p>
+          </div>
         </div>
 
-        <div id="boxImportPDF" class="hidden bg-white p-5 rounded-xl border-2 border-dashed border-emerald-700/40 space-y-4">
-          <div class="flex items-start justify-between">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Saldo Total Disponível</span>
+            <strong class="kpi-value">R$ 681.414,33</strong>
+            <span class="kpi-sub">Posição consolidada Out/2026</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Fundo Recuperação de Fachada</span>
+            <strong class="kpi-value">R$ 262.184,44</strong>
+            <span class="kpi-sub">Conta reserva específica</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Conta Ordinária / Reserva</span>
+            <strong class="kpi-value">R$ 419.229,89</strong>
+            <span class="kpi-sub">Custeio e fundo de reserva</span>
+          </div>
+        </div>
+
+        <div class="grid-2 mt-20">
+          <div class="card">
+            <h3>📑 Documentos & Atas</h3>
+            <ul class="doc-list">
+              <li><span>Balancete Analítico — Outubro/2026</span><span class="tag">PDF</span></li>
+              <li><span>Resumo do Regulamento Interno</span><span class="tag">PDF</span></li>
+              <li><span>Guia de Obras e Reformas nas Unidades</span><span class="tag">PDF</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>📞 Contatos Úteis</h3>
+            <ul class="bullet-list">
+              <li><strong>Portaria 24h:</strong> Interfone 91 / (11) 5555-0101</li>
+              <li><strong>Zeladoria:</strong> Seg a Sex (08h–17h) — Interfone 92</li>
+              <li><strong>Administradora (Predial Casa Branca):</strong> atendimento@predialcasabranca.com.br</li>
+              <li><strong>Emergência Elevadores (Atlas/Otis):</strong> Plantão 24h na portaria</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 5: ATENDIMENTO (HÍBRIDO) -->
+    <section id="tab-atendimento" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Central de Atendimento</h2>
+          <p class="muted">Registre solicitações de manutenção, ocorrências ou dúvidas para a zeladoria e administração.</p>
+        </div>
+      </div>
+
+      <div id="bannerAtendimentoDeslogado" class="info-banner">
+        <span>💡 Você pode registrar um chamado agora sem login. Para acompanhar o histórico e ler as respostas da gestão, <strong>faça login com sua unidade</strong>.</span>
+        <button class="btn btn-outline btn-sm" onclick="openLoginModal()">Entrar</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>📝 Novo Protocolo</h3>
+          <form id="formAtendimento" class="form-stack">
+            <div class="form-row-2">
+              <div>
+                <label>Unidade / Apartamento *</label>
+                <input type="text" id="atUnidade" class="input" placeholder="Ex: Apto 42" required />
+              </div>
+              <div>
+                <label>Nome do Solicitante *</label>
+                <input type="text" id="atNome" class="input" placeholder="Seu nome" required />
+              </div>
+            </div>
             <div>
-              <h3 class="font-bold text-sm text-[#1e3a2f]">Leitor Inteligente de Balancete (PDF Predial Casa Branca)</h3>
-              <p class="text-xs text-stone-500">Selecione o PDF mensal da prestação de contas para extrair e conferir os valores antes de gravar.</p>
+              <label>Categoria *</label>
+              <select id="atCategoria" class="input" required>
+                <option value="Manutenção">Manutenção / Reparo</option>
+                <option value="Convivência / Barulho">Convivência / Barulho</option>
+                <option value="Obras / Reformas">Obras / Reformas</option>
+                <option value="Financeiro / Boleto">Financeiro / Boleto</option>
+                <option value="Sugestão / Outros">Sugestão / Outros</option>
+              </select>
             </div>
-            <button onclick="toggleForm('boxImportPDF')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
-          </div>
-
-          <input type="file" id="pdfInput" accept="application/pdf" onchange="processarBalancetePDF(event)" class="block w-full text-sm text-stone-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100" />
-
-          <div id="pdfPreviewBox" class="hidden space-y-3 pt-2 border-t">
-            <p class="text-xs font-semibold text-emerald-800">Valores extraídos do PDF (confira antes de salvar):</p>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div><label class="block text-stone-500">Ano (Ex: 2026)</label><input id="impAno" type="number" value="2026" class="w-full border rounded p-1.5 font-semibold" /></div>
-              <div><label class="block text-stone-500">Mês (1 a 12)</label><input id="impMes" type="number" min="1" max="12" value="12" class="w-full border rounded p-1.5 font-semibold" /></div>
-              <div><label class="block text-stone-500">Rótulo (Ex: Dez/26)</label><input id="impComp" class="w-full border rounded p-1.5 font-semibold" /></div>
-              <div><label class="block text-stone-500">Receita Ordinária (R$)</label><input id="impRecOrd" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
-              <div><label class="block text-stone-500">Despesa Pessoal (R$)</label><input id="impDespPess" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
-              <div><label class="block text-stone-500">Consumo Água/Luz/Gás (R$)</label><input id="impDespCons" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
-              <div><label class="block text-stone-500">Manutenção & Contratos (R$)</label><input id="impDespManut" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
-              <div><label class="block text-stone-500">Obras / Fundo Obras (R$)</label><input id="impDespObras" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
-              <div><label class="block text-stone-500">Saldo Conta Ordinária (R$)</label><input id="impSaldoOrd" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
-              <div><label class="block text-stone-500">Saldo Fundo Reserva (R$)</label><input id="impSaldoRes" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+            <div>
+              <label>Descrição detalhada *</label>
+              <textarea id="atDescricao" class="input" rows="4" placeholder="Descreva o ocorrido, local e horário..." required></textarea>
             </div>
-            <button onclick="confirmarImportacaoPDF()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
-              ✓ Consolidar Mês no Histórico
-            </button>
+            <button type="submit" class="btn btn-primary">Enviar Solicitação</button>
+          </form>
+
+          <!-- Confirmação de Protocolo Gerado -->
+          <div id="protocoloGeradoBox" class="protocol-box hidden">
+            <div class="protocol-header">
+              <span>✅ Protocolo registrado:</span>
+              <strong id="numeroProtocoloGerado">#IG-2026-000</strong>
+            </div>
+            <p id="msgIncentivoLogin" class="protocol-cta">
+              Faça login para acompanhar o andamento e visualizar as respostas deste protocolo.
+              <button class="btn btn-primary btn-sm" onclick="openLoginModal()">Fazer Login Agora</button>
+            </p>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="finKPIs"></div>
-
-        <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
-          <h3 class="font-bold text-sm text-stone-800 mb-3">Evolução Mensal: Receitas vs. Despesas</h3>
-          <div class="h-72"><canvas id="chartFinanceiro"></canvas></div>
-        </div>
-
-        <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-stone-100 text-stone-600 uppercase">
-              <tr>
-                <th class="p-3">Mês</th>
-                <th class="p-3">Receita Total</th>
-                <th class="p-3">Pessoal</th>
-                <th class="p-3">Consumo</th>
-                <th class="p-3">Manutenção/Adm</th>
-                <th class="p-3">Resultado Mês</th>
-                <th class="p-3">Saldo Caixa + Reserva</th>
-              </tr>
-            </thead>
-            <tbody id="tabelaFinanceira" class="divide-y divide-stone-100"></tbody>
-          </table>
+        <div class="card">
+          <h3>📂 Meus Protocolos & Respostas</h3>
+          <div id="historicoLocked" class="locked-placeholder">
+            <p>🔒 O acompanhamento de protocolos e respostas da administração é visível apenas para moradores autenticados.</p>
+            <button class="btn btn-outline" onclick="openLoginModal()">Entrar para ver meus chamados</button>
+          </div>
+          <div id="listaProtocolosUsuario" class="hidden"></div>
         </div>
       </div>
     </section>
-
-    <!-- 5. ATENDIMENTO -->
-    <section id="view-atendimento" class="hidden space-y-6">
-      <div>
-        <h2 class="text-xl font-bold text-stone-900">Atendimento & Registro de Demandas</h2>
-        <p class="text-sm text-stone-500">Canal estruturado para solicitações de manutenção, sugestões ao Conselho e acompanhamento de protocolo.</p>
-      </div>
-
-      <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm space-y-4 max-w-2xl">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input id="chamadoUnidade" placeholder="Unidade (ex: 142C)" class="border rounded-lg px-3 py-2 text-sm" />
-          <input id="chamadoNome" placeholder="Seu nome" class="border rounded-lg px-3 py-2 text-sm" />
-          <select id="chamadoCat" class="border rounded-lg px-3 py-2 text-sm">
-            <option value="Manutenção">Manutenção Predial</option>
-            <option value="Obras">Obra da Fachada / Elevadores</option>
-            <option value="Segurança">Portaria & Segurança</option>
-            <option value="Convivência">Convivência / Regras</option>
-            <option value="Sugestão">Sugestão de Melhoria</option>
-          </select>
-        </div>
-        <input id="chamadoAssunto" placeholder="Assunto resumido" class="w-full border rounded-lg px-3 py-2 text-sm" />
-        <textarea id="chamadoMsg" rows="3" placeholder="Descreva a solicitação ou sugestão..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
-        <button onclick="enviarChamado()" class="bg-[#1e3a2f] text-white text-sm font-semibold px-5 py-2.5 rounded-lg">
-          Registrar Protocolo
-        </button>
-        <p id="chamadoFeedback" class="text-xs text-emerald-700 font-semibold hidden"></p>
-      </div>
-    </section>
-
   </main>
 
-  <!-- MODAL LOGIN -->
-  <div id="authModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
-      <div class="flex justify-between items-center">
-        <h3 class="font-bold text-lg text-stone-900">Acesso Restrito do Condômino</h3>
-        <button onclick="closeAuthModal()" class="text-stone-400 hover:text-stone-700">✕</button>
+  <!-- MODAL DE LOGIN -->
+  <div id="loginModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Acesso ao Portal</h3>
+        <button class="close-btn" onclick="closeLoginModal()">✕</button>
       </div>
-      <p class="text-xs text-stone-600">
-        Informe o e-mail cadastrado na lista de unidades do Ibirapuera Gardens. Enviaremos um link rápido de acesso (sem senha).
-      </p>
-      <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" class="w-full border rounded-lg px-3 py-2.5 text-sm" />
-      <button onclick="fazerLoginMagicLink()" class="w-full bg-[#1e3a2f] text-white font-semibold py-2.5 rounded-lg text-sm">
-        Enviar Link de Acesso
-      </button>
-      <p id="authMsg" class="text-xs text-center text-emerald-700 font-medium"></p>
+      <form id="formLogin" class="form-stack">
+        <div>
+          <label>E-mail cadastrado</label>
+          <input type="email" id="loginEmail" class="input" placeholder="morador@email.com" required />
+        </div>
+        <div>
+          <label>Perfil de Acesso (Demonstração)</label>
+          <select id="loginRole" class="input">
+            <option value="morador">Morador (Apto 42)</option>
+            <option value="admin">Síndico / Conselho / Zeladoria</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">Entrar</button>
+      </form>
     </div>
   </div>
 
-  <script>
-    // =========================================================================
-    // COLE AQUI A SUA CHAVE PÚBLICA (ANON / PUBLISHABLE) DO SUPABASE
-    // =========================================================================
-    const SUPABASE_URL = 'https://faiiqdsxgkfxaemnyyml.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_DnEWWmhL-QFw_Uzxe-qTVw_VmjajnMU';
-
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    let currentUserProfile = null;
-    let finChart = null;
-    let listaFinanceiraReal = [];
-
-    // DADOS PADRÃO ENQUANTO AS TABELAS ESTÃO VAZIAS
-    const fallbackAcoes = [
-      { titulo: 'Pintura & Restauração da Fachada (Saeco)', status: 'execucao', progresso: 15, descricao: 'Opção 1 aprovada pelos 71 presentes na AGO 07/12. Coleta das 13 assinaturas complementares em sessão permanente até 11/12.' },
-      { titulo: 'Modernização dos Elevadores', status: 'planejamento', progresso: 30, descricao: 'Equalização técnica das propostas de modernização e cronograma de parada por prumada.' },
-      { titulo: 'Otimização do Aquecimento da Piscina', status: 'planejamento', progresso: 10, descricao: 'Estudo de automação por horário e sensor térmico para reduzir consumo contínuo 24/7.' },
-      { titulo: 'Guia de Obras & Regras de Reforma', status: 'concluido', progresso: 100, descricao: 'Manual estruturado disponível na Biblioteca para orientar proprietários e prestadores.' }
-    ];
-
-    const fallbackComunicados = [
-      { titulo: 'Resultado da Assembleia (07/12) e Sessão Permanente da Fachada', created_at: '2026-12-08', conteudo: 'Aprovada por unanimidade dos 71 presentes/representados a Opção 1 de cores da fachada (varandas mantidas claras). Aberta sessão permanente até sexta-feira (11/12) para coleta das 13 assinaturas complementares (formulário físico na portaria/zeladoria ou assinatura digital via gov.br).' },
-      { titulo: 'Nova Gestão eleita para o próximo biênio', created_at: '2026-12-08', conteudo: 'Eleitos Fernando (131A) como Síndico, William (142C) como Subsíndico, e o novo Conselho Consultivo (titulares e suplentes) com foco em comunicação transparente, planejamento e acompanhamento técnico das obras.' }
-    ];
-
-    const fallbackBiblioteca = [
-      { titulo: 'Convenção do Condomínio Ibirapuera Gardens', categoria: 'Regras & Convenção', descricao: 'Documento constitutivo, quóruns e atribuições.', arquivo_url: '#' },
-      { titulo: 'Regimento Interno Consolidado', categoria: 'Regras & Convenção', descricao: 'Normas de convivência, áreas comuns, mudanças e horários.', arquivo_url: '#' },
-      { titulo: 'Guia de Obras e Reformas (NBR 16.280)', categoria: 'Obras', descricao: 'Passo a passo para aprovação de ART/RRT e horários de obra.', arquivo_url: '#' }
-    ];
-
-    function switchTab(tab) {
-      ['mural', 'comunicados', 'biblioteca', 'financeiro', 'atendimento'].forEach(t => {
-        document.getElementById('view-' + t).classList.add('hidden');
-        document.getElementById('tab-' + t).classList.remove('tab-active');
-      });
-      document.getElementById('view-' + tab).classList.remove('hidden');
-      document.getElementById('tab-' + tab).classList.add('tab-active');
-      if (tab === 'financeiro') verificarAcessoFinanceiro();
-    }
-
-    function toggleForm(id) { document.getElementById(id).classList.toggle('hidden'); }
-    function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
-    function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
-
-    // VERIFICA SESSÃO E PERFIL NA TABELA unidades_autorizadas
-    async function initAuth() {
-      const { data: { session } } = await sb.auth.getSession();
-      if (session?.user?.email) {
-        const { data: perfilData } = await sb
-          .from('unidades_autorizadas')
-          .select('*')
-          .eq('email', session.user.email)
-          .eq('ativo', true)
-          .maybeSingle();
-
-        if (perfilData) {
-          currentUserProfile = perfilData;
-          document.getElementById('btnAuth').classList.add('hidden');
-          document.getElementById('btnLogout').classList.remove('hidden');
-          const badge = document.getElementById('userBadge');
-          badge.textContent = `Unidade ${perfilData.unidade} (${perfilData.perfil})`;
-          badge.classList.remove('hidden');
-          document.getElementById('lockIcon').textContent = '🔓';
-
-          if (['gestao', 'conselho'].includes(perfilData.perfil)) {
-            document.getElementById('btnNovaAcao').classList.remove('hidden');
-            document.getElementById('btnNovoComunicado').classList.remove('hidden');
-            document.getElementById('btnImportarPDF').classList.remove('hidden');
-          }
-        } else {
-          alert('Seu e-mail autenticou, mas ainda não está vinculado a uma unidade ativa na whitelist do condomínio.');
-          await sb.auth.signOut();
-        }
-      }
-      carregarDadosPublicos();
-    }
-
-    async function fazerLoginMagicLink() {
-      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-      if (!email) return;
-      const { error } = await sb.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: 'https://ibirapueragardens.github.io/' }
-      });
-      document.getElementById('authMsg').textContent = error
-        ? 'Erro: ' + error.message
-        : 'Link enviado! Abra seu e-mail e clique no link para entrar.';
-    }
-
-    async function fazerLogout() {
-      await sb.auth.signOut();
-      window.location.reload();
-    }
-
-    async function carregarDadosPublicos() {
-      // 1. Mural
-      const { data: acoes } = await sb.from('acoes_gestao').select('*').order('updated_at', { ascending: false });
-      renderMural(acoes && acoes.length ? acoes : fallbackAcoes);
-
-      // 2. Comunicados
-      const { data: coms } = await sb.from('comunicados').select('*').order('created_at', { ascending: false });
-      renderComunicados(coms && coms.length ? coms : fallbackComunicados);
-
-      // 3. Biblioteca
-      const { data: docs } = await sb.from('biblioteca_docs').select('*').order('created_at', { ascending: false });
-      renderBiblioteca(docs && docs.length ? docs : fallbackBiblioteca);
-    }
-
-    function renderMural(lista) {
-      const cols = [
-        { key: 'planejamento', titulo: 'Em Planejamento', badge: 'bg-amber-100 text-amber-800' },
-        { key: 'execucao', titulo: 'Em Execução', badge: 'bg-blue-100 text-blue-800' },
-        { key: 'concluido', titulo: 'Concluído', badge: 'bg-emerald-100 text-emerald-800' }
-      ];
-      document.getElementById('kanbanGrid').innerHTML = cols.map(c => {
-        const items = lista.filter(a => a.status === c.key);
-        return `
-          <div class="bg-stone-100/80 p-3.5 rounded-xl border border-stone-200 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase tracking-wider text-stone-700">${c.titulo}</span>
-              <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${c.badge}">${items.length}</span>
-            </div>
-            <div class="space-y-2.5">
-              ${items.map(item => `
-                <div class="bg-white p-3.5 rounded-lg border border-stone-200 shadow-xs space-y-2">
-                  <div class="font-semibold text-sm text-stone-900">${item.titulo}</div>
-                  <p class="text-xs text-stone-600 leading-relaxed">${item.descricao || ''}</p>
-                  <div class="w-full bg-stone-200 h-1.5 rounded-full overflow-hidden">
-                    <div class="bg-[#1e3a2f] h-1.5" style="width: ${item.progresso || 0}%"></div>
-                  </div>
-                  <div class="text-[11px] text-stone-400 text-right">${item.progresso || 0}% concluído</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderComunicados(lista) {
-      document.getElementById('listaComunicados').innerHTML = lista.map(c => `
-        <article class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-2">
-          <div class="flex items-center justify-between text-xs text-stone-400">
-            <span class="font-semibold text-[#1e3a2f]">Comunicado Oficial</span>
-            <span>${new Date(c.created_at).toLocaleDateString('pt-BR')}</span>
-          </div>
-          <h3 class="font-bold text-base text-stone-900">${c.titulo}</h3>
-          <p class="text-sm text-stone-600 leading-relaxed">${c.conteudo}</p>
-        </article>
-      `).join('');
-    }
-
-    function renderBiblioteca(lista) {
-      document.getElementById('listaBiblioteca').innerHTML = lista.map(b => `
-        <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs flex flex-col justify-between space-y-3">
-          <div>
-            <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded">${b.categoria}</span>
-            <h3 class="font-bold text-sm text-stone-900 mt-2">${b.titulo}</h3>
-            <p class="text-xs text-stone-500 mt-1">${b.descricao || ''}</p>
-          </div>
-          <a href="${b.arquivo_url}" target="_blank" class="text-xs font-semibold text-[#1e3a2f] hover:underline">
-            Abrir documento →
-          </a>
-        </div>
-      `).join('');
-    }
-
-    // BLOQUEIO / CARREGAMENTO DO FINANCEIRO
-    async function verificarAcessoFinanceiro() {
-      if (!currentUserProfile) {
-        document.getElementById('finLockedBox').classList.remove('hidden');
-        document.getElementById('finUnlockedContent').classList.add('hidden');
-        return;
-      }
-      document.getElementById('finLockedBox').classList.add('hidden');
-      document.getElementById('finUnlockedContent').classList.remove('hidden');
-
-      const { data, error } = await sb
-        .from('financeiro_mensal')
-        .select('*')
-        .order('ano', { ascending: true })
-        .order('mes', { ascending: true });
-
-      listaFinanceiraReal = data || [];
-      renderFinanceiro();
-    }
-
-    function renderFinanceiro() {
-      if (!listaFinanceiraReal.length) {
-        document.getElementById('finKPIs').innerHTML = `
-          <div class="col-span-full bg-white p-5 rounded-xl border border-stone-200 text-sm text-stone-600">
-            Nenhum balancete mensal importado ainda. Use o botão <strong>"Importar PDF Prestação de Contas"</strong> acima para carregar o primeiro mês.
-          </div>`;
-        document.getElementById('tabelaFinanceira').innerHTML = '';
-        return;
-      }
-
-      const ultimo = listaFinanceiraReal[listaFinanceiraReal.length - 1];
-      const despTotal = Number(ultimo.despesa_pessoal) + Number(ultimo.despesa_consumo) + Number(ultimo.despesa_manutencao) + Number(ultimo.despesa_obras_extra);
-      const resMes = Number(ultimo.receita_ordinaria) - despTotal;
-
-      document.getElementById('finKPIs').innerHTML = `
-        <div class="bg-white p-4 rounded-xl border border-stone-200">
-          <div class="text-xs text-stone-500">Receita (${ultimo.competencia_label})</div>
-          <div class="text-lg font-bold text-stone-900 mt-1">R$ ${Number(ultimo.receita_ordinaria).toLocaleString('pt-BR')}</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl border border-stone-200">
-          <div class="text-xs text-stone-500">Despesa Total (${ultimo.competencia_label})</div>
-          <div class="text-lg font-bold text-stone-900 mt-1">R$ ${despTotal.toLocaleString('pt-BR')}</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl border border-stone-200">
-          <div class="text-xs text-stone-500">Resultado Mensal</div>
-          <div class="text-lg font-bold ${resMes >= 0 ? 'text-emerald-700' : 'text-red-600'} mt-1">R$ ${resMes.toLocaleString('pt-BR')}</div>
-        </div>
-        <div class="bg-white p-4 rounded-xl border border-stone-200">
-          <div class="text-xs text-stone-500">Caixa + Fundo Reserva</div>
-          <div class="text-lg font-bold text-[#1e3a2f] mt-1">R$ ${(Number(ultimo.saldo_conta_ordinaria) + Number(ultimo.saldo_fundo_reserva)).toLocaleString('pt-BR')}</div>
-        </div>
-      `;
-
-      document.getElementById('tabelaFinanceira').innerHTML = listaFinanceiraReal.map(m => {
-        const dt = Number(m.despesa_pessoal) + Number(m.despesa_consumo) + Number(m.despesa_manutencao) + Number(m.despesa_obras_extra);
-        const r = Number(m.receita_ordinaria) - dt;
-        return `
-          <tr>
-            <td class="p-3 font-semibold">${m.competencia_label}</td>
-            <td class="p-3">R$ ${Number(m.receita_ordinaria).toLocaleString('pt-BR')}</td>
-            <td class="p-3">R$ ${Number(m.despesa_pessoal).toLocaleString('pt-BR')}</td>
-            <td class="p-3">R$ ${Number(m.despesa_consumo).toLocaleString('pt-BR')}</td>
-            <td class="p-3">R$ ${Number(m.despesa_manutencao).toLocaleString('pt-BR')}</td>
-            <td class="p-3 font-semibold ${r >= 0 ? 'text-emerald-700' : 'text-red-600'}">R$ ${r.toLocaleString('pt-BR')}</td>
-            <td class="p-3 font-semibold">R$ ${(Number(m.saldo_conta_ordinaria) + Number(m.saldo_fundo_reserva)).toLocaleString('pt-BR')}</td>
-          </tr>
-        `;
-      }).join('');
-
-      const ctx = document.getElementById('chartFinanceiro').getContext('2d');
-      if (finChart) finChart.destroy();
-      finChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: listaFinanceiraReal.map(d => d.competencia_label),
-          datasets: [
-            { label: 'Receita Total', data: listaFinanceiraReal.map(d => Number(d.receita_ordinaria)), backgroundColor: '#1e3a2f' },
-            { label: 'Despesa Total', data: listaFinanceiraReal.map(d => Number(d.despesa_pessoal) + Number(d.despesa_consumo) + Number(d.despesa_manutencao) + Number(d.despesa_obras_extra)), backgroundColor: '#d97706' }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false }
-      });
-    }
-
-    async function salvarAcao() {
-      const payload = {
-        titulo: document.getElementById('acaoTitulo').value,
-        status: document.getElementById('acaoStatus').value,
-        progresso: parseInt(document.getElementById('acaoProgresso').value || '0'),
-        descricao: document.getElementById('acaoDesc').value
-      };
-      const { error } = await sb.from('acoes_gestao').insert(payload);
-      if (error) return alert(error.message);
-      toggleForm('formAcao');
-      carregarDadosPublicos();
-    }
-
-    async function salvarComunicado() {
-      const texto = document.getElementById('comTexto').value;
-      const payload = {
-        titulo: document.getElementById('comTitulo').value,
-        resumo: texto.slice(0, 140),
-        conteudo: texto
-      };
-      const { error } = await sb.from('comunicados').insert(payload);
-      if (error) return alert(error.message);
-      toggleForm('formComunicado');
-      carregarDadosPublicos();
-    }
-
-    async function processarBalancetePDF(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullText = '';
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        fullText += content.items.map(it => it.str).join(' ') + '\n';
-      }
-      const extractAfter = (regex) => {
-        const m = fullText.match(regex);
-        if (!m) return 0;
-        return parseFloat(m[1].replace(/\./g, '').replace(',', '.')) || 0;
-      };
-      document.getElementById('impComp').value = 'Dez/26';
-      document.getElementById('impRecOrd').value = extractAfter(/(?:TOTAL\s+DAS\s+RECEITAS|RECEITAS\s+ORDIN[ÁA]RIAS)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 0;
-      document.getElementById('impDespPess').value = extractAfter(/(?:PESSOAL|ENCARGOS\s+SOCIAIS|FOLHA)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 0;
-      document.getElementById('impDespCons').value = extractAfter(/(?:CONCESSION[ÁA]RIAS|[ÁA]GUA|ENERGIA|CONSUMO)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 0;
-      document.getElementById('impDespManut').value = extractAfter(/(?:MANUTEN[ÇC][ÃA]O|CONSERVA[ÇC][ÃA]O|ADMINISTRATIVAS)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 0;
-      document.getElementById('impDespObras').value = extractAfter(/(?:FUNDO\s+DE\s+OBRAS|OBRAS|FACHADA)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 0;
-      document.getElementById('impSaldoOrd').value = extractAfter(/(?:SALDO\s+ATUAL|CONTA\s+ORDIN[ÁA]RIA)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 0;
-      document.getElementById('impSaldoRes').value = extractAfter(/(?:FUNDO\s+DE\s+RESERVA)[^0-9]{0,30}([0-9\.]+,[0-9]{2})/i) || 0;
-      document.getElementById('pdfPreviewBox').classList.remove('hidden');
-    }
-
-    async function confirmarImportacaoPDF() {
-      const payload = {
-        ano: parseInt(document.getElementById('impAno').value),
-        mes: parseInt(document.getElementById('impMes').value),
-        competencia_label: document.getElementById('impComp').value,
-        receita_ordinaria: parseFloat(document.getElementById('impRecOrd').value || '0'),
-        despesa_pessoal: parseFloat(document.getElementById('impDespPess').value || '0'),
-        despesa_consumo: parseFloat(document.getElementById('impDespCons').value || '0'),
-        despesa_manutencao: parseFloat(document.getElementById('impDespManut').value || '0'),
-        despesa_obras_extra: parseFloat(document.getElementById('impDespObras').value || '0'),
-        saldo_conta_ordinaria: parseFloat(document.getElementById('impSaldoOrd').value || '0'),
-        saldo_fundo_reserva: parseFloat(document.getElementById('impSaldoRes').value || '0')
-      };
-      const { error } = await sb.from('financeiro_mensal').upsert(payload, { onConflict: 'ano,mes' });
-      if (error) return alert(error.message);
-      toggleForm('boxImportPDF');
-      verificarAcessoFinanceiro();
-    }
-
-    async function enviarChamado() {
-      const unidade = document.getElementById('chamadoUnidade').value;
-      const assunto = document.getElementById('chamadoAssunto').value;
-      if (!unidade || !assunto) return alert('Preencha sua unidade e o assunto.');
-      const protocolo = 'IG-' + Math.floor(100000 + Math.random() * 900000);
-      const { error } = await sb.from('chamados_atendimento').insert({
-        protocolo,
-        unidade,
-        nome_solicitante: document.getElementById('chamadoNome').value || 'Morador',
-        categoria: document.getElementById('chamadoCat').value,
-        assunto,
-        mensagem: document.getElementById('chamadoMsg').value
-      });
-      if (error) return alert(error.message);
-      const fb = document.getElementById('chamadoFeedback');
-      fb.textContent = `✓ Protocolo ${protocolo} registrado para a unidade ${unidade}!`;
-      fb.classList.remove('hidden');
-    }
-
-    initAuth();
-  </script>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
