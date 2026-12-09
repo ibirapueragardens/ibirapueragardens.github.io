@@ -293,6 +293,7 @@
           </div>
           <input id="chamadoAssunto" placeholder="Assunto resumido" class="w-full border rounded-lg px-3 py-2 text-sm" />
           <textarea id="chamadoMsg" rows="4" placeholder="Descreva a solicitação, local e horário..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+        <div class="h-captcha" data-captcha="true"></div>
           <button onclick="enviarChamado()" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white text-sm font-semibold px-5 py-2.5 rounded-lg">
             Registrar Protocolo
           </button>
@@ -706,7 +707,7 @@
     const SUPABASE_URL = 'https://faiiqdsxgkfxaemnyyml.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_DnEWWmhL-QFw_Uzxe-qTVw_VmjajnMU';
     const WEB3FORMS_KEY = '6969c11f-038f-42cf-b22e-5927516812aa';
-    const GESTAO_CC_EMAILS = 'william.martinha@gmail.com'; // Ex: 'fernando@exemplo.com,gestao.ibirapueragardens@gmail.com'
+    const GESTAO_CC_EMAILS = 'gestao.ibirapueragardens@gmail.com'; // Ex: 'fernando@exemplo.com,gestao.ibirapueragardens@gmail.com'
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     let currentUserProfile = null;
@@ -2169,6 +2170,7 @@
 
     abrirModalNovaSenhaSeRecuperacao();
     initAuth();
+    <script src="https://web3forms.com/client/script.js" async defer></script>
   </script>
 </body>
 </html>
