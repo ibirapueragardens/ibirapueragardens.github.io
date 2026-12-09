@@ -861,16 +861,14 @@
 
     let secaoRegAtiva = 'todas';
 
-    const SEED_ACOES = [
-      { id: 'seed-1', titulo: 'Pintura & Restauração da Fachada (Saeco)', status: 'execucao', progresso: 15, data_alvo: '2026-12-11', data_termino: null, descricao: 'Validação técnica final da paleta de cores e coleta de assinaturas da sessão permanente.' },
-      { id: 'seed-2', titulo: 'Modernização dos Elevadores', status: 'planejamento', progresso: 30, data_alvo: '2027-01-30', data_termino: null, descricao: 'Equalização das propostas técnicas e cronograma de parada por prumada.' },
+    const _ACOES = [
+      { id: '-1', titulo: 'Pintura & Restauração da Fachada (Saeco)', status: 'execucao', progresso: 15, data_alvo: '2026-12-11', data_termino: null, descricao: 'Validação técnica final da paleta de cores e coleta de assinaturas da sessão permanente.' },
+      { id: '-2', titulo: 'Modernização dos Elevadores', status: 'planejamento', progresso: 30, data_alvo: '2027-01-30', data_termino: null, descricao: 'Equalização das propostas técnicas e cronograma de parada por prumada.' },
       { id: 'seed-3', titulo: 'Automação do Aquecimento da Piscina', status: 'planejamento', progresso: 10, data_alvo: '2027-01-15', data_termino: null, descricao: 'Estudo de controle por horário e sensor térmico para reduzir consumo contínuo.' },
       { id: 'seed-4', titulo: 'Resumo do Regulamento Interno & Guia de Obras', status: 'concluido', progresso: 100, data_alvo: '2026-12-08', data_termino: '2026-12-08', descricao: 'Material ilustrado publicado no Portal Institucional para consulta rápida.' }
     ];
 
-    const SEED_FINANCEIRO = [
-      { ano: 2026, mes: 10, competencia_label: 'Out/26', receita_ordinaria: 192214.33, despesa_pessoal: 139346.78, despesa_consumo: 39782.08, despesa_manutencao: 46709.56, despesa_obras_extra: 27407.38, saldo_conta_ordinaria: 74165.87, saldo_fundo_reserva: 184872.69, saldo_fundo_obras: 262184.44 }
-    ];
+    const SEED_FINANCEIRO = [];
 
     function switchTab(tab) {
       ['home', 'farol', 'agenda', 'regulamento', 'atendimento', 'condominio', 'financeiro'].forEach(t => {
@@ -1956,9 +1954,9 @@
         .order('ano', { ascending: true })
         .order('mes', { ascending: true });
 
-      finList = (data && data.length) ? data : SEED_FINANCEIRO;
-      finSelectedIdx = finList.length - 1;
-      renderFinanceiro();
+      finList = data || [];
+finSelectedIdx = finList.length - 1;
+renderFinanceiro();
     }
 
     function navegarMesFinanceiro(delta) {
@@ -1979,6 +1977,28 @@
     }
 
     function renderFinanceiro() {
+      if (!finList.length) {
+    const selEl = document.getElementById('selectMesFinanceiro');
+    if (selEl) selEl.innerHTML = '<option value="">Sem meses</option>';
+
+    document.getElementById('finKPIs').innerHTML = `
+      <div class="col-span-full bg-white p-5 rounded-xl border border-stone-200 text-center text-xs text-stone-500">
+        Nenhum balancete consolidado ainda. Use o botão <strong>"📄 Importar PDF Prestação de Contas"</strong> acima para lançar o primeiro mês.
+      </div>
+    `;
+
+    document.getElementById('tabelaFinanceira').innerHTML = `
+      <tr>
+        <td colspan="11" class="p-4 text-center text-stone-500">Nenhum balancete consolidado.</td>
+      </tr>
+    `;
+
+    if (finChart) { finChart.destroy(); finChart = null; }
+    if (saldosChart) { saldosChart.destroy(); saldosChart = null; }
+    return;
+  }
+
+  // ... (mantenha o restante da função renderFinanceiro exatamente como está abaixo desta linha)
       if (finSelectedIdx < 0 || finSelectedIdx >= finList.length) {
         finSelectedIdx = finList.length - 1;
       }
