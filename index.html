@@ -293,7 +293,7 @@
           </div>
           <input id="chamadoAssunto" placeholder="Assunto resumido" class="w-full border rounded-lg px-3 py-2 text-sm" />
           <textarea id="chamadoMsg" rows="4" placeholder="Descreva a solicitação, local e horário..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
-        <div class="h-captcha" data-captcha="true"></div>
+          <div class="h-captcha" data-captcha="true"></div>
           <button onclick="enviarChamado()" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white text-sm font-semibold px-5 py-2.5 rounded-lg">
             Registrar Protocolo
           </button>
@@ -736,7 +736,7 @@
       emergencias: 'Bombeiros 193 • SAMU 192 • Polícia Militar 190 • Sabesp 195 • Enel 0800 72 72 196',
       razao_social: 'Condomínio Edifício Ibirapuera Gardens',
       localizacao: 'Vila Clementino — São Paulo / SP',
-      corpo_diretivo: 'Síndico Fernando Francischelli (131A), Subsíndico William Martinha (142C) e Conselho Consultivo: Camila (191C), Gilberto Nunes (32C), Luciana Justi (41C), Renata Flatschart (91B), Rodrigo Westphal (171A), Virginia Oguro (21B)',
+      corpo_diretivo: 'Disponível mediante login de condômino autorizado.',
       administradora: 'Predial Casa Branca (Cód. Condomínio: 0050)',
       reservas: 'Realizadas presencialmente no livro físico da portaria (consultar disponibilidade com o zelador/portaria).'
     };
@@ -1159,7 +1159,7 @@
             <div class="py-2.5 flex items-start justify-between gap-2 text-xs">
               <div>
                 <span class="font-bold text-stone-900">${e.titulo}</span>
-                <div class="text-stone-500">${e.categoria}${e.local_impacto ? '• ' + e.local_impacto : ''}</div>
+                <div class="text-stone-500">${e.categoria}${e.local_impacto ? ' • ' + e.local_impacto : ''}</div>
               </div>
               <span class="shrink-0 font-semibold text-[#1e3a2f] bg-emerald-50 px-2 py-0.5 rounded">${formatarDataBR(e.data_inicio)}</span>
             </div>
@@ -1440,6 +1440,11 @@
       const mensagem = document.getElementById('chamadoMsg').value.trim();
       if (!unidade || !assunto || !mensagem) return alert('Preencha unidade, assunto e descrição.');
 
+      const captchaToken = document.querySelector('[name="h-captcha-response"]')?.value;
+      if (!captchaToken) {
+        return alert('Por favor, marque a caixa "Sou humano" do hCaptcha antes de registrar o protocolo.');
+      }
+
       const protocolo = 'IG-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
       const { error } = await sb.from('chamados_atendimento').insert({
         protocolo,
@@ -1454,6 +1459,7 @@
 
       const emailPayload = {
         access_key: WEB3FORMS_KEY,
+        'h-captcha-response': captchaToken,
         subject: `[Portal Ibirapuera Gardens] Novo Protocolo ${protocolo} — Unidade ${unidade}`,
         from_name: 'Portal Ibirapuera Gardens',
         Protocolo: protocolo,
@@ -1478,6 +1484,7 @@
       document.getElementById('protoAvisoLogin').classList.toggle('hidden', Boolean(currentUserProfile));
       document.getElementById('chamadoAssunto').value = '';
       document.getElementById('chamadoMsg').value = '';
+      if (window.hcaptcha) window.hcaptcha.reset();
 
       if (currentUserProfile) carregarChamados();
     }
@@ -2170,7 +2177,7 @@
 
     abrirModalNovaSenhaSeRecuperacao();
     initAuth();
-    <script src="https://web3forms.com/client/script.js" async defer></script>
   </script>
+  <script src="https://web3forms.com/client/script.js" async defer></script>
 </body>
 </html>
