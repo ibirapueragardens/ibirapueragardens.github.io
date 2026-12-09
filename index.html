@@ -3,88 +3,189 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Condomínio Edifício IBIRAPUERA GARDENS</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <meta name="theme-color" content="#1e3a2f" />
+  <title>Edifício Condomínio IBIRAPUERA GARDENS — Portal Institucional</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .tab-active { border-bottom: 3px solid #1e3a2f; color: #1e3a2f; font-weight: 700; }
+    .subtab-active { background-color: #1e3a2f; color: #ffffff; }
+  </style>
 </head>
-<body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <span class="brand-sub">Condomínio Edifício</span>
-        <h1 class="brand-title">IBIRAPUERA GARDENS</h1>
-      </div>
-      <div class="auth-box" id="authBox">
-        <span id="userStatus" class="status-pill">Visitante</span>
-        <button id="btnOpenLogin" class="btn btn-outline">Entrar (Morador / Gestão)</button>
-        <button id="btnLogout" class="btn btn-ghost hidden">Sair</button>
+<body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col">
+
+  <!-- TOPBAR -->
+  <header class="bg-[#1e3a2f] text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <button onclick="switchTab('home')" class="text-left focus:outline-none">
+        <div class="text-xs text-emerald-200 font-medium leading-tight">Edifício Condomínio</div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide text-white leading-tight">IBIRAPUERA GARDENS</h1>
+        <p class="text-[11px] text-emerald-100/80">Portal Institucional</p>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span id="userBadge" class="hidden text-xs bg-emerald-900/90 border border-emerald-500 px-2.5 py-1 rounded-full"></span>
+        <button id="btnAuth" onclick="openAuthModal()" class="text-xs bg-amber-600 hover:bg-amber-500 text-white font-semibold px-3 py-1.5 rounded-lg transition shadow-xs">
+          Entrar (Morador / Gestão)
+        </button>
+        <button id="btnLogout" onclick="fazerLogout()" class="hidden text-xs bg-stone-700 hover:bg-stone-600 text-white px-2.5 py-1.5 rounded-lg transition">
+          Sair
+        </button>
       </div>
     </div>
-    <nav class="nav-bar">
-      <div class="container nav-inner">
-        <button class="nav-tab active" data-tab="inicio">Início</button>
-        <button class="nav-tab" data-tab="agenda">Agenda do Prédio</button>
-        <button class="nav-tab" data-tab="regulamento">Regulamento</button>
-        <button class="nav-tab" data-tab="condominio">O Condomínio 🔒</button>
-        <button class="nav-tab" data-tab="atendimento">Atendimento</button>
+
+    <!-- NAVEGAÇÃO PRINCIPAL (00 a 06) -->
+    <nav class="bg-white text-stone-600 border-b border-stone-200 overflow-x-auto">
+      <div class="max-w-6xl mx-auto px-4 flex space-x-5 text-xs sm:text-sm whitespace-nowrap">
+        <button onclick="switchTab('home')" id="tab-home" class="py-3 tab-active flex items-center gap-1.5" title="Início">
+          <span>🏠</span><span class="hidden sm:inline">Início</span>
+        </button>
+        <button onclick="switchTab('farol')" id="tab-farol" class="py-3 hover:text-stone-900">FAROL</button>
+        <button onclick="switchTab('agenda')" id="tab-agenda" class="py-3 hover:text-stone-900">AGENDA</button>
+        <button onclick="switchTab('regulamento')" id="tab-regulamento" class="py-3 hover:text-stone-900">REGULAMENTO</button>
+        <button onclick="switchTab('atendimento')" id="tab-atendimento" class="py-3 hover:text-stone-900">ATENDIMENTO</button>
+        <button onclick="switchTab('condominio')" id="tab-condominio" class="py-3 hover:text-stone-900 flex items-center gap-1">
+          CONDOMÍNIO <span class="lock-badge text-[10px] bg-stone-200 text-stone-700 px-1.5 py-0.5 rounded">🔒</span>
+        </button>
+        <button onclick="switchTab('financeiro')" id="tab-financeiro" class="py-3 hover:text-stone-900 flex items-center gap-1">
+          FINANCEIRO <span class="lock-badge text-[10px] bg-stone-200 text-stone-700 px-1.5 py-0.5 rounded">🔒</span>
+        </button>
       </div>
     </nav>
   </header>
 
-  <main class="container main-content">
-    <!-- ABA 1: INÍCIO -->
-    <section id="tab-inicio" class="tab-panel active">
-      <div class="hero-card">
-        <div>
-          <span class="badge">Portal Oficial • Vila Clementino</span>
-          <h2>Bem-vindo ao portal do Condomínio Edifício <strong>IBIRAPUERA GARDENS</strong></h2>
-          <p>Acompanhe o cronograma de obras e manutenções do edifício, consulte o resumo do regulamento interno, abra protocolos de atendimento e acesse a prestação de contas.</p>
-        </div>
-        <div class="hero-actions">
-          <button class="btn btn-primary" data-jump="atendimento">Abrir Protocolo</button>
-          <button class="btn btn-secondary" data-jump="agenda">Ver Agenda do Prédio</button>
-        </div>
+  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
+
+    <!-- 00 — HOME -->
+    <section id="view-home" class="space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <button onclick="switchTab('farol')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
+          <span class="text-2xl">🚦</span>
+          <div>
+            <div class="font-bold text-sm text-stone-900">Farol</div>
+            <div class="text-[11px] text-stone-500">Obras & ações</div>
+          </div>
+        </button>
+        <button onclick="switchTab('agenda')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
+          <span class="text-2xl">📅</span>
+          <div>
+            <div class="font-bold text-sm text-stone-900">Agenda</div>
+            <div class="text-[11px] text-stone-500">Semana & eventos</div>
+          </div>
+        </button>
+        <button onclick="switchTab('regulamento')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
+          <span class="text-2xl">📘</span>
+          <div>
+            <div class="font-bold text-sm text-stone-900">Regulamento</div>
+            <div class="text-[11px] text-stone-500">Regras práticas</div>
+          </div>
+        </button>
+        <button onclick="switchTab('atendimento')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
+          <span class="text-2xl">💬</span>
+          <div>
+            <div class="font-bold text-sm text-stone-900">Atendimento</div>
+            <div class="text-[11px] text-stone-500">Abrir protocolo</div>
+          </div>
+        </button>
+        <button onclick="switchTab('condominio')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
+          <div class="flex justify-between items-start"><span class="text-2xl">🏢</span><span class="lock-badge text-xs">🔒</span></div>
+          <div>
+            <div class="font-bold text-sm text-stone-900">Condomínio</div>
+            <div class="text-[11px] text-stone-500">Docs, equipe & contatos</div>
+          </div>
+        </button>
+        <button onclick="switchTab('financeiro')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
+          <div class="flex justify-between items-start"><span class="text-2xl">📊</span><span class="lock-badge text-xs">🔒</span></div>
+          <div>
+            <div class="font-bold text-sm text-stone-900">Financeiro</div>
+            <div class="text-[11px] text-stone-500">Prestação de contas</div>
+          </div>
+        </button>
       </div>
 
-      <div class="grid-3">
-        <div class="card">
-          <h3>📅 Próximos Eventos</h3>
-          <div id="inicioProximosEventos" class="mini-list"></div>
-          <button class="link-btn" data-jump="agenda">Ver agenda completa →</button>
-        </div>
-        <div class="card">
-          <h3>📘 Regras Rápidas</h3>
-          <ul class="bullet-list">
-            <li><strong>Silêncio:</strong> 22h às 08h.</li>
-            <li><strong>Obras:</strong> Seg a Sex (08h–17h), com ART/RRT.</li>
-            <li><strong>Reservas de áreas:</strong> Livro físico na portaria.</li>
-            <li><strong>Garagem:</strong> Velocidade máxima de 10 km/h.</li>
-          </ul>
-          <button class="link-btn" data-jump="regulamento">Consultar regulamento →</button>
-        </div>
-        <div class="card">
-          <h3>📊 Transparência</h3>
-          <p class="muted">Balancete mensal, fundo de fachada e contatos úteis da zeladoria e administradora.</p>
-          <div class="kpi-preview">
-            <span>Saldo Total (Out/2026)</span>
-            <strong>R$ 681.414,33</strong>
+      <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-bold text-base text-stone-900">Resumo do Farol de Ações</h2>
+            <p class="text-xs text-stone-500">Status consolidado das frentes prioritárias da gestão.</p>
           </div>
-          <button class="link-btn" data-jump="condominio">Acessar área do morador 🔒 →</button>
+          <button onclick="switchTab('farol')" class="text-xs font-semibold text-[#1e3a2f] hover:underline">Ver painel completo →</button>
+        </div>
+        <div id="homeFarolResumo" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base text-stone-900">Agenda da Semana & Próximos Eventos</h2>
+            <button onclick="switchTab('agenda')" class="text-xs font-semibold text-[#1e3a2f] hover:underline">Abrir agenda →</button>
+          </div>
+          <div id="homeAgendaResumo" class="divide-y divide-stone-100"></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-bold text-base text-stone-900">Últimos Comunicados</h2>
+            <button id="btnHomeNovoCom" onclick="switchTab('condominio'); setCondSubtab('comunicados'); abrirFormComunicado();" class="hidden text-xs bg-[#1e3a2f] text-white px-2.5 py-1 rounded font-semibold">+ Novo</button>
+          </div>
+          <div id="homeComunicadosResumo" class="divide-y divide-stone-100"></div>
         </div>
       </div>
     </section>
 
-    <!-- ABA 2: AGENDA DO PRÉDIO -->
-    <section id="tab-agenda" class="tab-panel">
-      <div class="section-header">
-        <div>
-          <h2>Agenda do Prédio</h2>
-          <p class="muted">Cronograma de obras, manutenções preventivas, paradas programadas e assembleias. <em>(Reservas de Salão de Festas e Churrasqueira permanecem no livro físico na portaria.)</em></p>
+    <!-- 01 — FAROL -->
+    <section id="view-farol" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <p class="text-sm text-stone-600">Acompanhamento visual das frentes de trabalho, metas e datas-alvo da gestão e do Conselho.</p>
+        <button id="btnNovaAcao" onclick="abrirFormAcao()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shrink-0">
+          + Nova Ação no Farol
+        </button>
+      </div>
+
+      <div id="formAcao" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 id="formAcaoHeader" class="font-semibold text-sm text-[#1e3a2f]">Nova Frente no Farol</h3>
+          <button onclick="toggleForm('formAcao')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
         </div>
-        <div class="filter-group">
-          <select id="filtroCategoriaAgenda" class="input">
+        <input type="hidden" id="acaoId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <input id="acaoTitulo" placeholder="Título da frente (ex: Pintura da Fachada)" class="lg:col-span-2 border rounded-lg px-3 py-2 text-sm" />
+          <select id="acaoStatus" class="border rounded-lg px-3 py-2 text-sm">
+            <option value="planejamento">🟠 Planejamento</option>
+            <option value="execucao">🟡 Em Execução</option>
+            <option value="concluido">🟢 Concluído</option>
+          </select>
+          <div>
+            <label class="block text-[10px] text-stone-500 uppercase">Data-Alvo</label>
+            <input id="acaoDataAlvo" type="date" class="w-full border rounded-lg px-2.5 py-1.5 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-stone-500 uppercase">Data Término</label>
+            <input id="acaoDataTermino" type="date" class="w-full border rounded-lg px-2.5 py-1.5 text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <input id="acaoProgresso" type="number" min="0" max="100" placeholder="% Concluído (ex: 30)" class="border rounded-lg px-3 py-2 text-sm" />
+          <textarea id="acaoDesc" rows="2" placeholder="Detalhamento, responsáveis e próximos passos..." class="sm:col-span-3 border rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+        <button onclick="salvarAcao()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Salvar no Farol</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="kanbanGrid"></div>
+    </section>
+
+    <!-- 02 — AGENDA -->
+    <section id="view-agenda" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="text-sm text-stone-600">
+          Programação semanal de obras, manutenções preventivas, paradas e assembleias.
+          <span class="text-xs text-stone-500 block sm:inline">(Reservas de Salão de Festas e Churrasqueira seguem no livro físico da portaria.)</span>
+        </p>
+        <div class="flex items-center gap-2 shrink-0">
+          <select id="filtroAgendaCat" onchange="renderAgenda()" class="border rounded-lg px-2.5 py-1.5 text-xs bg-white">
             <option value="todas">Todas as categorias</option>
             <option value="Obra">Obra</option>
             <option value="Manutenção">Manutenção</option>
@@ -92,219 +193,1358 @@
             <option value="Assembleia">Assembleia</option>
             <option value="Aviso Geral">Aviso Geral</option>
           </select>
+          <button id="btnNovoEvento" onclick="abrirFormEvento()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
+            + Agendar Evento
+          </button>
         </div>
       </div>
 
-      <!-- Painel exclusivo para Síndico / Conselho / Zeladoria -->
-      <div id="adminAgendaBox" class="card admin-panel hidden">
-        <h3>➕ Cadastrar Novo Evento no Prédio</h3>
-        <form id="formNovoEvento" class="form-grid">
+      <div class="bg-white p-3.5 rounded-xl border border-stone-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button onclick="mudarSemana(-1)" class="px-2.5 py-1 text-xs border rounded-lg hover:bg-stone-100">← Semana anterior</button>
+          <button onclick="irSemanaAtual()" class="px-2.5 py-1 text-xs bg-emerald-50 text-emerald-900 font-semibold border border-emerald-200 rounded-lg">Semana vigente</button>
+          <button onclick="mudarSemana(1)" class="px-2.5 py-1 text-xs border rounded-lg hover:bg-stone-100">Próxima semana →</button>
+        </div>
+        <div id="labelSemana" class="text-xs sm:text-sm font-bold text-[#1e3a2f]"></div>
+      </div>
+
+      <div id="formEvento" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 id="formEventoHeader" class="font-semibold text-sm text-[#1e3a2f]">Cadastrar Evento na Agenda</h3>
+          <button onclick="toggleForm('formEvento')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
+        </div>
+        <input type="hidden" id="evId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input id="evTitulo" placeholder="Título (ex: Obra no piso elevado)" class="sm:col-span-2 border rounded-lg px-3 py-2 text-sm" />
+          <select id="evCat" class="border rounded-lg px-3 py-2 text-sm">
+            <option value="Obra">Obra</option>
+            <option value="Manutenção">Manutenção</option>
+            <option value="Parada Programada">Parada Programada</option>
+            <option value="Assembleia">Assembleia</option>
+            <option value="Aviso Geral">Aviso Geral</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
-            <label>Título do Evento *</label>
-            <input type="text" id="evTitulo" class="input" placeholder="Ex: Obra no piso elevado da garagem" required />
+            <label class="block text-[10px] text-stone-500 uppercase">Data Início</label>
+            <input id="evInicio" type="date" class="w-full border rounded-lg px-2.5 py-1.5 text-xs" />
           </div>
           <div>
-            <label>Categoria *</label>
-            <select id="evCategoria" class="input" required>
-              <option value="Obra">Obra</option>
-              <option value="Manutenção">Manutenção</option>
-              <option value="Parada Programada">Parada Programada</option>
-              <option value="Assembleia">Assembleia</option>
-              <option value="Aviso Geral">Aviso Geral</option>
+            <label class="block text-[10px] text-stone-500 uppercase">Data Fim (opcional)</label>
+            <input id="evFim" type="date" class="w-full border rounded-lg px-2.5 py-1.5 text-xs" />
+          </div>
+          <input id="evHorario" placeholder="Horário (ex: 08h às 17h)" class="border rounded-lg px-3 py-2 text-xs" />
+          <input id="evLocal" placeholder="Local / Impacto (ex: Elevador Social)" class="border rounded-lg px-3 py-2 text-xs" />
+        </div>
+        <textarea id="evDesc" rows="2" placeholder="Orientações aos moradores..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+        <button onclick="salvarEvento()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Salvar na Agenda</button>
+      </div>
+
+      <div id="gridSemana" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5"></div>
+
+      <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-3">
+        <h3 class="font-bold text-sm text-stone-800">Todos os Eventos Agendados (Visão Cronológica)</h3>
+        <div id="listaEventosCompletos" class="divide-y divide-stone-100"></div>
+      </div>
+    </section>
+
+    <!-- 03 — REGULAMENTO -->
+    <section id="view-regulamento" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="text-sm text-stone-600">Guia prático de convivência, horários e regras das áreas comuns conforme o Resumo do Regulamento Interno.</p>
+        <input id="buscaRegulamento" oninput="renderRegulamento()" type="search" placeholder="Buscar regra (ex: piscina, obra, pet, taxa, elevador)..." class="border rounded-lg px-3 py-2 text-sm w-full sm:w-80 bg-white" />
+      </div>
+      <div id="filtrosRegulamento" class="flex flex-wrap gap-2"></div>
+      <div id="gridRegulamento" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 04 — ATENDIMENTO -->
+    <section id="view-atendimento" class="hidden space-y-6">
+      <p class="text-sm text-stone-600">Canal oficial para registrar solicitações de manutenção, ocorrências, dúvidas ou sugestões ao Conselho e à Gestão.</p>
+
+      <div id="bannerAtendimentoLogin" class="bg-emerald-50 border border-emerald-200 text-emerald-950 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span>💡 Você pode registrar um chamado agora mesmo sem login. Para acompanhar o status e ler as respostas da gestão, <strong>faça login com sua unidade</strong>.</span>
+        <button onclick="openAuthModal()" class="bg-[#1e3a2f] text-white font-semibold px-3 py-1.5 rounded-lg">Entrar</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-4">
+          <h3 class="font-bold text-base text-stone-900">Abrir Novo Protocolo</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="chamadoUnidade" placeholder="Unidade (ex: 11A)" class="border rounded-lg px-3 py-2 text-sm" />
+            <input id="chamadoNome" placeholder="Seu nome" class="border rounded-lg px-3 py-2 text-sm" />
+            <select id="chamadoCat" class="border rounded-lg px-3 py-2 text-sm">
+              <option value="Manutenção">Manutenção Predial</option>
+              <option value="Obras do Condomínio">Obras do Condomínio</option>
+              <option value="Segurança">Portaria & Segurança</option>
+              <option value="Convivência">Convivência / Regras</option>
+              <option value="Sugestão">Sugestão de Melhoria</option>
             </select>
           </div>
-          <div>
-            <label>Data Início *</label>
-            <input type="date" id="evDataInicio" class="input" required />
-          </div>
-          <div>
-            <label>Data Fim</label>
-            <input type="date" id="evDataFim" class="input" />
-          </div>
-          <div>
-            <label>Horário / Turno</label>
-            <input type="text" id="evHorario" class="input" placeholder="Ex: 08h00 às 17h00" />
-          </div>
-          <div>
-            <label>Local / Impacto</label>
-            <input type="text" id="evLocal" class="input" placeholder="Ex: Elevador Social / Subsolo 1" />
-          </div>
-          <div class="span-2">
-            <label>Descrição / Orientações aos Moradores *</label>
-            <textarea id="evDescricao" class="input" rows="2" placeholder="Detalhes da intervenção, interdições ou recomendações..." required></textarea>
-          </div>
-          <div class="span-2 align-right">
-            <button type="submit" class="btn btn-primary">Publicar na Agenda</button>
-          </div>
-        </form>
-      </div>
+          <input id="chamadoAssunto" placeholder="Assunto resumido" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          <textarea id="chamadoMsg" rows="4" placeholder="Descreva a solicitação, local e horário..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+          <button onclick="enviarChamado()" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white text-sm font-semibold px-5 py-2.5 rounded-lg">
+            Registrar Protocolo
+          </button>
 
-      <div id="listaEventosAgenda" class="events-list"></div>
-    </section>
-
-    <!-- ABA 3: REGULAMENTO -->
-    <section id="tab-regulamento" class="tab-panel">
-      <div class="section-header">
-        <div>
-          <h2>Resumo do Regulamento Interno</h2>
-          <p class="muted">Consulta rápida às normas de convivência, horários e utilização das áreas comuns.</p>
-        </div>
-        <input type="search" id="buscaRegulamento" class="input search-input" placeholder="Buscar tema (ex: piscina, obra, pet, garagem)..." />
-      </div>
-      <div id="gridRegulamento" class="grid-2"></div>
-    </section>
-
-    <!-- ABA 4: O CONDOMÍNIO (PROTEGIDO) -->
-    <section id="tab-condominio" class="tab-panel">
-      <div id="condominioGate" class="gate-card">
-        <h3>🔒 Área Restrita aos Moradores</h3>
-        <p>Faça login com sua unidade para acessar a Prestação de Contas, documentos internos e contatos úteis.</p>
-        <button class="btn btn-primary" onclick="openLoginModal()">Fazer Login</button>
-      </div>
-
-      <div id="condominioConteudo" class="hidden">
-        <div class="section-header">
-          <div>
-            <h2>O Condomínio — Transparência & Gestão</h2>
-            <p class="muted">Demonstrativo financeiro (Outubro/2026) e contatos operacionais.</p>
-          </div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <span class="kpi-label">Saldo Total Disponível</span>
-            <strong class="kpi-value">R$ 681.414,33</strong>
-            <span class="kpi-sub">Posição consolidada Out/2026</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Fundo Recuperação de Fachada</span>
-            <strong class="kpi-value">R$ 262.184,44</strong>
-            <span class="kpi-sub">Conta reserva específica</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-label">Conta Ordinária / Reserva</span>
-            <strong class="kpi-value">R$ 419.229,89</strong>
-            <span class="kpi-sub">Custeio e fundo de reserva</span>
-          </div>
-        </div>
-
-        <div class="grid-2 mt-20">
-          <div class="card">
-            <h3>📑 Documentos & Atas</h3>
-            <ul class="doc-list">
-              <li><span>Balancete Analítico — Outubro/2026</span><span class="tag">PDF</span></li>
-              <li><span>Resumo do Regulamento Interno</span><span class="tag">PDF</span></li>
-              <li><span>Guia de Obras e Reformas nas Unidades</span><span class="tag">PDF</span></li>
-            </ul>
-          </div>
-          <div class="card">
-            <h3>📞 Contatos Úteis</h3>
-            <ul class="bullet-list">
-              <li><strong>Portaria 24h:</strong> Interfone 91 / (11) 5555-0101</li>
-              <li><strong>Zeladoria:</strong> Seg a Sex (08h–17h) — Interfone 92</li>
-              <li><strong>Administradora (Predial Casa Branca):</strong> atendimento@predialcasabranca.com.br</li>
-              <li><strong>Emergência Elevadores (Atlas/Otis):</strong> Plantão 24h na portaria</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABA 5: ATENDIMENTO (HÍBRIDO) -->
-    <section id="tab-atendimento" class="tab-panel">
-      <div class="section-header">
-        <div>
-          <h2>Central de Atendimento</h2>
-          <p class="muted">Registre solicitações de manutenção, ocorrências ou dúvidas para a zeladoria e administração.</p>
-        </div>
-      </div>
-
-      <div id="bannerAtendimentoDeslogado" class="info-banner">
-        <span>💡 Você pode registrar um chamado agora sem login. Para acompanhar o histórico e ler as respostas da gestão, <strong>faça login com sua unidade</strong>.</span>
-        <button class="btn btn-outline btn-sm" onclick="openLoginModal()">Entrar</button>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>📝 Novo Protocolo</h3>
-          <form id="formAtendimento" class="form-stack">
-            <div class="form-row-2">
-              <div>
-                <label>Unidade / Apartamento *</label>
-                <input type="text" id="atUnidade" class="input" placeholder="Ex: Apto 42" required />
-              </div>
-              <div>
-                <label>Nome do Solicitante *</label>
-                <input type="text" id="atNome" class="input" placeholder="Seu nome" required />
-              </div>
+          <div id="chamadoConfirmBox" class="hidden bg-emerald-50 border border-emerald-300 rounded-xl p-4 space-y-2">
+            <div class="flex items-center justify-between text-sm font-bold text-emerald-900">
+              <span>✓ Solicitação registrada com sucesso!</span>
+              <span id="protoGeradoNum" class="bg-white px-2.5 py-0.5 rounded border border-emerald-300"></span>
             </div>
-            <div>
-              <label>Categoria *</label>
-              <select id="atCategoria" class="input" required>
-                <option value="Manutenção">Manutenção / Reparo</option>
-                <option value="Convivência / Barulho">Convivência / Barulho</option>
-                <option value="Obras / Reformas">Obras / Reformas</option>
-                <option value="Financeiro / Boleto">Financeiro / Boleto</option>
-                <option value="Sugestão / Outros">Sugestão / Outros</option>
-              </select>
-            </div>
-            <div>
-              <label>Descrição detalhada *</label>
-              <textarea id="atDescricao" class="input" rows="4" placeholder="Descreva o ocorrido, local e horário..." required></textarea>
-            </div>
-            <button type="submit" class="btn btn-primary">Enviar Solicitação</button>
-          </form>
-
-          <!-- Confirmação de Protocolo Gerado -->
-          <div id="protocoloGeradoBox" class="protocol-box hidden">
-            <div class="protocol-header">
-              <span>✅ Protocolo registrado:</span>
-              <strong id="numeroProtocoloGerado">#IG-2026-000</strong>
-            </div>
-            <p id="msgIncentivoLogin" class="protocol-cta">
-              Faça login para acompanhar o andamento e visualizar as respostas deste protocolo.
-              <button class="btn btn-primary btn-sm" onclick="openLoginModal()">Fazer Login Agora</button>
+            <p id="protoAvisoLogin" class="text-xs text-emerald-800 flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span>Logue para acompanhar seu protocolo e visualizar a resposta da gestão.</span>
+              <button onclick="openAuthModal()" class="bg-[#1e3a2f] text-white font-semibold px-3 py-1 rounded-lg">Fazer Login</button>
             </p>
           </div>
         </div>
 
-        <div class="card">
-          <h3>📂 Meus Protocolos & Respostas</h3>
-          <div id="historicoLocked" class="locked-placeholder">
-            <p>🔒 O acompanhamento de protocolos e respostas da administração é visível apenas para moradores autenticados.</p>
-            <button class="btn btn-outline" onclick="openLoginModal()">Entrar para ver meus chamados</button>
+        <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-4">
+          <h3 class="font-bold text-base text-stone-900">Acompanhamento de Protocolos</h3>
+
+          <div id="chamadosLockedBox" class="text-center py-10 px-4 bg-stone-50 rounded-xl border border-dashed border-stone-300 space-y-3">
+            <div class="text-2xl">🔒</div>
+            <p class="text-xs text-stone-600 max-w-sm mx-auto">
+              Logue para acompanhar o andamento dos seus protocolos e ler as respostas da zeladoria e da gestão.
+            </p>
+            <button onclick="openAuthModal()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">
+              Entrar com meu E-mail Cadastrado
+            </button>
           </div>
-          <div id="listaProtocolosUsuario" class="hidden"></div>
+
+          <div id="listaChamadosContainer" class="hidden space-y-3 max-h-[460px] overflow-y-auto"></div>
         </div>
       </div>
     </section>
+
+    <!-- 05 — CONDOMÍNIO 🔒 -->
+    <section id="view-condominio" class="hidden space-y-6">
+      <div id="condLockedBox" class="bg-white p-8 rounded-2xl border border-stone-200 shadow-sm text-center max-w-lg mx-auto space-y-4 my-8">
+        <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto text-xl">🔒</div>
+        <h2 class="text-lg font-bold text-stone-900">Área Restrita aos Condôminos</h2>
+        <p class="text-sm text-stone-600 leading-relaxed">
+          Faça login com seu e-mail cadastrado para acessar a Convenção, Regulamento completo, Atas, Contratos, Comunicações, Quadro de Funcionários e Contatos Úteis.
+        </p>
+        <button onclick="openAuthModal()" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition">
+          Entrar com meu E-mail Cadastrado
+        </button>
+      </div>
+
+      <div id="condUnlockedContent" class="hidden space-y-6">
+        <p class="text-sm text-stone-600">Documentação institucional, comunicados oficiais, quadro de colaboradores e contatos operacionais do edifício.</p>
+
+        <div class="flex flex-wrap gap-2 border-b border-stone-200 pb-3">
+          <button onclick="setCondSubtab('documentos')" id="subtab-documentos" class="subtab-active text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200">📁 Documentos & Contratos</button>
+          <button onclick="setCondSubtab('comunicados')" id="subtab-comunicados" class="bg-white text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200">📢 Comunicados & Atas</button>
+          <button onclick="setCondSubtab('funcionarios')" id="subtab-funcionarios" class="bg-white text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200">👷 Funcionários</button>
+          <button onclick="setCondSubtab('institucional')" id="subtab-institucional" class="bg-white text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200">📞 Contatos & Dados Institucionais</button>
+        </div>
+
+        <div id="cond-sub-documentos" class="space-y-4">
+          <div class="flex justify-between items-center">
+            <select id="filtroDocCat" onchange="renderBiblioteca()" class="border rounded-lg px-3 py-1.5 text-xs bg-white">
+              <option value="todas">Todas as categorias</option>
+              <option value="Regras & Convenção">Convenção & Regulamento</option>
+              <option value="Atas">Atas de Assembleia</option>
+              <option value="Obras">Manuais & Guia de Obras</option>
+              <option value="Contratos">Contratos & Laudos</option>
+            </select>
+            <button id="btnNovoDoc" onclick="toggleForm('formDoc')" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
+              + Adicionar Documento
+            </button>
+          </div>
+
+          <div id="formDoc" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
+            <div class="flex justify-between items-center">
+              <h3 class="font-semibold text-sm text-[#1e3a2f]">Publicar Documento Institucional</h3>
+              <button onclick="toggleForm('formDoc')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="docTitulo" placeholder="Título (ex: Convenção do Condomínio)" class="border rounded-lg px-3 py-2 text-sm" />
+              <select id="docCat" class="border rounded-lg px-3 py-2 text-sm">
+                <option value="Regras & Convenção">Convenção & Regulamento</option>
+                <option value="Atas">Atas de Assembleia</option>
+                <option value="Obras">Manuais & Guia de Obras</option>
+                <option value="Contratos">Contratos & Laudos</option>
+              </select>
+            </div>
+            <input id="docDesc" placeholder="Breve descrição do arquivo..." class="w-full border rounded-lg px-3 py-2 text-sm" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50 p-3 rounded-lg border">
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Enviar PDF do computador/celular</label>
+                <input type="file" id="docFile" accept="application/pdf,image/*" class="text-xs text-stone-600" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Ou colar link externo (Google Drive)</label>
+                <input id="docUrl" placeholder="https://..." class="w-full border rounded-lg px-3 py-1.5 text-xs bg-white" />
+              </div>
+            </div>
+            <button id="btnSalvarDoc" onclick="salvarDocumento()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Salvar Documento</button>
+          </div>
+
+          <div id="listaBiblioteca" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div id="cond-sub-comunicados" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="filtroComTipo" onchange="renderComunicados()" class="border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                <option value="todos">Todos os tipos</option>
+                <option value="Informe">Informe</option>
+                <option value="Ata de Assembleia">Ata de Assembleia</option>
+                <option value="Lembrete">Lembrete</option>
+              </select>
+              <input id="filtroComData" type="month" onchange="renderComunicados()" class="border rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              <button onclick="document.getElementById('filtroComData').value=''; renderComunicados();" class="text-xs text-stone-500 hover:underline">Limpar data</button>
+            </div>
+            <button id="btnNovoComunicado" onclick="abrirFormComunicado()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
+              + Publicar Comunicado
+            </button>
+          </div>
+
+          <div id="formComunicado" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
+            <div class="flex justify-between items-center">
+              <h3 id="formComHeader" class="font-semibold text-sm text-[#1e3a2f]">Publicar Comunicado</h3>
+              <button onclick="toggleForm('formComunicado')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
+            </div>
+            <input type="hidden" id="comId" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="comTitulo" placeholder="Título do comunicado" class="sm:col-span-2 border rounded-lg px-3 py-2 text-sm" />
+              <select id="comCat" class="border rounded-lg px-3 py-2 text-sm">
+                <option value="Informe">Informe</option>
+                <option value="Ata de Assembleia">Ata de Assembleia</option>
+                <option value="Lembrete">Lembrete</option>
+              </select>
+            </div>
+            <textarea id="comTexto" rows="4" placeholder="Texto completo do comunicado..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+            <button onclick="salvarComunicado()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Salvar Comunicado</button>
+          </div>
+
+          <div id="listaComunicados" class="space-y-3"></div>
+        </div>
+
+        <div id="cond-sub-funcionarios" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              <input id="filtroFuncNome" oninput="renderFuncionarios()" placeholder="Filtrar por nome..." class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
+              <input id="filtroFuncCargo" oninput="renderFuncionarios()" placeholder="Filtrar por função..." class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
+            </div>
+            <button id="btnNovoFunc" onclick="abrirFormFuncionario()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
+              + Cadastrar Funcionário
+            </button>
+          </div>
+
+          <div id="formFunc" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
+            <div class="flex justify-between items-center">
+              <h3 id="formFuncHeader" class="font-semibold text-sm text-[#1e3a2f]">Cadastrar Colaborador</h3>
+              <button onclick="toggleForm('formFunc')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
+            </div>
+            <input type="hidden" id="funcId" />
+            <input type="hidden" id="funcFotoAtual" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="funcNome" placeholder="Nome completo" class="border rounded-lg px-3 py-2 text-sm" />
+              <input id="funcCargo" placeholder="Função (ex: Zelador, Porteiro Diurno)" class="border rounded-lg px-3 py-2 text-sm" />
+              <input id="funcTurno" placeholder="Escala / Horário (ex: Seg a Sex, 08h–17h)" class="border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Foto do colaborador (opcional)</label>
+              <input type="file" id="funcFotoFile" accept="image/*" class="text-xs text-stone-600" />
+            </div>
+            <button id="btnSalvarFunc" onclick="salvarFuncionario()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Salvar Colaborador</button>
+          </div>
+
+          <div id="gridFuncionarios" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div id="cond-sub-institucional" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-xl border border-stone-200 space-y-3">
+            <h3 class="font-bold text-base text-[#1e3a2f]">📞 Contatos Úteis & Emergência</h3>
+            <ul class="space-y-2.5 text-sm text-stone-700">
+              <li><strong>Portaria 24h:</strong> Interfone 91 (uso exclusivo de zelador e porteiros)</li>
+              <li><strong>Zeladoria:</strong> Interfone 92 • Atendimento presencial seg. a sex.</li>
+              <li><strong>Administradora (Predial Casa Branca):</strong> Atendimento condominial e emissão de 2ª via de boletos</li>
+              <li><strong>Plantão Elevadores (Otis):</strong> Acionamento imediato via Portaria 24h</li>
+              <li><strong>Emergências Públicas:</strong> Bombeiros 193 • SAMU 192 • Polícia Militar 190 • Sabesp 195 • Enel 0800 72 72 196</li>
+            </ul>
+          </div>
+
+          <div class="bg-white p-5 rounded-xl border border-stone-200 space-y-3">
+            <h3 class="font-bold text-base text-[#1e3a2f]">🏢 Dados Institucionais & Governança</h3>
+            <ul class="space-y-2.5 text-sm text-stone-700">
+              <li><strong>Razão Social:</strong> Condomínio Edifício Ibirapuera Gardens</li>
+              <li><strong>Localização:</strong> Vila Clementino — São Paulo / SP</li>
+              <li><strong>Corpo Diretivo (Biênio atual):</strong> Síndico Fernando (131A), Subsíndico William (142C) e Conselho Consultivo</li>
+              <li><strong>Administradora:</strong> Predial Casa Branca (Cód. Condomínio: 0050)</li>
+              <li><strong>Reservas de Salão de Festas e Churrasqueira:</strong> Realizadas presencialmente no livro físico da portaria (consultar disponibilidade com o zelador/portaria).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 — FINANCEIRO 🔒 -->
+    <section id="view-financeiro" class="hidden space-y-6">
+      <div id="finLockedBox" class="bg-white p-8 rounded-2xl border border-stone-200 shadow-sm text-center max-w-lg mx-auto space-y-4 my-8">
+        <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto text-xl">🔒</div>
+        <h2 class="text-lg font-bold text-stone-900">Acesso Restrito aos Condôminos</h2>
+        <p class="text-sm text-stone-600 leading-relaxed">
+          Os balancetes mensais, saldos de contas e evolução financeira são visíveis apenas para proprietários e moradores cadastrados.
+        </p>
+        <button onclick="openAuthModal()" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition">
+          Entrar com meu E-mail Cadastrado
+        </button>
+      </div>
+
+      <div id="finUnlockedContent" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-sm text-stone-600">Série histórica mensal alimentada pelos demonstrativos da Predial Casa Branca (Cód. 0050).</p>
+          <button id="btnImportarPDF" onclick="toggleForm('boxImportPDF')" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm shrink-0">
+            📄 Importar PDF Prestação de Contas
+          </button>
+        </div>
+
+        <div id="boxImportPDF" class="hidden bg-white p-5 rounded-xl border-2 border-dashed border-emerald-700/40 space-y-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <h3 class="font-bold text-sm text-[#1e3a2f]">Leitor de Balancete (PDF Predial Casa Branca)</h3>
+              <p class="text-xs text-stone-500">Selecione o PDF mensal da prestação de contas para extrair automaticamente os totais da Conta Ordinária, Fundo de Reserva e Fundo de Fachada.</p>
+            </div>
+            <button onclick="toggleForm('boxImportPDF')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
+          </div>
+
+          <input type="file" id="pdfInput" accept="application/pdf" onchange="processarBalancetePDF(event)" class="block w-full text-sm text-stone-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100" />
+
+          <div id="pdfPreviewBox" class="hidden space-y-3 pt-2 border-t">
+            <p class="text-xs font-semibold text-emerald-800">Valores extraídos do PDF (confira ou ajuste antes de consolidar):</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div><label class="block text-stone-500">Ano (Ex: 2026)</label><input id="impAno" type="number" value="2026" class="w-full border rounded p-1.5 font-semibold" /></div>
+              <div><label class="block text-stone-500">Mês (1 a 12)</label><input id="impMes" type="number" min="1" max="12" value="10" class="w-full border rounded p-1.5 font-semibold" /></div>
+              <div><label class="block text-stone-500">Rótulo (Ex: Out/26)</label><input id="impComp" class="w-full border rounded p-1.5 font-semibold" /></div>
+              <div><label class="block text-stone-500">Receita Ordinária Realizada (R$)</label><input id="impRecOrd" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+              <div><label class="block text-stone-500">Total Conta Pessoal (R$)</label><input id="impDespPess" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+              <div><label class="block text-stone-500">Total Conta Consumo (R$)</label><input id="impDespCons" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+              <div><label class="block text-stone-500">Conservação / Adm / Contratos (R$)</label><input id="impDespManut" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+              <div><label class="block text-stone-500">Despesas Fundo Reserva / Obras (R$)</label><input id="impDespObras" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+              <div><label class="block text-stone-500">Saldo Atual Ordinária (R$)</label><input id="impSaldoOrd" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+              <div><label class="block text-stone-500">Saldo Atual Fundo Reserva (R$)</label><input id="impSaldoRes" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+              <div><label class="block text-stone-500">Saldo Fundo Fachada (R$)</label><input id="impSaldoFachada" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+            </div>
+            <button onclick="confirmarImportacaoPDF()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
+              ✓ Consolidar Mês no Histórico
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="finKPIs"></div>
+
+        <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+          <h3 class="font-bold text-sm text-stone-800 mb-3">Evolução Mensal: Receitas Ordinárias vs. Despesas Ordinárias</h3>
+          <div class="h-72"><canvas id="chartFinanceiro"></canvas></div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-stone-100 text-stone-600 uppercase">
+              <tr>
+                <th class="p-3">Mês</th>
+                <th class="p-3">Receita Ord.</th>
+                <th class="p-3">Pessoal</th>
+                <th class="p-3">Consumo</th>
+                <th class="p-3">Manut./Adm</th>
+                <th class="p-3">Resultado Ord.</th>
+                <th class="p-3">Saldo Ordinária</th>
+                <th class="p-3">Fundo Reserva</th>
+                <th class="p-3">Fundo Fachada</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaFinanceira" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- MODAL DE LOGIN -->
-  <div id="loginModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>Acesso ao Portal</h3>
-        <button class="close-btn" onclick="closeLoginModal()">✕</button>
+  <!-- MODAL LOGIN -->
+  <div id="authModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg text-stone-900">Acesso do Condômino</h3>
+        <button onclick="closeAuthModal()" class="text-stone-400 hover:text-stone-700">✕</button>
       </div>
-      <form id="formLogin" class="form-stack">
-        <div>
-          <label>E-mail cadastrado</label>
-          <input type="email" id="loginEmail" class="input" placeholder="morador@email.com" required />
-        </div>
-        <div>
-          <label>Perfil de Acesso (Demonstração)</label>
-          <select id="loginRole" class="input">
-            <option value="morador">Morador (Apto 42)</option>
-            <option value="admin">Síndico / Conselho / Zeladoria</option>
-          </select>
-        </div>
-        <button type="submit" class="btn btn-primary full-width">Entrar</button>
-      </form>
+      <p class="text-xs text-stone-600">
+        Informe o e-mail cadastrado na lista de unidades do Edifício Condomínio IBIRAPUERA GARDENS. Enviaremos um link rápido de acesso (sem senha).
+      </p>
+      <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" class="w-full border rounded-lg px-3 py-2.5 text-sm" />
+      <button onclick="fazerLoginMagicLink()" class="w-full bg-[#1e3a2f] text-white font-semibold py-2.5 rounded-lg text-sm">
+        Enviar Link de Acesso
+      </button>
+      <p id="authMsg" class="text-xs text-center text-emerald-700 font-medium"></p>
     </div>
   </div>
 
-  <script src="supabase-config.js"></script>
-  <script src="app.js"></script>
+  <script>
+    const SUPABASE_URL = 'https://faiiqdsxgkfxaemnyyml.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_DnEWWmhL-QFw_Uzxe-qTVw_VmjajnMU';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentUserProfile = null;
+    let isAdmin = false;
+    let finChart = null;
+    let semanaOffset = 0;
+
+    let acoesList = [];
+    let eventosList = [];
+    let comunicadosList = [];
+    let docsList = [];
+    let funcsList = [];
+    let finList = [];
+
+    const REGULAMENTO_SECOES = [
+      {
+        id: 'salao',
+        icone: '🎉',
+        titulo: 'Salão de Festas e Churrasqueira',
+        blocos: [
+          { sub: 'Antes de reservar', itens: ['Apenas condôminos ou inquilinos podem reservar.', 'Proibido reservar se houver débitos condominiais.', 'Cancelamento da reserva até 24h antes.', 'Reservas feitas no livro físico na portaria (prioridade de quem reservar primeiro).'] },
+          { sub: 'Taxas', itens: ['Salão: 25% do salário mínimo.', 'Churrasqueira: 15% do salário mínimo.', 'Salão + Churrasqueira: 30% do salário mínimo.'] },
+          { sub: 'Entrega, devolução e horários', itens: ['Assinar declaração de responsabilidade, conferir lista de bens e entregar lista de convidados na portaria.', 'Devolver as chaves até 10h do dia seguinte ao evento (atraso gera taxa adicional por dia).', 'Salão de festas: até 22h (som em volume compatível). Churrasqueira: das 9h às 22h.'] },
+          { sub: 'Proibições e datas vetadas', itens: ['Proibido fixar decoração fora dos pontos indicados.', 'Proibido acesso de convidados à piscina, academia e salão de jogos.', 'Datas vetadas para locação: Natal, Réveillon, Carnaval e Páscoa.'] }
+        ]
+      },
+      {
+        id: 'piscina',
+        icone: '🏊',
+        titulo: 'Uso da Piscina',
+        blocos: [
+          { sub: 'Quem pode usar e horários', itens: ['Exclusivo para condôminos e inquilinos (proprietário que alugar o apto passa o direito ao inquilino).', 'Permitido até 2 convidados por unidade, com aviso prévio ao zelador/portaria.', 'Horário: 8h às 22h, todos os dias. Fechada no 1º dia útil da semana para manutenção.'] },
+          { sub: 'Acesso e proibições', itens: ['Somente com trajes de banho adequados e ducha obrigatória antes de entrar.', 'Proibido usar elevador social com trajes de banho (usar elevador de serviço).', 'Proibido óleos bronzeadores, vidros/porcelanas, comer na área da piscina, brincadeiras perigosas e bicicletas/patins/triciclos.'] }
+        ]
+      },
+      {
+        id: 'lazer',
+        icone: '🏀',
+        titulo: 'Áreas de Lazer (Jogos, Playground e Quadra)',
+        blocos: [
+          { sub: 'Salão de Jogos / Brinquedoteca', itens: ['Horário: 9h às 22h. Uso exclusivo para moradores (visitantes só acompanhados).', 'Proibido sentar-se sobre mesas/equipamentos, retirar objetos do salão ou fazer barulho excessivo.'] },
+          { sub: 'Playground', itens: ['Horário: 8h às 22h. Destinado a crianças até 12 anos.', 'Proibido jogos de bola e barulho excessivo.'] },
+          { sub: 'Quadra Esportiva', itens: ['Horário: 9h às 22h. Exclusiva para moradores (máximo de 2 convidados por unidade).', 'Solicitar redes e acessórios na zeladoria; usar somente calçados com solado esportivo.', 'Proibido bicicletas, skates e patins. Respeitar silêncio das 22h às 8h.'] }
+        ]
+      },
+      {
+        id: 'academia',
+        icone: '🏋️',
+        titulo: 'Academia',
+        blocos: [
+          { sub: 'Acesso e horários', itens: ['Exclusivo para condôminos e inquilinos (funcionários não podem utilizar).', 'Menores de 14 anos: somente acompanhados pelos pais ou responsável.', 'Horário: 6h às 22h, todos os dias (evitar ruídos audíveis nas unidades vizinhas das 22h às 8h).'] },
+          { sub: 'Proibições e pós-uso', itens: ['Proibido entrar com alimentos, usar equipamentos com trajes molhados ou fumar.', 'Após o uso: limpar bancos e equipamentos, desligar eletrônicos, apagar luzes, fechar janelas e devolver a chave na portaria.'] }
+        ]
+      },
+      {
+        id: 'garagem',
+        icone: '🚗',
+        titulo: 'Garagem e Bicicletários',
+        blocos: [
+          { sub: 'Orientações gerais', itens: ['Uso exclusivo para veículos de condôminos e inquilinos (1 vaga = 1 veículo).', 'Velocidade máxima: 10 km/h.', 'Aluguel ou cessão de vagas permitido somente a outros moradores do condomínio.', 'Carga e descarga acompanhada por funcionário (exceto se o condômino estiver presente); carrinhos apenas pelo elevador de serviço com devolução rápida.'] },
+          { sub: 'Bicicletários e proibições', itens: ['Bicicletários exclusivos para guarda de bicicletas (recomendado uso de cadeados individuais).', 'Proibido buzinar, lavar/polir/lubrificar veículos, instalar equipamentos no teto/paredes e crianças menores de 12 anos desacompanhadas.', 'Evitar ruídos audíveis das 22h às 8h.'] }
+        ]
+      },
+      {
+        id: 'animais',
+        icone: '🐾',
+        titulo: 'Convivência com Animais',
+        blocos: [
+          { sub: 'Circulação e regras', itens: ['Permitidos animais domésticos de pequeno porte dentro do apartamento, com vacinação comprovada quando solicitado.', 'Entrada e saída apenas pelo 1º subsolo / acesso de serviço, sempre no colo ou com coleira, usando o elevador de serviço.', 'Proibida permanência ou passeios nas áreas comuns (salão, academia, halls, lazer, piscina).', 'Proibido uso de qualquer área comum para necessidades fisiológicas (multa: 5x o valor do condomínio).'] }
+        ]
+      },
+      {
+        id: 'obras',
+        icone: '🛠️',
+        titulo: 'Obras e Reformas nas Unidades',
+        blocos: [
+          { sub: 'Antes de começar', itens: ['Obrigatória emissão de RRT ou ART assinada por arquiteto ou engenheiro responsável.', 'Comunicar o síndico e o zelador com antecedência (início, duração e tipo de obra).', 'Consultar o gerente de manutenção predial sobre tubulações, prumadas, pilares, vigas e riscos estruturais.', 'Cadastrar previamente profissionais e veículos no aplicativo da portaria.'] },
+          { sub: 'Horários e proibições', itens: ['Intervenções com barulho e/ou poeira: 2ª a 6ª das 9h às 17h; Sábados das 10h às 13h.', 'Descida de entulho: 2ª a 6ª das 10h às 16h.', 'Proibido o uso de martelete (ferramenta vetada por risco estrutural e ruído excessivo).'] }
+        ]
+      },
+      {
+        id: 'convivencia',
+        icone: '🏛️',
+        titulo: 'Guia Geral de Convivência, Portaria e Lixo',
+        blocos: [
+          { sub: 'Portaria, entregas e prestadores', itens: ['Visitantes entram apenas identificados e autorizados pelo morador.', 'Entregadores (alimentos, compras) não entram: retirar itens na portaria.', 'Empregados domésticos e diaristas têm cadastro obrigatório na portaria; telefone da portaria é de uso exclusivo de zelador e porteiros.'] },
+          { sub: 'Lixo, mudanças e fachada', itens: ['Lixo em sacos resistentes e lacrados: orgânicos nos latões da antecâmara de cada andar; recicláveis limpos nos compartimentos do 1º subsolo.', 'Mudanças exigem autorização prévia do zelador: 8h às 16h, nunca aos domingos e feriados.', 'Proibido alterar a fachada (fechamentos ou iluminação fora do padrão) ou colocar vasos/varais/enfeites nas janelas, peitoris e paredes das sacadas.', 'Penalidades por descumprimento: multas de 1 a 10 salários mínimos, além da reparação de danos.'] }
+        ]
+      }
+    ];
+
+    let secaoRegAtiva = 'todas';
+
+    const SEED_ACOES = [
+      { id: 'seed-1', titulo: 'Pintura & Restauração da Fachada (Saeco)', status: 'execucao', progresso: 15, data_alvo: '2026-12-11', data_termino: null, descricao: 'Validação técnica final da paleta de cores e coleta de assinaturas da sessão permanente.' },
+      { id: 'seed-2', titulo: 'Modernização dos Elevadores', status: 'planejamento', progresso: 30, data_alvo: '2027-01-30', data_termino: null, descricao: 'Equalização das propostas técnicas e cronograma de parada por prumada.' },
+      { id: 'seed-3', titulo: 'Automação do Aquecimento da Piscina', status: 'planejamento', progresso: 10, data_alvo: '2027-01-15', data_termino: null, descricao: 'Estudo de controle por horário e sensor térmico para reduzir consumo contínuo.' },
+      { id: 'seed-4', titulo: 'Resumo do Regulamento Interno & Guia de Obras', status: 'concluido', progresso: 100, data_alvo: '2026-12-08', data_termino: '2026-12-08', descricao: 'Material ilustrado publicado no Portal Institucional para consulta rápida.' }
+    ];
+
+    const SEED_FINANCEIRO = [
+      { ano: 2026, mes: 10, competencia_label: 'Out/26', receita_ordinaria: 192214.33, despesa_pessoal: 139346.78, despesa_consumo: 39782.08, despesa_manutencao: 46709.56, despesa_obras_extra: 27407.38, saldo_conta_ordinaria: 74165.87, saldo_fundo_reserva: 184872.69, saldo_fundo_obras: 262184.44 }
+    ];
+
+    function switchTab(tab) {
+      ['home', 'farol', 'agenda', 'regulamento', 'atendimento', 'condominio', 'financeiro'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).classList.remove('tab-active');
+      });
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).classList.add('tab-active');
+
+      if (tab === 'condominio') verificarAcessoCondominio();
+      if (tab === 'financeiro') verificarAcessoFinanceiro();
+      if (tab === 'atendimento' && currentUserProfile) carregarChamados();
+    }
+
+    function setCondSubtab(sub) {
+      ['documentos', 'comunicados', 'funcionarios', 'institucional'].forEach(s => {
+        document.getElementById('cond-sub-' + s).classList.add('hidden');
+        const btn = document.getElementById('subtab-' + s);
+        btn.classList.remove('subtab-active');
+        btn.classList.add('bg-white', 'text-stone-700');
+      });
+      document.getElementById('cond-sub-' + sub).classList.remove('hidden');
+      const activeBtn = document.getElementById('subtab-' + sub);
+      activeBtn.classList.add('subtab-active');
+      activeBtn.classList.remove('bg-white', 'text-stone-700');
+    }
+
+    function toggleForm(id) { document.getElementById(id).classList.toggle('hidden'); }
+    function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
+    function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+
+    async function initAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user?.email) {
+        const { data: perfilData } = await sb
+          .from('unidades_autorizadas')
+          .select('*')
+          .ilike('email', session.user.email)
+          .eq('ativo', true)
+          .maybeSingle();
+
+        if (perfilData) {
+          currentUserProfile = perfilData;
+          isAdmin = ['gestao', 'conselho'].includes(perfilData.perfil);
+
+          document.getElementById('btnAuth').classList.add('hidden');
+          document.getElementById('btnLogout').classList.remove('hidden');
+          const badge = document.getElementById('userBadge');
+          badge.textContent = `Unidade ${perfilData.unidade} (${perfilData.perfil})`;
+          badge.classList.remove('hidden');
+
+          document.querySelectorAll('.lock-badge').forEach(el => el.textContent = '🔓');
+          document.getElementById('bannerAtendimentoLogin').classList.add('hidden');
+
+          if (isAdmin) {
+            ['btnNovaAcao', 'btnNovoEvento', 'btnNovoComunicado', 'btnNovoDoc', 'btnNovoFunc', 'btnImportarPDF', 'btnHomeNovoCom'].forEach(id => {
+              const el = document.getElementById(id);
+              if (el) el.classList.remove('hidden');
+            });
+          }
+        } else {
+          alert('Seu e-mail autenticou, mas ainda não está cadastrado na lista de unidades ativas.');
+          await sb.auth.signOut();
+        }
+      }
+      await carregarDadosIniciais();
+    }
+
+    async function fazerLoginMagicLink() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      if (!email) return;
+      const { error } = await sb.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+      });
+      document.getElementById('authMsg').textContent = error
+        ? 'Erro: ' + error.message
+        : 'Link enviado! Abra seu e-mail e clique no link para acessar.';
+    }
+
+    async function fazerLogout() {
+      await sb.auth.signOut();
+      window.location.reload();
+    }
+
+    async function carregarDadosIniciais() {
+      const [resAcoes, resEventos, resComs] = await Promise.all([
+        sb.from('acoes_gestao').select('*').order('updated_at', { ascending: false }),
+        sb.from('eventos_predio').select('*').order('data_inicio', { ascending: true }),
+        sb.from('comunicados').select('*').order('created_at', { ascending: false })
+      ]);
+
+      acoesList = (resAcoes.data && resAcoes.data.length) ? resAcoes.data : SEED_ACOES;
+      eventosList = resEventos.data || [];
+      comunicadosList = resComs.data || [];
+
+      renderHome();
+      renderFarol();
+      renderAgenda();
+      initRegulamentoFiltros();
+      renderRegulamento();
+    }
+
+    function renderHome() {
+      const verdes = acoesList.filter(a => a.status === 'concluido');
+      const amarelos = acoesList.filter(a => a.status === 'execucao');
+      const laranjas = acoesList.filter(a => a.status === 'planejamento');
+
+      document.getElementById('homeFarolResumo').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="flex items-center justify-between text-xs font-bold text-emerald-900"><span>🟢 Concluído</span><span>${verdes.length}</span></div>
+          <div class="text-xs text-emerald-800 mt-1.5 truncate">${verdes[0] ? verdes[0].titulo : 'Nenhuma frente concluída'}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-300">
+          <div class="flex items-center justify-between text-xs font-bold text-amber-900"><span>🟡 Em Execução</span><span>${amarelos.length}</span></div>
+          <div class="text-xs text-amber-800 mt-1.5 truncate">${amarelos[0] ? amarelos[0].titulo : 'Nenhuma frente em execução'}</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-300">
+          <div class="flex items-center justify-between text-xs font-bold text-orange-900"><span>🟠 Planejamento</span><span>${laranjas.length}</span></div>
+          <div class="text-xs text-orange-800 mt-1.5 truncate">${laranjas[0] ? laranjas[0].titulo : 'Nenhuma frente planejada'}</div>
+        </div>
+      `;
+
+      const hojeStr = new Date().toISOString().slice(0, 10);
+      const proximos = eventosList.filter(e => (e.data_fim || e.data_inicio) >= hojeStr).slice(0, 4);
+      document.getElementById('homeAgendaResumo').innerHTML = proximos.length
+        ? proximos.map(e => `
+            <div class="py-2.5 flex items-start justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold text-stone-900">${e.titulo}</span>
+                <div class="text-stone-500">${e.categoria} ${e.local_impacto ? '• ' + e.local_impacto : ''}</div>
+              </div>
+              <span class="shrink-0 font-semibold text-[#1e3a2f] bg-emerald-50 px-2 py-0.5 rounded">${formatarDataBR(e.data_inicio)}</span>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-stone-500 py-3">Nenhum evento futuro cadastrado na agenda.</p>';
+
+      document.getElementById('homeComunicadosResumo').innerHTML = comunicadosList.length
+        ? comunicadosList.slice(0, 3).map(c => `
+            <div class="py-2.5 space-y-1 text-xs">
+              <div class="flex justify-between text-stone-400">
+                <span class="font-semibold text-[#1e3a2f]">${c.categoria || 'Informe'}</span>
+                <span>${new Date(c.created_at).toLocaleDateString('pt-BR')}</span>
+              </div>
+              <div class="font-bold text-stone-900">${c.titulo}</div>
+              <p class="text-stone-600 line-clamp-2">${c.conteudo}</p>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-stone-500 py-3">Nenhum comunicado publicado ainda.</p>';
+    }
+
+    function abrirFormAcao(item = null) {
+      document.getElementById('acaoId').value = item && !String(item.id).startsWith('seed') ? item.id : '';
+      document.getElementById('acaoTitulo').value = item ? item.titulo : '';
+      document.getElementById('acaoStatus').value = item ? item.status : 'planejamento';
+      document.getElementById('acaoDataAlvo').value = item?.data_alvo || '';
+      document.getElementById('acaoDataTermino').value = item?.data_termino || '';
+      document.getElementById('acaoProgresso').value = item ? item.progresso : 0;
+      document.getElementById('acaoDesc').value = item ? item.descricao : '';
+      document.getElementById('formAcaoHeader').textContent = item ? 'Editar Frente no Farol' : 'Nova Frente no Farol';
+      document.getElementById('formAcao').classList.remove('hidden');
+    }
+
+    async function salvarAcao() {
+      const id = document.getElementById('acaoId').value;
+      const status = document.getElementById('acaoStatus').value;
+      const payload = {
+        titulo: document.getElementById('acaoTitulo').value.trim(),
+        status,
+        data_alvo: document.getElementById('acaoDataAlvo').value || null,
+        data_termino: document.getElementById('acaoDataTermino').value || null,
+        progresso: status === 'concluido' ? 100 : parseInt(document.getElementById('acaoProgresso').value || '0'),
+        descricao: document.getElementById('acaoDesc').value.trim(),
+        updated_at: new Date().toISOString()
+      };
+      if (!payload.titulo) return alert('Informe o título da ação.');
+      const res = id
+        ? await sb.from('acoes_gestao').update(payload).eq('id', id)
+        : await sb.from('acoes_gestao').insert(payload);
+      if (res.error) return alert(res.error.message);
+      document.getElementById('formAcao').classList.add('hidden');
+      await carregarDadosIniciais();
+    }
+
+    async function excluirAcao(id) {
+      if (String(id).startsWith('seed')) return alert('Item de exemplo. Cadastre uma ação real para gerenciar.');
+      if (!confirm('Excluir esta frente do Farol?')) return;
+      const { error } = await sb.from('acoes_gestao').delete().eq('id', id);
+      if (error) return alert(error.message);
+      await carregarDadosIniciais();
+    }
+
+    function renderFarol() {
+      const cols = [
+        { key: 'concluido', titulo: '🟢 Concluído', boxClass: 'bg-emerald-50/70 border-emerald-200', badgeClass: 'bg-emerald-600 text-white', barClass: 'bg-emerald-600' },
+        { key: 'execucao', titulo: '🟡 Em Execução', boxClass: 'bg-amber-50/70 border-amber-200', badgeClass: 'bg-amber-400 text-stone-900', barClass: 'bg-amber-500' },
+        { key: 'planejamento', titulo: '🟠 Planejamento', boxClass: 'bg-orange-50/70 border-orange-200', badgeClass: 'bg-orange-500 text-white', barClass: 'bg-orange-500' }
+      ];
+
+      document.getElementById('kanbanGrid').innerHTML = cols.map(c => {
+        const items = acoesList.filter(a => a.status === c.key);
+        return `
+          <div class="p-3.5 rounded-xl border ${c.boxClass} space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-stone-800">${c.titulo}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${c.badgeClass}">${items.length}</span>
+            </div>
+            <div class="space-y-2.5">
+              ${items.length ? items.map(item => `
+                <div class="bg-white p-3.5 rounded-lg border border-stone-200 shadow-xs space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="font-bold text-sm text-stone-900">${item.titulo}</div>
+                    ${isAdmin ? `
+                      <div class="flex gap-1.5 text-xs shrink-0">
+                        <button onclick='abrirFormAcao(${JSON.stringify(item).replace(/'/g, "&apos;")})' title="Editar" class="hover:opacity-70">✏️</button>
+                        <button onclick="excluirAcao('${item.id}')" title="Excluir" class="hover:opacity-70">🗑️</button>
+                      </div>` : ''}
+                  </div>
+                  <p class="text-xs text-stone-600 leading-relaxed">${item.descricao || ''}</p>
+                  <div class="flex flex-wrap gap-2 text-[11px] text-stone-500 pt-1">
+                    ${item.data_alvo ? `<span class="bg-stone-100 px-2 py-0.5 rounded">🎯 Alvo: <strong>${formatarDataBR(item.data_alvo)}</strong></span>` : ''}
+                    ${item.data_termino ? `<span class="bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded">🏁 Término: <strong>${formatarDataBR(item.data_termino)}</strong></span>` : ''}
+                  </div>
+                  <div class="w-full bg-stone-200 h-1.5 rounded-full overflow-hidden">
+                    <div class="${c.barClass} h-1.5" style="width: ${item.progresso || 0}%"></div>
+                  </div>
+                  <div class="text-[11px] text-stone-400 text-right">${item.progresso || 0}%</div>
+                </div>
+              `).join('') : '<p class="text-xs text-stone-400 italic py-2">Nenhuma frente neste status.</p>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getInicioFimSemana(offset = 0) {
+      const hoje = new Date();
+      const diaSemana = hoje.getDay();
+      const diffSeg = hoje.getDate() - diaSemana + (diaSemana === 0 ? -6 : 1) + (offset * 7);
+      const seg = new Date(hoje.getFullYear(), hoje.getMonth(), diffSeg);
+      const dias = [];
+      for (let i = 0; i < 7; i++) {
+        dias.push(new Date(seg.getFullYear(), seg.getMonth(), seg.getDate() + i));
+      }
+      return dias;
+    }
+
+    function mudarSemana(delta) { semanaOffset += delta; renderAgenda(); }
+    function irSemanaAtual() { semanaOffset = 0; renderAgenda(); }
+
+    function abrirFormEvento(ev = null) {
+      document.getElementById('evId').value = ev ? ev.id : '';
+      document.getElementById('evTitulo').value = ev ? ev.titulo : '';
+      document.getElementById('evCat').value = ev ? ev.categoria : 'Obra';
+      document.getElementById('evInicio').value = ev ? ev.data_inicio : new Date().toISOString().slice(0, 10);
+      document.getElementById('evFim').value = ev?.data_fim || '';
+      document.getElementById('evHorario').value = ev?.horario || '';
+      document.getElementById('evLocal').value = ev?.local_impacto || '';
+      document.getElementById('evDesc').value = ev?.descricao || '';
+      document.getElementById('formEventoHeader').textContent = ev ? 'Editar Evento' : 'Cadastrar Evento na Agenda';
+      document.getElementById('formEvento').classList.remove('hidden');
+    }
+
+    async function salvarEvento() {
+      const id = document.getElementById('evId').value;
+      const payload = {
+        titulo: document.getElementById('evTitulo').value.trim(),
+        categoria: document.getElementById('evCat').value,
+        data_inicio: document.getElementById('evInicio').value,
+        data_fim: document.getElementById('evFim').value || null,
+        horario: document.getElementById('evHorario').value.trim(),
+        local_impacto: document.getElementById('evLocal').value.trim(),
+        descricao: document.getElementById('evDesc').value.trim()
+      };
+      if (!payload.titulo || !payload.data_inicio) return alert('Informe o título e a data de início.');
+      const res = id
+        ? await sb.from('eventos_predio').update(payload).eq('id', id)
+        : await sb.from('eventos_predio').insert(payload);
+      if (res.error) return alert(res.error.message);
+      document.getElementById('formEvento').classList.add('hidden');
+      await carregarDadosIniciais();
+    }
+
+    async function excluirEvento(id) {
+      if (!confirm('Excluir este evento da agenda?')) return;
+      const { error } = await sb.from('eventos_predio').delete().eq('id', id);
+      if (error) return alert(error.message);
+      await carregarDadosIniciais();
+    }
+
+    function renderAgenda() {
+      const catFiltro = document.getElementById('filtroAgendaCat').value;
+      const filtrados = eventosList.filter(e => catFiltro === 'todas' || e.categoria === catFiltro);
+      const diasSemana = getInicioFimSemana(semanaOffset);
+      const nomesDias = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      const hojeIso = new Date().toISOString().slice(0, 10);
+
+      document.getElementById('labelSemana').textContent =
+        `${diasSemana[0].toLocaleDateString('pt-BR')} a ${diasSemana[6].toLocaleDateString('pt-BR')}`;
+
+      document.getElementById('gridSemana').innerHTML = diasSemana.map((dia, idx) => {
+        const iso = dia.toISOString().slice(0, 10);
+        const isHoje = iso === hojeIso;
+        const doDia = filtrados.filter(e => {
+          const fim = e.data_fim || e.data_inicio;
+          return iso >= e.data_inicio && iso <= fim;
+        });
+
+        return `
+          <div class="bg-white rounded-xl border ${isHoje ? 'border-[#1e3a2f] ring-1 ring-[#1e3a2f]' : 'border-stone-200'} p-2.5 flex flex-col justify-between min-h-[140px]">
+            <div>
+              <div class="flex items-center justify-between border-b border-stone-100 pb-1.5 mb-2">
+                <span class="text-[11px] font-bold uppercase ${isHoje ? 'text-[#1e3a2f]' : 'text-stone-500'}">${nomesDias[idx]}</span>
+                <span class="text-xs font-bold ${isHoje ? 'bg-[#1e3a2f] text-white px-1.5 py-0.5 rounded' : 'text-stone-700'}">${String(dia.getDate()).padStart(2, '0')}/${String(dia.getMonth() + 1).padStart(2, '0')}</span>
+              </div>
+              <div class="space-y-1.5">
+                ${doDia.length ? doDia.map(ev => `
+                  <div class="p-1.5 rounded bg-stone-50 border border-stone-200 text-[11px] space-y-0.5">
+                    <div class="font-bold text-stone-900 leading-tight">${ev.titulo}</div>
+                    <div class="text-[10px] text-emerald-800 font-semibold">${ev.categoria}</div>
+                    ${ev.horario ? `<div class="text-[10px] text-stone-500">⏰ ${ev.horario}</div>` : ''}
+                  </div>
+                `).join('') : '<p class="text-[11px] text-stone-300 italic pt-2">Sem eventos</p>'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('listaEventosCompletos').innerHTML = filtrados.length
+        ? filtrados.map(ev => `
+            <div class="py-3 flex items-start justify-between gap-3 text-xs">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded">${ev.categoria}</span>
+                  <span class="font-bold text-sm text-stone-900">${ev.titulo}</span>
+                </div>
+                <p class="text-stone-600">${ev.descricao || ''}</p>
+                <div class="text-stone-500">
+                  📅 ${formatarDataBR(ev.data_inicio)}${ev.data_fim && ev.data_fim !== ev.data_inicio ? ' até ' + formatarDataBR(ev.data_fim) : ''}
+                  ${ev.horario ? ' • ⏰ ' + ev.horario : ''}
+                  ${ev.local_impacto ? ' • 📍 ' + ev.local_impacto : ''}
+                </div>
+              </div>
+              ${isAdmin ? `
+                <div class="flex gap-2 shrink-0">
+                  <button onclick='abrirFormEvento(${JSON.stringify(ev).replace(/'/g, "&apos;")})' title="Editar">✏️</button>
+                  <button onclick="excluirEvento('${ev.id}')" title="Excluir">🗑️</button>
+                </div>` : ''}
+            </div>
+          `).join('')
+        : '<p class="text-xs text-stone-500 py-3">Nenhum evento cadastrado.</p>';
+    }
+
+    function initRegulamentoFiltros() {
+      const container = document.getElementById('filtrosRegulamento');
+      const botoes = [{ id: 'todas', icone: '📑', titulo: 'Todas as Seções' }, ...REGULAMENTO_SECOES];
+      container.innerHTML = botoes.map(b => `
+        <button onclick="selecionarSecaoReg('${b.id}')" id="regbtn-${b.id}"
+          class="${secaoRegAtiva === b.id ? 'bg-[#1e3a2f] text-white' : 'bg-white text-stone-700 hover:bg-stone-100'} text-xs font-semibold px-3 py-1.5 rounded-full border border-stone-200 transition flex items-center gap-1.5">
+          <span>${b.icone}</span><span>${b.titulo}</span>
+        </button>
+      `).join('');
+    }
+
+    function selecionarSecaoReg(id) {
+      secaoRegAtiva = id;
+      initRegulamentoFiltros();
+      renderRegulamento();
+    }
+
+    function renderRegulamento() {
+      const termo = (document.getElementById('buscaRegulamento').value || '').toLowerCase().trim();
+      const secoesFiltradas = REGULAMENTO_SECOES.filter(sec => {
+        if (secaoRegAtiva !== 'todas' && sec.id !== secaoRegAtiva) return false;
+        if (!termo) return true;
+        const textoTotal = (sec.titulo + ' ' + sec.blocos.map(b => b.sub + ' ' + b.itens.join(' ')).join(' ')).toLowerCase();
+        return textoTotal.includes(termo);
+      });
+
+      document.getElementById('gridRegulamento').innerHTML = secoesFiltradas.length
+        ? secoesFiltradas.map(sec => `
+            <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-3">
+              <div class="flex items-center gap-2.5 border-b border-stone-100 pb-2.5">
+                <span class="text-2xl">${sec.icone}</span>
+                <h3 class="font-bold text-base text-[#1e3a2f]">${sec.titulo}</h3>
+              </div>
+              <div class="space-y-3">
+                ${sec.blocos.map(bl => `
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wide text-stone-500 mb-1">${bl.sub}</div>
+                    <ul class="space-y-1 text-xs text-stone-700 list-disc pl-4 leading-relaxed">
+                      ${bl.itens.map(it => `<li>${it}</li>`).join('')}
+                    </ul>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-sm text-stone-500 col-span-full">Nenhuma regra encontrada para o termo pesquisado.</p>';
+    }
+
+    async function enviarChamado() {
+      const unidade = document.getElementById('chamadoUnidade').value.trim();
+      const assunto = document.getElementById('chamadoAssunto').value.trim();
+      const mensagem = document.getElementById('chamadoMsg').value.trim();
+      if (!unidade || !assunto || !mensagem) return alert('Preencha unidade, assunto e descrição.');
+
+      const protocolo = 'IG-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+      const { error } = await sb.from('chamados_atendimento').insert({
+        protocolo,
+        unidade,
+        nome_solicitante: document.getElementById('chamadoNome').value.trim() || 'Morador',
+        categoria: document.getElementById('chamadoCat').value,
+        assunto,
+        mensagem
+      });
+      if (error) return alert('Erro ao registrar protocolo: ' + error.message);
+
+      document.getElementById('protoGeradoNum').textContent = protocolo;
+      document.getElementById('chamadoConfirmBox').classList.remove('hidden');
+      document.getElementById('protoAvisoLogin').classList.toggle('hidden', Boolean(currentUserProfile));
+      document.getElementById('chamadoAssunto').value = '';
+      document.getElementById('chamadoMsg').value = '';
+
+      if (currentUserProfile) carregarChamados();
+    }
+
+    async function carregarChamados() {
+      if (!currentUserProfile) return;
+      document.getElementById('chamadosLockedBox').classList.add('hidden');
+      const container = document.getElementById('listaChamadosContainer');
+      container.classList.remove('hidden');
+
+      let query = sb.from('chamados_atendimento').select('*').order('created_at', { ascending: false });
+      if (!isAdmin) {
+        query = query.ilike('unidade', currentUserProfile.unidade);
+      }
+      const { data } = await query;
+
+      container.innerHTML = (data && data.length)
+        ? data.map(ch => `
+            <div class="p-3.5 rounded-xl border border-stone-200 bg-stone-50/60 space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-1 font-bold">
+                <span class="text-[#1e3a2f]">${ch.protocolo} • Unidade ${ch.unidade} (${ch.categoria})</span>
+                <span class="px-2 py-0.5 rounded uppercase text-[10px] ${ch.status === 'respondido' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${ch.status}</span>
+              </div>
+              <div class="font-bold text-sm text-stone-900">${ch.assunto}</div>
+              <p class="text-stone-600">${ch.mensagem}</p>
+              ${ch.resposta_gestao ? `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950"><strong>Retorno da Gestão:</strong> ${ch.resposta_gestao}</div>` : ''}
+              ${isAdmin ? `
+                <div class="flex gap-2 pt-1">
+                  <input id="resp-${ch.id}" value="${ch.resposta_gestao || ''}" placeholder="Escrever resposta oficial..." class="flex-1 border rounded px-2.5 py-1.5 bg-white" />
+                  <button onclick="responderChamado('${ch.id}')" class="bg-[#1e3a2f] text-white px-3 py-1.5 rounded font-semibold">Responder</button>
+                </div>` : ''}
+            </div>
+          `).join('')
+        : '<p class="text-xs text-stone-500">Nenhum protocolo localizado para o seu perfil.</p>';
+    }
+
+    async function responderChamado(id) {
+      const resp = document.getElementById('resp-' + id).value.trim();
+      if (!resp) return;
+      const { error } = await sb.from('chamados_atendimento').update({ resposta_gestao: resp, status: 'respondido' }).eq('id', id);
+      if (error) return alert(error.message);
+      carregarChamados();
+    }
+
+    async function verificarAcessoCondominio() {
+      if (!currentUserProfile) {
+        document.getElementById('condLockedBox').classList.remove('hidden');
+        document.getElementById('condUnlockedContent').classList.add('hidden');
+        return;
+      }
+      document.getElementById('condLockedBox').classList.add('hidden');
+      document.getElementById('condUnlockedContent').classList.remove('hidden');
+
+      const [resDocs, resFuncs] = await Promise.all([
+        sb.from('biblioteca_docs').select('*').order('created_at', { ascending: false }),
+        sb.from('funcionarios_condominio').select('*').eq('ativo', true).order('nome', { ascending: true })
+      ]);
+      docsList = resDocs.data || [];
+      funcsList = resFuncs.data || [];
+
+      renderBiblioteca();
+      renderComunicados();
+      renderFuncionarios();
+    }
+
+    async function salvarDocumento() {
+      const titulo = document.getElementById('docTitulo').value.trim();
+      const categoria = document.getElementById('docCat').value;
+      const descricao = document.getElementById('docDesc').value.trim();
+      const fileInput = document.getElementById('docFile');
+      let arquivo_url = document.getElementById('docUrl').value.trim();
+
+      if (!titulo) return alert('Informe o título do documento.');
+      const btn = document.getElementById('btnSalvarDoc');
+      btn.disabled = true; btn.textContent = 'Salvando...';
+
+      try {
+        if (fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          const path = `docs/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          const { error: upErr } = await sb.storage.from('documentos').upload(path, file);
+          if (upErr) throw upErr;
+          arquivo_url = sb.storage.from('documentos').getPublicUrl(path).data.publicUrl;
+        }
+        if (!arquivo_url) throw new Error('Envie um arquivo PDF ou informe um link externo.');
+        const { error } = await sb.from('biblioteca_docs').insert({ titulo, categoria, descricao, arquivo_url, restrito: true });
+        if (error) throw error;
+
+        document.getElementById('docTitulo').value = '';
+        document.getElementById('docDesc').value = '';
+        document.getElementById('docUrl').value = '';
+        fileInput.value = '';
+        document.getElementById('formDoc').classList.add('hidden');
+        verificarAcessoCondominio();
+      } catch (err) {
+        alert('Erro: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Salvar Documento';
+      }
+    }
+
+    async function excluirDocumento(id) {
+      if (!confirm('Remover este documento?')) return;
+      const { error } = await sb.from('biblioteca_docs').delete().eq('id', id);
+      if (error) return alert(error.message);
+      verificarAcessoCondominio();
+    }
+
+    function renderBiblioteca() {
+      const cat = document.getElementById('filtroDocCat').value;
+      const filtrados = docsList.filter(d => cat === 'todas' || d.categoria === cat);
+      document.getElementById('listaBiblioteca').innerHTML = filtrados.length
+        ? filtrados.map(b => `
+            <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded">${b.categoria}</span>
+                  ${isAdmin ? `<button onclick="excluirDocumento('${b.id}')" title="Excluir" class="text-xs text-stone-400 hover:text-red-600">🗑️</button>` : ''}
+                </div>
+                <h3 class="font-bold text-sm text-stone-900 mt-2">${b.titulo}</h3>
+                <p class="text-xs text-stone-500 mt-1">${b.descricao || ''}</p>
+              </div>
+              <a href="${b.arquivo_url}" target="_blank" rel="noopener" class="text-xs font-semibold text-[#1e3a2f] hover:underline">Abrir / Baixar documento →</a>
+            </div>
+          `).join('')
+        : '<p class="text-xs text-stone-500 col-span-full">Nenhum documento cadastrado nesta categoria.</p>';
+    }
+
+    function abrirFormComunicado(item = null) {
+      document.getElementById('comId').value = item ? item.id : '';
+      document.getElementById('comTitulo').value = item ? item.titulo : '';
+      document.getElementById('comCat').value = item?.categoria || 'Informe';
+      document.getElementById('comTexto').value = item ? item.conteudo : '';
+      document.getElementById('formComHeader').textContent = item ? 'Editar Comunicado' : 'Publicar Comunicado';
+      document.getElementById('formComunicado').classList.remove('hidden');
+    }
+
+    async function salvarComunicado() {
+      const id = document.getElementById('comId').value;
+      const conteudo = document.getElementById('comTexto').value.trim();
+      const payload = {
+        titulo: document.getElementById('comTitulo').value.trim(),
+        categoria: document.getElementById('comCat').value,
+        resumo: conteudo.slice(0, 140),
+        conteudo
+      };
+      if (!payload.titulo || !conteudo) return alert('Preencha título e texto.');
+      const res = id
+        ? await sb.from('comunicados').update(payload).eq('id', id)
+        : await sb.from('comunicados').insert(payload);
+      if (res.error) return alert(res.error.message);
+      document.getElementById('formComunicado').classList.add('hidden');
+      await carregarDadosIniciais();
+      renderComunicados();
+    }
+
+    async function excluirComunicado(id) {
+      if (!confirm('Excluir este comunicado?')) return;
+      const { error } = await sb.from('comunicados').delete().eq('id', id);
+      if (error) return alert(error.message);
+      await carregarDadosIniciais();
+      renderComunicados();
+    }
+
+    function renderComunicados() {
+      const tipo = document.getElementById('filtroComTipo').value;
+      const mesAno = document.getElementById('filtroComData').value;
+      const filtrados = comunicadosList.filter(c => {
+        if (tipo !== 'todos' && (c.categoria || 'Informe') !== tipo) return false;
+        if (mesAno && !c.created_at.startsWith(mesAno)) return false;
+        return true;
+      });
+
+      document.getElementById('listaComunicados').innerHTML = filtrados.length
+        ? filtrados.map(c => `
+            <article class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-2">
+              <div class="flex items-center justify-between text-xs text-stone-400">
+                <span class="font-bold text-[#1e3a2f] bg-emerald-50 px-2 py-0.5 rounded">${c.categoria || 'Informe'}</span>
+                <div class="flex items-center gap-3">
+                  <span>${new Date(c.created_at).toLocaleDateString('pt-BR')}</span>
+                  ${isAdmin ? `
+                    <button onclick='abrirFormComunicado(${JSON.stringify(c).replace(/'/g, "&apos;")})' title="Editar">✏️</button>
+                    <button onclick="excluirComunicado('${c.id}')" title="Excluir">🗑️</button>
+                  ` : ''}
+                </div>
+              </div>
+              <h3 class="font-bold text-base text-stone-900">${c.titulo}</h3>
+              <p class="text-sm text-stone-600 leading-relaxed whitespace-pre-line">${c.conteudo}</p>
+            </article>
+          `).join('')
+        : '<p class="text-xs text-stone-500">Nenhum comunicado encontrado para os filtros aplicados.</p>';
+    }
+
+    function abrirFormFuncionario(f = null) {
+      document.getElementById('funcId').value = f ? f.id : '';
+      document.getElementById('funcFotoAtual').value = f?.foto_url || '';
+      document.getElementById('funcNome').value = f ? f.nome : '';
+      document.getElementById('funcCargo').value = f ? f.funcao : '';
+      document.getElementById('funcTurno').value = f?.turno || '';
+      document.getElementById('funcFotoFile').value = '';
+      document.getElementById('formFuncHeader').textContent = f ? 'Editar Colaborador' : 'Cadastrar Colaborador';
+      document.getElementById('formFunc').classList.remove('hidden');
+    }
+
+    async function salvarFuncionario() {
+      const id = document.getElementById('funcId').value;
+      const nome = document.getElementById('funcNome').value.trim();
+      const funcao = document.getElementById('funcCargo').value.trim();
+      const turno = document.getElementById('funcTurno').value.trim();
+      const fileInput = document.getElementById('funcFotoFile');
+      let foto_url = document.getElementById('funcFotoAtual').value;
+
+      if (!nome || !funcao) return alert('Informe o nome e a função do colaborador.');
+      const btn = document.getElementById('btnSalvarFunc');
+      btn.disabled = true; btn.textContent = 'Salvando...';
+
+      try {
+        if (fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          const path = `equipe/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+          const { error: upErr } = await sb.storage.from('documentos').upload(path, file);
+          if (upErr) throw upErr;
+          foto_url = sb.storage.from('documentos').getPublicUrl(path).data.publicUrl;
+        }
+        const payload = { nome, funcao, turno, foto_url, ativo: true };
+        const res = id
+          ? await sb.from('funcionarios_condominio').update(payload).eq('id', id)
+          : await sb.from('funcionarios_condominio').insert(payload);
+        if (res.error) throw res.error;
+
+        document.getElementById('formFunc').classList.add('hidden');
+        verificarAcessoCondominio();
+      } catch (err) {
+        alert('Erro: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Salvar Colaborador';
+      }
+    }
+
+    async function excluirFuncionario(id) {
+      if (!confirm('Remover este colaborador da relação?')) return;
+      const { error } = await sb.from('funcionarios_condominio').delete().eq('id', id);
+      if (error) return alert(error.message);
+      verificarAcessoCondominio();
+    }
+
+    function renderFuncionarios() {
+      const qNome = (document.getElementById('filtroFuncNome').value || '').toLowerCase().trim();
+      const qCargo = (document.getElementById('filtroFuncCargo').value || '').toLowerCase().trim();
+      const filtrados = funcsList.filter(f =>
+        (!qNome || f.nome.toLowerCase().includes(qNome)) &&
+        (!qCargo || f.funcao.toLowerCase().includes(qCargo))
+      );
+
+      document.getElementById('gridFuncionarios').innerHTML = filtrados.length
+        ? filtrados.map(f => `
+            <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs flex items-center gap-3.5">
+              ${f.foto_url
+                ? `<img src="${f.foto_url}" alt="${f.nome}" class="w-14 h-14 rounded-full object-cover border border-stone-200 shrink-0" />`
+                : `<div class="w-14 h-14 rounded-full bg-emerald-100 text-[#1e3a2f] font-bold flex items-center justify-center text-lg shrink-0">${f.nome.charAt(0).toUpperCase()}</div>`}
+              <div class="flex-1 min-w-0">
+                <div class="font-bold text-sm text-stone-900 truncate">${f.nome}</div>
+                <div class="text-xs font-semibold text-[#1e3a2f]">${f.funcao}</div>
+                ${f.turno ? `<div class="text-[11px] text-stone-500 mt-0.5">${f.turno}</div>` : ''}
+              </div>
+              ${isAdmin ? `
+                <div class="flex flex-col gap-1 text-xs shrink-0">
+                  <button onclick='abrirFormFuncionario(${JSON.stringify(f).replace(/'/g, "&apos;")})' title="Editar">✏️</button>
+                  <button onclick="excluirFuncionario('${f.id}')" title="Excluir">🗑️</button>
+                </div>` : ''}
+            </div>
+          `).join('')
+        : '<p class="text-xs text-stone-500 col-span-full">Nenhum colaborador cadastrado ou encontrado para este filtro.</p>';
+    }
+
+    async function verificarAcessoFinanceiro() {
+      if (!currentUserProfile) {
+        document.getElementById('finLockedBox').classList.remove('hidden');
+        document.getElementById('finUnlockedContent').classList.add('hidden');
+        return;
+      }
+      document.getElementById('finLockedBox').classList.add('hidden');
+      document.getElementById('finUnlockedContent').classList.remove('hidden');
+
+      const { data } = await sb
+        .from('financeiro_mensal')
+        .select('*')
+        .order('ano', { ascending: true })
+        .order('mes', { ascending: true });
+
+      finList = (data && data.length) ? data : SEED_FINANCEIRO;
+      renderFinanceiro();
+    }
+
+    function renderFinanceiro() {
+      const ultimo = finList[finList.length - 1];
+      const despOrdTotal = Number(ultimo.despesa_pessoal) + Number(ultimo.despesa_consumo) + Number(ultimo.despesa_manutencao);
+      const saldosTotais = Number(ultimo.saldo_conta_ordinaria) + Number(ultimo.saldo_fundo_reserva) + Number(ultimo.saldo_fundo_obras || 0);
+
+      document.getElementById('finKPIs').innerHTML = `
+        <div class="bg-white p-4 rounded-xl border border-stone-200">
+          <div class="text-xs text-stone-500">Receita Ordinária (${ultimo.competencia_label})</div>
+          <div class="text-lg font-bold text-stone-900 mt-1">R$ ${Number(ultimo.receita_ordinaria).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-stone-200">
+          <div class="text-xs text-stone-500">Despesa Ordinária (${ultimo.competencia_label})</div>
+          <div class="text-lg font-bold text-stone-900 mt-1">R$ ${despOrdTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-stone-200">
+          <div class="text-xs text-stone-500">Fundo Recuperação Fachada</div>
+          <div class="text-lg font-bold text-amber-700 mt-1">R$ ${Number(ultimo.saldo_fundo_obras || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-stone-200">
+          <div class="text-xs text-stone-500">Ordinária + Reserva + Fachada</div>
+          <div class="text-lg font-bold text-[#1e3a2f] mt-1">R$ ${saldosTotais.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+        </div>
+      `;
+
+      document.getElementById('tabelaFinanceira').innerHTML = finList.map(m => {
+        const dt = Number(m.despesa_pessoal) + Number(m.despesa_consumo) + Number(m.despesa_manutencao);
+        const r = Number(m.receita_ordinaria) - dt;
+        return `
+          <tr>
+            <td class="p-3 font-semibold">${m.competencia_label}</td>
+            <td class="p-3">R$ ${Number(m.receita_ordinaria).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+            <td class="p-3">R$ ${Number(m.despesa_pessoal).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+            <td class="p-3">R$ ${Number(m.despesa_consumo).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+            <td class="p-3">R$ ${Number(m.despesa_manutencao).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+            <td class="p-3 font-semibold ${r >= 0 ? 'text-emerald-700' : 'text-red-600'}">R$ ${r.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+            <td class="p-3">R$ ${Number(m.saldo_conta_ordinaria).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+            <td class="p-3">R$ ${Number(m.saldo_fundo_reserva).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+            <td class="p-3 font-semibold text-[#1e3a2f]">R$ ${Number(m.saldo_fundo_obras || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const ctx = document.getElementById('chartFinanceiro').getContext('2d');
+      if (finChart) finChart.destroy();
+      finChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: finList.map(d => d.competencia_label),
+          datasets: [
+            { label: 'Receita Ordinária', data: finList.map(d => Number(d.receita_ordinaria)), backgroundColor: '#1e3a2f' },
+            { label: 'Despesa Ordinária', data: finList.map(d => Number(d.despesa_pessoal) + Number(d.despesa_consumo) + Number(d.despesa_manutencao)), backgroundColor: '#d97706' }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    async function processarBalancetePDF(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        fullText += content.items.map(it => it.str).join(' ') + '\n';
+      }
+
+      const parseBR = (s) => s ? parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0 : 0;
+      const matchNum = (regex) => {
+        const m = fullText.match(regex);
+        return m ? parseBR(m[1]) : 0;
+      };
+
+      const mPer = fullText.match(/Per[íi]odo:\s*\d{2}\/(\d{2})\/(\d{4})/i);
+      const mesesNomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      if (mPer) {
+        const mm = parseInt(mPer[1], 10);
+        const yyyy = parseInt(mPer[2], 10);
+        document.getElementById('impMes').value = mm;
+        document.getElementById('impAno').value = yyyy;
+        document.getElementById('impComp').value = `${mesesNomes[mm - 1]}/${String(yyyy).slice(2)}`;
+      }
+
+      const mOrdResumo = fullText.match(/ORDIN[ÁA]RIA\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})/i);
+      const mResResumo = fullText.match(/FUNDO\s+DE\s+RESERVA\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})/i);
+      const mFachResumo = fullText.match(/RECUPERA[ÇC][ÃA]O\s+DA\s+FACHADA\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})/i);
+
+      const despPessoal = matchNum(/TOTAL\s+DA\s+CONTA\s+PESSOAL\s+([0-9\.]+,[0-9]{2})/i);
+      const despConsumo = matchNum(/TOTAL\s+DA\s+CONTA\s+CONSUMO\s+([0-9\.]+,[0-9]{2})/i);
+      const despManut = matchNum(/TOTAL\s+DA\s+CONTA\s+CONSERVA[ÇC][ÃA]O\/MANUTEN[ÇC][ÃA]O\s+([0-9\.]+,[0-9]{2})/i);
+      const despAdm = matchNum(/TOTAL\s+DA\s+CONTA\s+DESPESAS\s+ADMINISTRATIVAS\s+([0-9\.]+,[0-9]{2})/i);
+      const despSeg = matchNum(/TOTAL\s+DA\s+CONTA\s+SEGUROS\/TAXAS\/IMPOSTOS\s+([0-9\.]+,[0-9]{2})/i);
+      const despServ = matchNum(/TOTAL\s+DA\s+CONTA\s+SERVI[ÇC]OS\s+CONTRATADOS\s+([0-9\.]+,[0-9]{2})/i);
+      const despMat = matchNum(/TOTAL\s+DA\s+CONTA\s+MATERIAIS\/SUPRIMENTOS\s+([0-9\.]+,[0-9]{2})/i);
+      const despBanc = matchNum(/TOTAL\s+DA\s+CONTA\s+BANC[ÁA]RIAS\s+([0-9\.]+,[0-9]{2})/i);
+
+      document.getElementById('impRecOrd').value = mOrdResumo ? parseBR(mOrdResumo[2]) : 0;
+      document.getElementById('impDespPess').value = despPessoal;
+      document.getElementById('impDespCons').value = despConsumo;
+      document.getElementById('impDespManut').value = +(despManut + despAdm + despSeg + despServ + despMat + despBanc).toFixed(2);
+      document.getElementById('impDespObras').value = mResResumo ? parseBR(mResResumo[3]) : 0;
+      document.getElementById('impSaldoOrd').value = mOrdResumo ? parseBR(mOrdResumo[4]) : 0;
+      document.getElementById('impSaldoRes').value = mResResumo ? parseBR(mResResumo[4]) : 0;
+      document.getElementById('impSaldoFachada').value = mFachResumo ? parseBR(mFachResumo[4]) : 0;
+
+      document.getElementById('pdfPreviewBox').classList.remove('hidden');
+    }
+
+    async function confirmarImportacaoPDF() {
+      const payload = {
+        ano: parseInt(document.getElementById('impAno').value, 10),
+        mes: parseInt(document.getElementById('impMes').value, 10),
+        competencia_label: document.getElementById('impComp').value.trim(),
+        receita_ordinaria: parseFloat(document.getElementById('impRecOrd').value || '0'),
+        despesa_pessoal: parseFloat(document.getElementById('impDespPess').value || '0'),
+        despesa_consumo: parseFloat(document.getElementById('impDespCons').value || '0'),
+        despesa_manutencao: parseFloat(document.getElementById('impDespManut').value || '0'),
+        despesa_obras_extra: parseFloat(document.getElementById('impDespObras').value || '0'),
+        saldo_conta_ordinaria: parseFloat(document.getElementById('impSaldoOrd').value || '0'),
+        saldo_fundo_reserva: parseFloat(document.getElementById('impSaldoRes').value || '0'),
+        saldo_fundo_obras: parseFloat(document.getElementById('impSaldoFachada').value || '0')
+      };
+      const { error } = await sb.from('financeiro_mensal').upsert(payload, { onConflict: 'ano,mes' });
+      if (error) return alert(error.message);
+      toggleForm('boxImportPDF');
+      verificarAcessoFinanceiro();
+    }
+
+    function formatarDataBR(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    initAuth();
+  </script>
 </body>
 </html>
