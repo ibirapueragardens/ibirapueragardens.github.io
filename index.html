@@ -600,6 +600,22 @@
     </div>
   </div>
 
+<!-- MODAL DEFINIR NOVA SENHA (APÓS LINK DE RECUPERAÇÃO) -->
+  <div id="novaSenhaModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-lg text-stone-900">Definir Nova Senha</h3>
+        <button onclick="document.getElementById('novaSenhaModal').classList.add('hidden')" class="text-stone-400 hover:text-stone-700">✕</button>
+      </div>
+      <p class="text-xs text-stone-600">Digite a nova senha definitiva para os próximos acessos ao portal:</p>
+      <input id="inputNovaSenha" type="password" placeholder="Nova senha (mínimo 6 caracteres)" class="w-full border rounded-lg px-3 py-2.5 text-sm" />
+      <button onclick="salvarNovaSenha()" class="w-full bg-[#1e3a2f] hover:bg-emerald-900 text-white font-semibold py-2.5 rounded-lg text-sm">
+        Salvar Nova Senha
+      </button>
+      <p id="novaSenhaMsg" class="text-xs text-center text-emerald-700 font-medium"></p>
+    </div>
+  </div>
+  
   <script>
     const SUPABASE_URL = 'https://faiiqdsxgkfxaemnyyml.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_DnEWWmhL-QFw_Uzxe-qTVw_VmjajnMU';
@@ -622,6 +638,32 @@
 
     const REGULAMENTO_SECOES = [
       {
+
+sb.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        document.getElementById('novaSenhaModal').classList.remove('hidden');
+      }
+    });
+
+    async function salvarNovaSenha() {
+      const password = document.getElementById('inputNovaSenha').value;
+      const msgEl = document.getElementById('novaSenhaMsg');
+      if (!password || password.length < 6) {
+        msgEl.className = 'text-xs text-center text-red-600 font-medium';
+        msgEl.textContent = 'A senha deve ter pelo menos 6 caracteres.';
+        return;
+      }
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) {
+        msgEl.className = 'text-xs text-center text-red-600 font-medium';
+        msgEl.textContent = error.message;
+        return;
+      }
+      msgEl.className = 'text-xs text-center text-emerald-700 font-medium';
+      msgEl.textContent = 'Senha atualizada com sucesso!';
+      setTimeout(() => document.getElementById('novaSenhaModal').classList.add('hidden'), 1200);
+    }
+        
         id: 'salao',
         icone: '🎉',
         titulo: 'Salão de Festas e Churrasqueira',
