@@ -565,20 +565,37 @@
 
   </main>
 
-  <!-- MODAL LOGIN -->
+  <!-- MODAL LOGIN (E-MAIL + SENHA / PRIMEIRO ACESSO) -->
   <div id="authModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
       <div class="flex justify-between items-center">
         <h3 class="font-bold text-lg text-stone-900">Acesso do Condômino</h3>
         <button onclick="closeAuthModal()" class="text-stone-400 hover:text-stone-700">✕</button>
       </div>
-      <p class="text-xs text-stone-600">
-        Informe o e-mail cadastrado na lista de unidades do Edifício Condomínio IBIRAPUERA GARDENS. Enviaremos um link rápido de acesso (sem senha).
+
+      <div class="flex rounded-lg bg-stone-100 p-1 text-xs font-semibold">
+        <button id="modoLoginBtn" onclick="setAuthModo('login')" class="flex-1 py-1.5 rounded-md bg-white text-[#1e3a2f] shadow-xs">Já tenho senha</button>
+        <button id="modoCadastroBtn" onclick="setAuthModo('cadastro')" class="flex-1 py-1.5 rounded-md text-stone-600">Primeiro acesso / Criar senha</button>
+      </div>
+
+      <p id="authDesc" class="text-xs text-stone-600">
+        Entre com o e-mail autorizado da sua unidade e sua senha.
       </p>
-      <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" class="w-full border rounded-lg px-3 py-2.5 text-sm" />
-      <button onclick="fazerLoginMagicLink()" class="w-full bg-[#1e3a2f] text-white font-semibold py-2.5 rounded-lg text-sm">
-        Enviar Link de Acesso
+
+      <div class="space-y-2.5">
+        <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" class="w-full border rounded-lg px-3 py-2.5 text-sm" />
+        <input id="loginSenha" type="password" placeholder="Senha (mínimo 6 caracteres)" class="w-full border rounded-lg px-3 py-2.5 text-sm" />
+      </div>
+
+      <button id="btnSubmitAuth" onclick="executarAuth()" class="w-full bg-[#1e3a2f] hover:bg-emerald-900 text-white font-semibold py-2.5 rounded-lg text-sm">
+        Entrar
       </button>
+
+      <div class="flex items-center justify-between text-[11px] text-stone-500 pt-1">
+        <button onclick="esqueciSenha()" class="hover:underline text-[#1e3a2f] font-medium">Esqueci minha senha</button>
+        <button onclick="fazerLoginMagicLink()" class="hover:underline">Receber link sem senha</button>
+      </div>
+
       <p id="authMsg" class="text-xs text-center text-emerald-700 font-medium"></p>
     </div>
   </div>
@@ -592,6 +609,7 @@
     let isAdmin = false;
     let finChart = null;
     let semanaOffset = 0;
+    let authModo = 'login';
 
     let acoesList = [];
     let eventosList = [];
@@ -720,6 +738,24 @@
     function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
     function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
 
+    function setAuthModo(modo) {
+      authModo = modo;
+      document.getElementById('authMsg').textContent = '';
+      const btnLogin = document.getElementById('modoLoginBtn');
+      const btnCad = document.getElementById('modoCadastroBtn');
+      if (modo === 'login') {
+        btnLogin.className = 'flex-1 py-1.5 rounded-md bg-white text-[#1e3a2f] shadow-xs';
+        btnCad.className = 'flex-1 py-1.5 rounded-md text-stone-600';
+        document.getElementById('authDesc').textContent = 'Entre com o e-mail autorizado da sua unidade e sua senha.';
+        document.getElementById('btnSubmitAuth').textContent = 'Entrar';
+      } else {
+        btnCad.className = 'flex-1 py-1.5 rounded-md bg-white text-[#1e3a2f] shadow-xs';
+        btnLogin.className = 'flex-1 py-1.5 rounded-md text-stone-600';
+        document.getElementById('authDesc').textContent = 'Use o e-mail cadastrado pela administração do condomínio e crie uma senha de acesso.';
+        document.getElementById('btnSubmitAuth').textContent = 'Criar Minha Senha e Entrar';
+      }
+    }
+
     async function initAuth() {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user?.email) {
@@ -757,16 +793,71 @@
       await carregarDadosIniciais();
     }
 
+    async function executarAuth() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginSenha').value;
+      const msgEl = document.getElementById('authMsg');
+      if (!email || password.length < 6) {
+        msgEl.className = 'text-xs text-center text-red-600 font-medium';
+        msgEl.textContent = 'Informe um e-mail válido e uma senha com pelo menos 6 caracteres.';
+        return;
+      }
+
+      msgEl.className = 'text-xs text-center text-emerald-700 font-medium';
+      msgEl.textContent = 'Processando...';
+
+      if (authModo === 'login') {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          msgEl.className = 'text-xs text-center text-red-600 font-medium';
+          msgEl.textContent = 'E-mail ou senha inválidos.';
+          return;
+        }
+        window.location.reload();
+      } else {
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error) {
+          msgEl.className = 'text-xs text-center text-red-600 font-medium';
+          msgEl.textContent = error.message;
+          return;
+        }
+        if (data.session) {
+          window.location.reload();
+        } else {
+          msgEl.textContent = 'Cadastro criado! Verifique seu e-mail para confirmar e depois faça login.';
+        }
+      }
+    }
+
+    async function esqueciSenha() {
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const msgEl = document.getElementById('authMsg');
+      if (!email) {
+        msgEl.className = 'text-xs text-center text-red-600 font-medium';
+        msgEl.textContent = 'Digite seu e-mail acima primeiro.';
+        return;
+      }
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      msgEl.className = error ? 'text-xs text-center text-red-600 font-medium' : 'text-xs text-center text-emerald-700 font-medium';
+      msgEl.textContent = error ? error.message : 'E-mail de redefinição de senha enviado!';
+    }
+
     async function fazerLoginMagicLink() {
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const msgEl = document.getElementById('authMsg');
       if (!email) return;
       const { error } = await sb.auth.signInWithOtp({
         email,
         options: { emailRedirectTo: window.location.origin + window.location.pathname }
       });
-      document.getElementById('authMsg').textContent = error
-        ? 'Erro: ' + error.message
-        : 'Link enviado! Abra seu e-mail e clique no link para acessar.';
+      msgEl.className = error ? 'text-xs text-center text-red-600 font-medium' : 'text-xs text-center text-emerald-700 font-medium';
+      msgEl.textContent = error ? error.message : 'Link enviado! Abra seu e-mail para entrar.';
     }
 
     async function fazerLogout() {
