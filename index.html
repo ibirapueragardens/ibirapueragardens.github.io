@@ -59,6 +59,15 @@
 
   <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">
 
+    <!-- BANNER CADASTRO EM ANÁLISE -->
+    <div id="bannerCadastroPendente" class="hidden mb-5 bg-amber-50 border border-amber-300 text-amber-950 p-4 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs shadow-xs">
+      <div class="space-y-0.5">
+        <div class="font-bold text-sm text-amber-900">⏳ Cadastro em análise pela Gestão</div>
+        <p id="bannerCadastroPendenteDesc">Sua solicitação de acesso foi registrada e aguarda aprovação do síndico/conselho para liberar as áreas restritas.</p>
+      </div>
+      <button onclick="window.location.reload()" class="bg-amber-700 hover:bg-amber-800 text-white font-semibold px-3 py-1.5 rounded-lg">Verificar Status</button>
+    </div>
+
     <!-- 00 — HOME -->
     <section id="view-home" class="space-y-6">
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -270,9 +279,10 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-4">
           <h3 class="font-bold text-base text-stone-900">Abrir Novo Protocolo</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input id="chamadoUnidade" placeholder="Unidade (ex: 11A)" class="border rounded-lg px-3 py-2 text-sm" />
             <input id="chamadoNome" placeholder="Seu nome" class="border rounded-lg px-3 py-2 text-sm" />
+            <input id="chamadoContato" placeholder="Contato (WhatsApp ou E-mail)" class="border rounded-lg px-3 py-2 text-sm" />
             <select id="chamadoCat" class="border rounded-lg px-3 py-2 text-sm">
               <option value="Manutenção">Manutenção Predial</option>
               <option value="Obras do Condomínio">Obras do Condomínio</option>
@@ -338,6 +348,10 @@
           <button onclick="setCondSubtab('comunicados')" id="subtab-comunicados" class="bg-white text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200">📢 Comunicados & Atas</button>
           <button onclick="setCondSubtab('funcionarios')" id="subtab-funcionarios" class="bg-white text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200">👷 Funcionários</button>
           <button onclick="setCondSubtab('institucional')" id="subtab-institucional" class="bg-white text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200">📞 Contatos & Dados Institucionais</button>
+          <button onclick="setCondSubtab('cadastros')" id="subtab-cadastros" class="hidden bg-white text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200 flex items-center gap-1.5">
+            🔑 Cadastros & Moradores
+            <span id="badgePendentesCount" class="hidden bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
+          </button>
         </div>
 
         <div id="cond-sub-documentos" class="space-y-4">
@@ -456,27 +470,80 @@
           <div id="gridFuncionarios" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <div id="cond-sub-institucional" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="bg-white p-5 rounded-xl border border-stone-200 space-y-3">
-            <h3 class="font-bold text-base text-[#1e3a2f]">📞 Contatos Úteis & Emergência</h3>
-            <ul class="space-y-2.5 text-sm text-stone-700">
-              <li><strong>Portaria 24h:</strong> Interfone 91 (uso exclusivo de zelador e porteiros)</li>
-              <li><strong>Zeladoria:</strong> Interfone 92 • Atendimento presencial seg. a sex.</li>
-              <li><strong>Administradora (Predial Casa Branca):</strong> Atendimento condominial e emissão de 2ª via de boletos</li>
-              <li><strong>Plantão Elevadores (Otis):</strong> Acionamento imediato via Portaria 24h</li>
-              <li><strong>Emergências Públicas:</strong> Bombeiros 193 • SAMU 192 • Polícia Militar 190 • Sabesp 195 • Enel 0800 72 72 196</li>
-            </ul>
+        <div id="cond-sub-institucional" class="hidden space-y-4">
+          <div class="flex justify-end">
+            <button id="btnEditarInstitucional" onclick="abrirFormInstitucional()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
+              ✏️ Editar Contatos & Dados Institucionais
+            </button>
           </div>
 
-          <div class="bg-white p-5 rounded-xl border border-stone-200 space-y-3">
-            <h3 class="font-bold text-base text-[#1e3a2f]">🏢 Dados Institucionais & Governança</h3>
-            <ul class="space-y-2.5 text-sm text-stone-700">
-              <li><strong>Razão Social:</strong> Condomínio Edifício Ibirapuera Gardens</li>
-              <li><strong>Localização:</strong> Vila Clementino — São Paulo / SP</li>
-              <li><strong>Corpo Diretivo (Biênio atual):</strong> Síndico Fernando Francischelli (131A), Subsíndico William Martinha (142C) e Conselho Consultivo: Camila (191C), Gilberto Nunes (32C), Luciana Justi (41C), Renata Flatschart (91B), Rodrigo Westphal (171A), Virginia Oguro (21B)</li>
-              <li><strong>Administradora:</strong> Predial Casa Branca (Cód. Condomínio: 0050)</li>
-              <li><strong>Reservas de Salão de Festas e Churrasqueira:</strong> Realizadas presencialmente no livro físico da portaria (consultar disponibilidade com o zelador/portaria).</li>
-            </ul>
+          <div id="formInstitucional" class="hidden bg-white p-5 rounded-xl border border-stone-200 shadow-sm space-y-4">
+            <div class="flex justify-between items-center">
+              <h3 class="font-semibold text-sm text-[#1e3a2f]">Editar Contatos & Dados Institucionais</h3>
+              <button onclick="toggleForm('formInstitucional')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div class="space-y-2.5">
+                <div class="font-bold text-stone-800 uppercase">Contatos Úteis & Emergência</div>
+                <div><label class="block text-stone-500 mb-0.5">Portaria 24h</label><input id="instPortaria" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+                <div><label class="block text-stone-500 mb-0.5">Zeladoria</label><input id="instZeladoria" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+                <div><label class="block text-stone-500 mb-0.5">Administradora (Contato / Boletos)</label><input id="instAdmContato" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+                <div><label class="block text-stone-500 mb-0.5">Plantão Elevadores</label><input id="instElevadores" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+                <div><label class="block text-stone-500 mb-0.5">Emergências Públicas</label><input id="instEmergencias" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+              </div>
+              <div class="space-y-2.5">
+                <div class="font-bold text-stone-800 uppercase">Dados Institucionais & Governança</div>
+                <div><label class="block text-stone-500 mb-0.5">Razão Social</label><input id="instRazaoSocial" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+                <div><label class="block text-stone-500 mb-0.5">Localização</label><input id="instLocalizacao" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+                <div><label class="block text-stone-500 mb-0.5">Corpo Diretivo (Síndico, Subsíndico e Conselho)</label><textarea id="instCorpoDiretivo" rows="2" class="w-full border rounded-lg px-3 py-2 text-sm"></textarea></div>
+                <div><label class="block text-stone-500 mb-0.5">Administradora (Nome / Código)</label><input id="instAdministradora" class="w-full border rounded-lg px-3 py-2 text-sm" /></div>
+                <div><label class="block text-stone-500 mb-0.5">Reservas de Salão de Festas e Churrasqueira</label><textarea id="instReservas" rows="2" class="w-full border rounded-lg px-3 py-2 text-sm"></textarea></div>
+              </div>
+            </div>
+            <button id="btnSalvarInstitucional" onclick="salvarInstitucional()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Salvar Alterações</button>
+          </div>
+
+          <div id="gridInstitucional" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div id="cond-sub-cadastros" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-sm text-[#1e3a2f]">Pré-autorizar Novo Morador / Unidade</h3>
+                <p class="text-xs text-stone-500">Cadastre previamente o e-mail de um condômino ou aprove abaixo quem solicitou acesso pelo portal.</p>
+              </div>
+              <button onclick="carregarUsuariosGestao()" class="text-xs bg-stone-100 hover:bg-stone-200 text-stone-700 px-3 py-1.5 rounded-lg font-medium">↻ Atualizar Lista</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 text-xs">
+              <input id="novoMoradorUnidade" placeholder="Unidade (ex: 142C)" class="border rounded-lg px-3 py-2 text-sm" />
+              <input id="novoMoradorNome" placeholder="Nome completo" class="border rounded-lg px-3 py-2 text-sm" />
+              <input id="novoMoradorEmail" type="email" placeholder="E-mail" class="border rounded-lg px-3 py-2 text-sm" />
+              <select id="novoMoradorPerfil" class="border rounded-lg px-3 py-2 text-sm">
+                <option value="morador">Morador</option>
+                <option value="conselho">Conselho</option>
+                <option value="gestao">Gestão</option>
+              </select>
+              <button onclick="cadastrarUsuarioManual()" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white font-semibold px-3 py-2 rounded-lg text-xs">
+                + Pré-autorizar
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-stone-200 shadow-xs overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-stone-100 text-stone-600 uppercase">
+                <tr>
+                  <th class="p-3">Unidade</th>
+                  <th class="p-3">Nome</th>
+                  <th class="p-3">E-mail</th>
+                  <th class="p-3">Perfil</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaUsuariosGestao" class="divide-y divide-stone-100"></tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -498,9 +565,16 @@
       <div id="finUnlockedContent" class="hidden space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p class="text-sm text-stone-600">Série histórica mensal alimentada pelos demonstrativos da Predial Casa Branca (Cód. 0050).</p>
-          <button id="btnImportarPDF" onclick="toggleForm('boxImportPDF')" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm shrink-0">
-            📄 Importar PDF Prestação de Contas
-          </button>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="flex items-center bg-white border border-stone-200 rounded-lg p-1 text-xs shadow-2xs">
+              <button onclick="navegarMesFinanceiro(-1)" title="Mês anterior" class="px-2 py-1 hover:bg-stone-100 rounded font-bold text-stone-700">◀</button>
+              <select id="selectMesFinanceiro" onchange="selecionarMesFinanceiro(this.value)" class="px-2 py-1 font-semibold text-[#1e3a2f] bg-transparent focus:outline-none"></select>
+              <button onclick="navegarMesFinanceiro(1)" title="Próximo mês" class="px-2 py-1 hover:bg-stone-100 rounded font-bold text-stone-700">▶</button>
+            </div>
+            <button id="btnImportarPDF" onclick="toggleForm('boxImportPDF')" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm">
+              📄 Importar PDF Prestação de Contas
+            </button>
+          </div>
         </div>
 
         <div id="boxImportPDF" class="hidden bg-white p-5 rounded-xl border-2 border-dashed border-emerald-700/40 space-y-4">
@@ -537,9 +611,15 @@
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="finKPIs"></div>
 
-        <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
-          <h3 class="font-bold text-sm text-stone-800 mb-3">Evolução Mensal: Receitas Ordinárias vs. Despesas Ordinárias</h3>
-          <div class="h-72"><canvas id="chartFinanceiro"></canvas></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+            <h3 class="font-bold text-sm text-stone-800 mb-3">Receitas Ordinárias vs. Despesas Ordinárias</h3>
+            <div class="h-64"><canvas id="chartFinanceiro"></canvas></div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-sm">
+            <h3 class="font-bold text-sm text-stone-800 mb-3">Evolução dos Saldos em Caixa e Fundos</h3>
+            <div class="h-64"><canvas id="chartSaldos"></canvas></div>
+          </div>
         </div>
 
         <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-x-auto">
@@ -555,6 +635,8 @@
                 <th class="p-3">Saldo Ordinária</th>
                 <th class="p-3">Fundo Reserva</th>
                 <th class="p-3">Fundo Fachada</th>
+                <th class="p-3">Balancete</th>
+                <th id="thFinAcoes" class="hidden p-3 text-right">Ações</th>
               </tr>
             </thead>
             <tbody id="tabelaFinanceira" class="divide-y divide-stone-100"></tbody>
@@ -583,6 +665,10 @@
       </p>
 
       <div class="space-y-2.5">
+        <div id="cadastroExtraFields" class="hidden space-y-2.5">
+          <input id="loginNome" type="text" placeholder="Seu nome completo" class="w-full border rounded-lg px-3 py-2.5 text-sm" />
+          <input id="loginUnidade" type="text" placeholder="Sua unidade (ex: 142C)" class="w-full border rounded-lg px-3 py-2.5 text-sm" />
+        </div>
         <input id="loginEmail" type="email" placeholder="seuemail@exemplo.com" class="w-full border rounded-lg px-3 py-2.5 text-sm" />
         <input id="loginSenha" type="password" placeholder="Senha (mínimo 6 caracteres)" class="w-full border rounded-lg px-3 py-2.5 text-sm" />
       </div>
@@ -626,6 +712,9 @@
     let currentUserProfile = null;
     let isAdmin = false;
     let finChart = null;
+    let saldosChart = null;
+    let finSelectedIdx = -1;
+    let ultimoPdfBalanceteFile = null;
     let semanaOffset = 0;
     let authModo = 'login';
 
@@ -635,6 +724,22 @@
     let docsList = [];
     let funcsList = [];
     let finList = [];
+    let usuariosGestaoList = [];
+
+    const DEFAULT_INSTITUCIONAL = {
+      id: 1,
+      portaria: 'Interfone 91 (uso exclusivo de zelador e porteiros)',
+      zeladoria: 'Interfone 92 • Atendimento presencial seg. a sex.',
+      adm_contato: 'Atendimento condominial e emissão de 2ª via de boletos',
+      elevadores: 'Acionamento imediato via Portaria 24h (Otis)',
+      emergencias: 'Bombeiros 193 • SAMU 192 • Polícia Militar 190 • Sabesp 195 • Enel 0800 72 72 196',
+      razao_social: 'Condomínio Edifício Ibirapuera Gardens',
+      localizacao: 'Vila Clementino — São Paulo / SP',
+      corpo_diretivo: 'Síndico Fernando Francischelli (131A), Subsíndico William Martinha (142C) e Conselho Consultivo: Camila (191C), Gilberto Nunes (32C), Luciana Justi (41C), Renata Flatschart (91B), Rodrigo Westphal (171A), Virginia Oguro (21B)',
+      administradora: 'Predial Casa Branca (Cód. Condomínio: 0050)',
+      reservas: 'Realizadas presencialmente no livro físico da portaria (consultar disponibilidade com o zelador/portaria).'
+    };
+    let instData = { ...DEFAULT_INSTITUCIONAL };
 
     function abrirModalNovaSenhaSeRecuperacao() {
       const hash = window.location.hash || '';
@@ -780,16 +885,23 @@
     }
 
     function setCondSubtab(sub) {
-      ['documentos', 'comunicados', 'funcionarios', 'institucional'].forEach(s => {
-        document.getElementById('cond-sub-' + s).classList.add('hidden');
+      ['documentos', 'comunicados', 'funcionarios', 'institucional', 'cadastros'].forEach(s => {
+        const panel = document.getElementById('cond-sub-' + s);
         const btn = document.getElementById('subtab-' + s);
-        btn.classList.remove('subtab-active');
-        btn.classList.add('bg-white', 'text-stone-700');
+        if (panel) panel.classList.add('hidden');
+        if (btn) {
+          btn.classList.remove('subtab-active');
+          btn.classList.add('bg-white', 'text-stone-700');
+        }
       });
-      document.getElementById('cond-sub-' + sub).classList.remove('hidden');
+      const targetPanel = document.getElementById('cond-sub-' + sub);
       const activeBtn = document.getElementById('subtab-' + sub);
-      activeBtn.classList.add('subtab-active');
-      activeBtn.classList.remove('bg-white', 'text-stone-700');
+      if (targetPanel) targetPanel.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.add('subtab-active');
+        activeBtn.classList.remove('bg-white', 'text-stone-700');
+      }
+      if (sub === 'cadastros' && isAdmin) carregarUsuariosGestao();
     }
 
     function toggleForm(id) { document.getElementById(id).classList.toggle('hidden'); }
@@ -801,51 +913,116 @@
       document.getElementById('authMsg').textContent = '';
       const btnLogin = document.getElementById('modoLoginBtn');
       const btnCad = document.getElementById('modoCadastroBtn');
+      const extra = document.getElementById('cadastroExtraFields');
       if (modo === 'login') {
         btnLogin.className = 'flex-1 py-1.5 rounded-md bg-white text-[#1e3a2f] shadow-xs';
         btnCad.className = 'flex-1 py-1.5 rounded-md text-stone-600';
+        extra.classList.add('hidden');
         document.getElementById('authDesc').textContent = 'Entre com o e-mail autorizado da sua unidade e sua senha.';
         document.getElementById('btnSubmitAuth').textContent = 'Entrar';
       } else {
         btnCad.className = 'flex-1 py-1.5 rounded-md bg-white text-[#1e3a2f] shadow-xs';
         btnLogin.className = 'flex-1 py-1.5 rounded-md text-stone-600';
-        document.getElementById('authDesc').textContent = 'Use o e-mail cadastrado pela administração do condomínio e crie uma senha de acesso.';
-        document.getElementById('btnSubmitAuth').textContent = 'Criar Minha Senha e Entrar';
+        extra.classList.remove('hidden');
+        document.getElementById('authDesc').textContent = 'Informe seu nome, unidade e e-mail. Se ainda não estiver pré-autorizado, seu pedido irá para aprovação da gestão.';
+        document.getElementById('btnSubmitAuth').textContent = 'Solicitar Acesso / Criar Senha';
       }
+    }
+
+    function notificarGestaoNovoCadastro(email, nome, unidade) {
+      const emailPayload = {
+        access_key: WEB3FORMS_KEY,
+        subject: `[Portal Ibirapuera Gardens] Nova Solicitação de Cadastro — Unidade ${unidade || 'Não informada'}`,
+        from_name: 'Portal Ibirapuera Gardens',
+        Solicitante: nome || 'Não informado',
+        Unidade: unidade || 'Não informada',
+        Email: email,
+        Acao_Necessaria: 'Acesse Condomínio > Cadastros & Moradores no portal para aprovar ou recusar.',
+        Portal: window.location.origin + window.location.pathname
+      };
+      if (GESTAO_CC_EMAILS) emailPayload.cc = GESTAO_CC_EMAILS;
+
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(emailPayload)
+      }).catch(() => {});
     }
 
     async function initAuth() {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user?.email) {
-        const { data: perfilData } = await sb
+        const userEmail = session.user.email.trim().toLowerCase();
+        const meta = session.user.user_metadata || {};
+
+        let { data: regList } = await sb
           .from('unidades_autorizadas')
           .select('*')
-          .ilike('email', session.user.email)
-          .eq('ativo', true)
-          .maybeSingle();
+          .ilike('email', userEmail)
+          .limit(1);
 
-        if (perfilData) {
-          currentUserProfile = perfilData;
-          isAdmin = ['gestao', 'conselho'].includes(perfilData.perfil);
+        let reg = regList && regList[0] ? regList[0] : null;
 
-          document.getElementById('btnAuth').classList.add('hidden');
-          document.getElementById('btnLogout').classList.remove('hidden');
+        // Se autenticou mas ainda não existe na tabela unidades_autorizadas, cria solicitação pendente automaticamente
+        if (!reg) {
+          const novoPedido = {
+            email: userEmail,
+            nome: meta.nome || '',
+            unidade: (meta.unidade || 'PENDENTE').toUpperCase(),
+            perfil: 'morador',
+            ativo: false
+          };
+          const { data: inserted } = await sb
+            .from('unidades_autorizadas')
+            .insert(novoPedido)
+            .select()
+            .maybeSingle();
+
+          reg = inserted || novoPedido;
+          notificarGestaoNovoCadastro(userEmail, reg.nome, reg.unidade);
+        }
+
+        document.getElementById('btnAuth').classList.add('hidden');
+        document.getElementById('btnLogout').classList.remove('hidden');
+
+        if (reg && reg.ativo) {
+          currentUserProfile = reg;
+          isAdmin = ['gestao', 'conselho'].includes(reg.perfil);
+
           const badge = document.getElementById('userBadge');
-          badge.textContent = `Unidade ${perfilData.unidade} (${perfilData.perfil})`;
+          badge.textContent = `Unidade ${reg.unidade} (${reg.perfil})`;
           badge.classList.remove('hidden');
 
           document.querySelectorAll('.lock-badge').forEach(el => el.textContent = '🔓');
           document.getElementById('bannerAtendimentoLogin').classList.add('hidden');
 
+          const contatoInput = document.getElementById('chamadoContato');
+          if (contatoInput && !contatoInput.value) contatoInput.value = reg.email;
+          const unidadeInput = document.getElementById('chamadoUnidade');
+          if (unidadeInput && !unidadeInput.value && reg.unidade) unidadeInput.value = reg.unidade;
+          const nomeInput = document.getElementById('chamadoNome');
+          if (nomeInput && !nomeInput.value && reg.nome) nomeInput.value = reg.nome;
+
           if (isAdmin) {
-            ['btnNovaAcao', 'btnNovoEvento', 'btnNovoComunicado', 'btnNovoDoc', 'btnNovoFunc', 'btnImportarPDF', 'btnHomeNovoCom'].forEach(id => {
+            [
+              'btnNovaAcao', 'btnNovoEvento', 'btnNovoComunicado', 'btnNovoDoc',
+              'btnNovoFunc', 'btnImportarPDF', 'btnHomeNovoCom',
+              'btnEditarInstitucional', 'subtab-cadastros', 'thFinAcoes'
+            ].forEach(id => {
               const el = document.getElementById(id);
               if (el) el.classList.remove('hidden');
             });
+            carregarUsuariosGestao();
           }
         } else {
-          alert('Seu e-mail autenticou, mas ainda não está cadastrado na lista de unidades ativas.');
-          await sb.auth.signOut();
+          // Usuário logado, mas aguardando aprovação da gestão (ativo === false)
+          const badge = document.getElementById('userBadge');
+          badge.textContent = `${reg.unidade || 'Unidade'} (aguardando aprovação)`;
+          badge.classList.remove('hidden');
+
+          document.getElementById('bannerCadastroPendenteDesc').textContent =
+            `Olá${reg.nome ? ', ' + reg.nome : ''}! Seu cadastro (${userEmail} • Unidade ${reg.unidade || '-'}) está pendente de aprovação pela gestão do condomínio.`;
+          document.getElementById('bannerCadastroPendente').classList.remove('hidden');
         }
       }
       await carregarDadosIniciais();
@@ -854,10 +1031,19 @@
     async function executarAuth() {
       const email = document.getElementById('loginEmail').value.trim().toLowerCase();
       const password = document.getElementById('loginSenha').value;
+      const nome = (document.getElementById('loginNome')?.value || '').trim();
+      const unidade = (document.getElementById('loginUnidade')?.value || '').trim().toUpperCase();
       const msgEl = document.getElementById('authMsg');
+
       if (!email || password.length < 6) {
         msgEl.className = 'text-xs text-center text-red-600 font-medium';
         msgEl.textContent = 'Informe um e-mail válido e uma senha com pelo menos 6 caracteres.';
+        return;
+      }
+
+      if (authModo === 'cadastro' && (!nome || !unidade)) {
+        msgEl.className = 'text-xs text-center text-red-600 font-medium';
+        msgEl.textContent = 'Informe seu nome completo e sua unidade (ex: 142C).';
         return;
       }
 
@@ -876,7 +1062,10 @@
         const { data, error } = await sb.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+          options: {
+            emailRedirectTo: window.location.origin + window.location.pathname,
+            data: { nome, unidade }
+          }
         });
         if (error) {
           msgEl.className = 'text-xs text-center text-red-600 font-medium';
@@ -886,7 +1075,8 @@
         if (data.session) {
           window.location.reload();
         } else {
-          msgEl.textContent = 'Cadastro criado! Verifique seu e-mail para confirmar e depois faça login.';
+          notificarGestaoNovoCadastro(email, nome, unidade);
+          msgEl.textContent = 'Solicitação registrada! Confirme o link enviado ao seu e-mail e aguarde a aprovação da gestão.';
         }
       }
     }
@@ -1243,6 +1433,7 @@
     async function enviarChamado() {
       const unidade = document.getElementById('chamadoUnidade').value.trim();
       const nome = document.getElementById('chamadoNome').value.trim() || 'Morador';
+      const contato = document.getElementById('chamadoContato').value.trim();
       const categoria = document.getElementById('chamadoCat').value;
       const assunto = document.getElementById('chamadoAssunto').value.trim();
       const mensagem = document.getElementById('chamadoMsg').value.trim();
@@ -1253,6 +1444,7 @@
         protocolo,
         unidade,
         nome_solicitante: nome,
+        contato_solicitante: contato || null,
         categoria,
         assunto,
         mensagem
@@ -1266,6 +1458,7 @@
         Protocolo: protocolo,
         Unidade: unidade,
         Solicitante: nome,
+        Contato: contato || 'Não informado',
         Categoria: categoria,
         Assunto: assunto,
         Mensagem: mensagem,
@@ -1301,22 +1494,33 @@
       const { data } = await query;
 
       container.innerHTML = (data && data.length)
-        ? data.map(ch => `
+        ? data.map(ch => {
+            const isDone = ch.status === 'respondido' || ch.status === 'resolvido';
+            return `
             <div class="p-3.5 rounded-xl border border-stone-200 bg-stone-50/60 space-y-2 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-1 font-bold">
                 <span class="text-[#1e3a2f]">${ch.protocolo} • Unidade ${ch.unidade} (${ch.categoria})</span>
-                <span class="px-2 py-0.5 rounded uppercase text-[10px] ${ch.status === 'respondido' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${ch.status}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded uppercase text-[10px] ${isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${ch.status}</span>
+                  ${isAdmin ? `<button onclick="excluirChamado('${ch.id}')" title="Excluir protocolo" class="text-stone-400 hover:text-red-600 px-1">🗑️</button>` : ''}
+                </div>
+              </div>
+              <div class="text-[11px] text-stone-500">
+                Solicitante: <strong>${ch.nome_solicitante || 'Morador'}</strong>
+                ${ch.contato_solicitante ? ` • Contato: <span class="font-medium text-stone-700">${ch.contato_solicitante}</span>` : ''}
               </div>
               <div class="font-bold text-sm text-stone-900">${ch.assunto}</div>
               <p class="text-stone-600">${ch.mensagem}</p>
               ${ch.resposta_gestao ? `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950"><strong>Retorno da Gestão:</strong> ${ch.resposta_gestao}</div>` : ''}
               ${isAdmin ? `
-                <div class="flex gap-2 pt-1">
-                  <input id="resp-${ch.id}" value="${ch.resposta_gestao || ''}" placeholder="Escrever resposta oficial..." class="flex-1 border rounded px-2.5 py-1.5 bg-white" />
+                <div class="flex flex-wrap gap-2 pt-1">
+                  <input id="resp-${ch.id}" value="${ch.resposta_gestao || ''}" placeholder="Escrever resposta oficial..." class="flex-1 min-w-[180px] border rounded px-2.5 py-1.5 bg-white" />
                   <button onclick="responderChamado('${ch.id}')" class="bg-[#1e3a2f] text-white px-3 py-1.5 rounded font-semibold">Responder</button>
+                  <button onclick="marcarChamadoResolvido('${ch.id}')" title="Marcar como resolvido sem enviar texto" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-2.5 py-1.5 rounded font-semibold">✓ Resolvido</button>
                 </div>` : ''}
             </div>
-          `).join('')
+          `;
+          }).join('')
         : '<p class="text-xs text-stone-500">Nenhum protocolo localizado para o seu perfil.</p>';
     }
 
@@ -1324,6 +1528,19 @@
       const resp = document.getElementById('resp-' + id).value.trim();
       if (!resp) return;
       const { error } = await sb.from('chamados_atendimento').update({ resposta_gestao: resp, status: 'respondido' }).eq('id', id);
+      if (error) return alert(error.message);
+      carregarChamados();
+    }
+
+    async function marcarChamadoResolvido(id) {
+      const { error } = await sb.from('chamados_atendimento').update({ status: 'resolvido' }).eq('id', id);
+      if (error) return alert(error.message);
+      carregarChamados();
+    }
+
+    async function excluirChamado(id) {
+      if (!confirm('Excluir permanentemente este protocolo?')) return;
+      const { error } = await sb.from('chamados_atendimento').delete().eq('id', id);
       if (error) return alert(error.message);
       carregarChamados();
     }
@@ -1337,16 +1554,173 @@
       document.getElementById('condLockedBox').classList.add('hidden');
       document.getElementById('condUnlockedContent').classList.remove('hidden');
 
-      const [resDocs, resFuncs] = await Promise.all([
+      const [resDocs, resFuncs, resInst] = await Promise.all([
         sb.from('biblioteca_docs').select('*').order('created_at', { ascending: false }),
-        sb.from('funcionarios_condominio').select('*').eq('ativo', true).order('nome', { ascending: true })
+        sb.from('funcionarios_condominio').select('*').eq('ativo', true).order('nome', { ascending: true }),
+        sb.from('config_institucional').select('*').eq('id', 1).maybeSingle()
       ]);
       docsList = resDocs.data || [];
       funcsList = resFuncs.data || [];
+      if (resInst.data) instData = { ...DEFAULT_INSTITUCIONAL, ...resInst.data };
 
       renderBiblioteca();
       renderComunicados();
       renderFuncionarios();
+      renderInstitucional();
+      if (isAdmin) carregarUsuariosGestao();
+    }
+
+    function renderInstitucional() {
+      const grid = document.getElementById('gridInstitucional');
+      if (!grid) return;
+      grid.innerHTML = `
+        <div class="bg-white p-5 rounded-xl border border-stone-200 space-y-3">
+          <h3 class="font-bold text-base text-[#1e3a2f]">📞 Contatos Úteis & Emergência</h3>
+          <ul class="space-y-2.5 text-sm text-stone-700">
+            <li><strong>Portaria 24h:</strong> ${instData.portaria || '-'}</li>
+            <li><strong>Zeladoria:</strong> ${instData.zeladoria || '-'}</li>
+            <li><strong>Administradora (Predial Casa Branca):</strong> ${instData.adm_contato || '-'}</li>
+            <li><strong>Plantão Elevadores (Otis):</strong> ${instData.elevadores || '-'}</li>
+            <li><strong>Emergências Públicas:</strong> ${instData.emergencias || '-'}</li>
+          </ul>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-stone-200 space-y-3">
+          <h3 class="font-bold text-base text-[#1e3a2f]">🏢 Dados Institucionais & Governança</h3>
+          <ul class="space-y-2.5 text-sm text-stone-700">
+            <li><strong>Razão Social:</strong> ${instData.razao_social || '-'}</li>
+            <li><strong>Localização:</strong> ${instData.localizacao || '-'}</li>
+            <li><strong>Corpo Diretivo (Biênio atual):</strong> ${instData.corpo_diretivo || '-'}</li>
+            <li><strong>Administradora:</strong> ${instData.administradora || '-'}</li>
+            <li><strong>Reservas de Salão de Festas e Churrasqueira:</strong> ${instData.reservas || '-'}</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    function abrirFormInstitucional() {
+      document.getElementById('instPortaria').value = instData.portaria || '';
+      document.getElementById('instZeladoria').value = instData.zeladoria || '';
+      document.getElementById('instAdmContato').value = instData.adm_contato || '';
+      document.getElementById('instElevadores').value = instData.elevadores || '';
+      document.getElementById('instEmergencias').value = instData.emergencias || '';
+      document.getElementById('instRazaoSocial').value = instData.razao_social || '';
+      document.getElementById('instLocalizacao').value = instData.localizacao || '';
+      document.getElementById('instCorpoDiretivo').value = instData.corpo_diretivo || '';
+      document.getElementById('instAdministradora').value = instData.administradora || '';
+      document.getElementById('instReservas').value = instData.reservas || '';
+      document.getElementById('formInstitucional').classList.remove('hidden');
+    }
+
+    async function salvarInstitucional() {
+      const btn = document.getElementById('btnSalvarInstitucional');
+      btn.disabled = true; btn.textContent = 'Salvando...';
+      const payload = {
+        id: 1,
+        portaria: document.getElementById('instPortaria').value.trim(),
+        zeladoria: document.getElementById('instZeladoria').value.trim(),
+        adm_contato: document.getElementById('instAdmContato').value.trim(),
+        elevadores: document.getElementById('instElevadores').value.trim(),
+        emergencias: document.getElementById('instEmergencias').value.trim(),
+        razao_social: document.getElementById('instRazaoSocial').value.trim(),
+        localizacao: document.getElementById('instLocalizacao').value.trim(),
+        corpo_diretivo: document.getElementById('instCorpoDiretivo').value.trim(),
+        administradora: document.getElementById('instAdministradora').value.trim(),
+        reservas: document.getElementById('instReservas').value.trim(),
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from('config_institucional').upsert(payload, { onConflict: 'id' });
+      btn.disabled = false; btn.textContent = 'Salvar Alterações';
+      if (error) return alert('Erro ao salvar contatos: ' + error.message);
+
+      instData = payload;
+      document.getElementById('formInstitucional').classList.add('hidden');
+      renderInstitucional();
+    }
+
+    async function carregarUsuariosGestao() {
+      if (!isAdmin) return;
+      const { data, error } = await sb
+        .from('unidades_autorizadas')
+        .select('*')
+        .order('ativo', { ascending: true })
+        .order('unidade', { ascending: true });
+
+      if (error) return;
+      usuariosGestaoList = data || [];
+      const pendentes = usuariosGestaoList.filter(u => !u.ativo).length;
+      const badge = document.getElementById('badgePendentesCount');
+      if (badge) {
+        badge.textContent = pendentes;
+        badge.classList.toggle('hidden', pendentes === 0);
+      }
+
+      const tbody = document.getElementById('tabelaUsuariosGestao');
+      if (!tbody) return;
+      tbody.innerHTML = usuariosGestaoList.length
+        ? usuariosGestaoList.map(u => `
+            <tr class="${!u.ativo ? 'bg-amber-50/70' : ''}">
+              <td class="p-3 font-bold text-stone-900">${u.unidade || '-'}</td>
+              <td class="p-3">${u.nome || '-'}</td>
+              <td class="p-3 text-stone-600">${u.email}</td>
+              <td class="p-3">
+                <select onchange="alterarPerfilUsuario('${u.id}', this.value)" class="border rounded px-2 py-1 text-xs bg-white">
+                  <option value="morador" ${u.perfil === 'morador' ? 'selected' : ''}>morador</option>
+                  <option value="conselho" ${u.perfil === 'conselho' ? 'selected' : ''}>conselho</option>
+                  <option value="gestao" ${u.perfil === 'gestao' ? 'selected' : ''}>gestao</option>
+                </select>
+              </td>
+              <td class="p-3">
+                ${u.ativo
+                  ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">ATIVO</span>'
+                  : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-200 text-amber-900">PENDENTE</span>'}
+              </td>
+              <td class="p-3 text-right space-x-1 whitespace-nowrap">
+                ${!u.ativo
+                  ? `<button onclick="alternarAtivoUsuario('${u.id}', true)" class="bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1 rounded font-semibold">✓ Aprovar</button>`
+                  : `<button onclick="alternarAtivoUsuario('${u.id}', false)" class="bg-stone-200 hover:bg-stone-300 text-stone-700 px-2 py-1 rounded">Suspender</button>`}
+                <button onclick="excluirUsuarioGestao('${u.id}', '${u.email}')" title="Excluir cadastro" class="text-stone-400 hover:text-red-600 px-1.5">🗑️</button>
+              </td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="6" class="p-4 text-center text-stone-500">Nenhum cadastro encontrado.</td></tr>';
+    }
+
+    async function cadastrarUsuarioManual() {
+      const unidade = document.getElementById('novoMoradorUnidade').value.trim().toUpperCase();
+      const nome = document.getElementById('novoMoradorNome').value.trim();
+      const email = document.getElementById('novoMoradorEmail').value.trim().toLowerCase();
+      const perfil = document.getElementById('novoMoradorPerfil').value;
+      if (!unidade || !email) return alert('Informe unidade e e-mail.');
+
+      const { error } = await sb.from('unidades_autorizadas').insert({
+        unidade, nome, email, perfil, ativo: true
+      });
+      if (error) return alert('Erro ao cadastrar: ' + error.message);
+
+      document.getElementById('novoMoradorUnidade').value = '';
+      document.getElementById('novoMoradorNome').value = '';
+      document.getElementById('novoMoradorEmail').value = '';
+      carregarUsuariosGestao();
+    }
+
+    async function alternarAtivoUsuario(id, ativo) {
+      const { error } = await sb.from('unidades_autorizadas').update({ ativo }).eq('id', id);
+      if (error) return alert(error.message);
+      carregarUsuariosGestao();
+    }
+
+    async function alterarPerfilUsuario(id, perfil) {
+      const { error } = await sb.from('unidades_autorizadas').update({ perfil }).eq('id', id);
+      if (error) return alert(error.message);
+      carregarUsuariosGestao();
+    }
+
+    async function excluirUsuarioGestao(id, email) {
+      if (!confirm(`Remover o acesso de ${email}?`)) return;
+      const { error } = await sb.from('unidades_autorizadas').delete().eq('id', id);
+      if (error) return alert(error.message);
+      carregarUsuariosGestao();
     }
 
     async function salvarDocumento() {
@@ -1575,26 +1949,54 @@
         .order('mes', { ascending: true });
 
       finList = (data && data.length) ? data : SEED_FINANCEIRO;
+      finSelectedIdx = finList.length - 1;
       renderFinanceiro();
     }
 
+    function navegarMesFinanceiro(delta) {
+      if (!finList.length) return;
+      const novo = finSelectedIdx + delta;
+      if (novo >= 0 && novo < finList.length) {
+        finSelectedIdx = novo;
+        renderFinanceiro();
+      }
+    }
+
+    function selecionarMesFinanceiro(idxStr) {
+      const idx = parseInt(idxStr, 10);
+      if (!isNaN(idx) && idx >= 0 && idx < finList.length) {
+        finSelectedIdx = idx;
+        renderFinanceiro();
+      }
+    }
+
     function renderFinanceiro() {
-      const ultimo = finList[finList.length - 1];
-      const despOrdTotal = Number(ultimo.despesa_pessoal) + Number(ultimo.despesa_consumo) + Number(ultimo.despesa_manutencao);
-      const saldosTotais = Number(ultimo.saldo_conta_ordinaria) + Number(ultimo.saldo_fundo_reserva) + Number(ultimo.saldo_fundo_obras || 0);
+      if (finSelectedIdx < 0 || finSelectedIdx >= finList.length) {
+        finSelectedIdx = finList.length - 1;
+      }
+      const selEl = document.getElementById('selectMesFinanceiro');
+      if (selEl) {
+        selEl.innerHTML = finList.map((m, idx) =>
+          `<option value="${idx}" ${idx === finSelectedIdx ? 'selected' : ''}>${m.competencia_label}</option>`
+        ).join('');
+      }
+
+      const ativo = finList[finSelectedIdx];
+      const despOrdTotal = Number(ativo.despesa_pessoal) + Number(ativo.despesa_consumo) + Number(ativo.despesa_manutencao);
+      const saldosTotais = Number(ativo.saldo_conta_ordinaria) + Number(ativo.saldo_fundo_reserva) + Number(ativo.saldo_fundo_obras || 0);
 
       document.getElementById('finKPIs').innerHTML = `
         <div class="bg-white p-4 rounded-xl border border-stone-200">
-          <div class="text-xs text-stone-500">Receita Ordinária (${ultimo.competencia_label})</div>
-          <div class="text-lg font-bold text-stone-900 mt-1">R$ ${Number(ultimo.receita_ordinaria).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+          <div class="text-xs text-stone-500">Receita Ordinária (${ativo.competencia_label})</div>
+          <div class="text-lg font-bold text-stone-900 mt-1">R$ ${Number(ativo.receita_ordinaria).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
         </div>
         <div class="bg-white p-4 rounded-xl border border-stone-200">
-          <div class="text-xs text-stone-500">Despesa Ordinária (${ultimo.competencia_label})</div>
+          <div class="text-xs text-stone-500">Despesa Ordinária (${ativo.competencia_label})</div>
           <div class="text-lg font-bold text-stone-900 mt-1">R$ ${despOrdTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
         </div>
         <div class="bg-white p-4 rounded-xl border border-stone-200">
-          <div class="text-xs text-stone-500">Fundo Recuperação Fachada</div>
-          <div class="text-lg font-bold text-amber-700 mt-1">R$ ${Number(ultimo.saldo_fundo_obras || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+          <div class="text-xs text-stone-500">Fundo Recuperação Fachada (${ativo.competencia_label})</div>
+          <div class="text-lg font-bold text-amber-700 mt-1">R$ ${Number(ativo.saldo_fundo_obras || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
         </div>
         <div class="bg-white p-4 rounded-xl border border-stone-200">
           <div class="text-xs text-stone-500">Ordinária + Reserva + Fachada</div>
@@ -1602,12 +2004,13 @@
         </div>
       `;
 
-      document.getElementById('tabelaFinanceira').innerHTML = finList.map(m => {
+      document.getElementById('tabelaFinanceira').innerHTML = finList.map((m, idx) => {
         const dt = Number(m.despesa_pessoal) + Number(m.despesa_consumo) + Number(m.despesa_manutencao);
         const r = Number(m.receita_ordinaria) - dt;
+        const isSel = idx === finSelectedIdx;
         return `
-          <tr>
-            <td class="p-3 font-semibold">${m.competencia_label}</td>
+          <tr onclick="selecionarMesFinanceiro(${idx})" class="cursor-pointer hover:bg-emerald-50/50 ${isSel ? 'bg-emerald-50/80' : ''}">
+            <td class="p-3 font-semibold text-[#1e3a2f]">${m.competencia_label}</td>
             <td class="p-3">R$ ${Number(m.receita_ordinaria).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
             <td class="p-3">R$ ${Number(m.despesa_pessoal).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
             <td class="p-3">R$ ${Number(m.despesa_consumo).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
@@ -1616,16 +2019,26 @@
             <td class="p-3">R$ ${Number(m.saldo_conta_ordinaria).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
             <td class="p-3">R$ ${Number(m.saldo_fundo_reserva).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
             <td class="p-3 font-semibold text-[#1e3a2f]">R$ ${Number(m.saldo_fundo_obras || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
+            <td class="p-3" onclick="event.stopPropagation()">
+              ${m.arquivo_url
+                ? `<a href="${m.arquivo_url}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-semibold px-2 py-1 rounded">📥 PDF</a>`
+                : '<span class="text-stone-400">-</span>'}
+            </td>
+            ${isAdmin ? `
+              <td class="p-3 text-right" onclick="event.stopPropagation()">
+                ${m.id ? `<button onclick="excluirLinhaFinanceira('${m.id}', '${m.competencia_label}')" title="Excluir mês consolidado" class="text-stone-400 hover:text-red-600">🗑️</button>` : ''}
+              </td>` : ''}
           </tr>
         `;
       }).join('');
 
+      const labels = finList.map(d => d.competencia_label);
       const ctx = document.getElementById('chartFinanceiro').getContext('2d');
       if (finChart) finChart.destroy();
       finChart = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: finList.map(d => d.competencia_label),
+          labels,
           datasets: [
             { label: 'Receita Ordinária', data: finList.map(d => Number(d.receita_ordinaria)), backgroundColor: '#1e3a2f' },
             { label: 'Despesa Ordinária', data: finList.map(d => Number(d.despesa_pessoal) + Number(d.despesa_consumo) + Number(d.despesa_manutencao)), backgroundColor: '#d97706' }
@@ -1633,11 +2046,34 @@
         },
         options: { responsive: true, maintainAspectRatio: false }
       });
+
+      const ctxSaldos = document.getElementById('chartSaldos').getContext('2d');
+      if (saldosChart) saldosChart.destroy();
+      saldosChart = new Chart(ctxSaldos, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Conta Ordinária', data: finList.map(d => Number(d.saldo_conta_ordinaria)), borderColor: '#1e3a2f', backgroundColor: '#1e3a2f', tension: 0.25 },
+            { label: 'Fundo de Reserva', data: finList.map(d => Number(d.saldo_fundo_reserva)), borderColor: '#0284c7', backgroundColor: '#0284c7', tension: 0.25 },
+            { label: 'Fundo de Fachada', data: finList.map(d => Number(d.saldo_fundo_obras || 0)), borderColor: '#d97706', backgroundColor: '#d97706', tension: 0.25 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    async function excluirLinhaFinanceira(id, label) {
+      if (!confirm(`Excluir o balancete consolidado de ${label}?`)) return;
+      const { error } = await sb.from('financeiro_mensal').delete().eq('id', id);
+      if (error) return alert('Erro ao excluir: ' + error.message);
+      verificarAcessoFinanceiro();
     }
 
     async function processarBalancetePDF(event) {
       const file = event.target.files[0];
       if (!file) return;
+      ultimoPdfBalanceteFile = file;
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
       const arrayBuffer = await file.arrayBuffer();
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -1690,9 +2126,22 @@
     }
 
     async function confirmarImportacaoPDF() {
+      const ano = parseInt(document.getElementById('impAno').value, 10);
+      const mes = parseInt(document.getElementById('impMes').value, 10);
+      let arquivo_url = null;
+
+      if (ultimoPdfBalanceteFile) {
+        const safeName = ultimoPdfBalanceteFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `balancetes/${ano}_${String(mes).padStart(2, '0')}_${Date.now()}_${safeName}`;
+        const { error: upErr } = await sb.storage.from('documentos').upload(path, ultimoPdfBalanceteFile);
+        if (!upErr) {
+          arquivo_url = sb.storage.from('documentos').getPublicUrl(path).data.publicUrl;
+        }
+      }
+
       const payload = {
-        ano: parseInt(document.getElementById('impAno').value, 10),
-        mes: parseInt(document.getElementById('impMes').value, 10),
+        ano,
+        mes,
         competencia_label: document.getElementById('impComp').value.trim(),
         receita_ordinaria: parseFloat(document.getElementById('impRecOrd').value || '0'),
         despesa_pessoal: parseFloat(document.getElementById('impDespPess').value || '0'),
@@ -1703,8 +2152,11 @@
         saldo_fundo_reserva: parseFloat(document.getElementById('impSaldoRes').value || '0'),
         saldo_fundo_obras: parseFloat(document.getElementById('impSaldoFachada').value || '0')
       };
+      if (arquivo_url) payload.arquivo_url = arquivo_url;
+
       const { error } = await sb.from('financeiro_mensal').upsert(payload, { onConflict: 'ano,mes' });
       if (error) return alert(error.message);
+      ultimoPdfBalanceteFile = null;
       toggleForm('boxImportPDF');
       verificarAcessoFinanceiro();
     }
