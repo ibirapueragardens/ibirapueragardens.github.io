@@ -8,40 +8,82 @@
 <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Edifício Condomínio IBIRAPUERA GARDENS — Portal Institucional</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Aplica tema salvo antes da renderização para evitar flash
+    if (localStorage.getItem('ig_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     .nav-pill { border-radius: 9999px; border: 1px solid #d6d3d1; background-color: #ffffff; color: #44403c; font-weight: 600; transition: all 0.15s ease; }
     .nav-pill:hover { border-color: #1e3a2f; color: #1e3a2f; background-color: #f5f5f4; }
     .tab-active { background-color: #1e3a2f !important; border-color: #1e3a2f !important; color: #ffffff !important; font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
     .subtab-active { background-color: #1e3a2f !important; border-color: #1e3a2f !important; color: #ffffff !important; }
+
+    /* Modo Escuro Global (limpo e legível em todas as telas) */
+    html.dark body { background-color: #0c0a09; color: #e7e5e4; }
+    html.dark nav { background-color: #1c1917 !important; border-color: #292524 !important; color: #d6d3d1 !important; }
+    html.dark .nav-pill { background-color: #292524; border-color: #44403c; color: #e7e5e4; }
+    html.dark .nav-pill:hover { border-color: #34d399; color: #6ee7b7; background-color: #1c1917; }
+    html.dark .tab-active, html.dark .subtab-active { background-color: #065f46 !important; border-color: #10b981 !important; color: #ffffff !important; }
+    html.dark .bg-white { background-color: #1c1917 !important; }
+    html.dark .bg-stone-50 { background-color: #141210 !important; }
+    html.dark .bg-stone-100 { background-color: #292524 !important; }
+    html.dark .border-stone-200, html.dark .border-stone-300, html.dark .border-stone-100 { border-color: #292524 !important; }
+    html.dark .divide-stone-100 > :not([hidden]) ~ :not([hidden]) { border-color: #292524 !important; }
+    html.dark .text-stone-900, html.dark .text-stone-800 { color: #f5f5f4 !important; }
+    html.dark .text-stone-700, html.dark .text-stone-600 { color: #d6d3d1 !important; }
+    html.dark .text-stone-500, html.dark .text-stone-400 { color: #a8a29e !important; }
+    html.dark input, html.dark select, html.dark textarea { background-color: #292524 !important; border-color: #44403c !important; color: #f5f5f4 !important; }
+    html.dark .bg-emerald-50, html.dark .bg-emerald-50\/70, html.dark .bg-emerald-50\/80 { background-color: rgba(6, 78, 59, 0.28) !important; border-color: #065f46 !important; }
+    html.dark .text-emerald-950, html.dark .text-emerald-900, html.dark .text-emerald-800 { color: #a7f3d0 !important; }
+    html.dark .bg-amber-50, html.dark .bg-amber-50\/70 { background-color: rgba(120, 53, 15, 0.28) !important; border-color: #92400e !important; }
+    html.dark .text-amber-950, html.dark .text-amber-900, html.dark .text-amber-800 { color: #fde68a !important; }
+    html.dark .bg-orange-50, html.dark .bg-orange-50\/70 { background-color: rgba(124, 45, 18, 0.28) !important; border-color: #9a3412 !important; }
+    html.dark .text-orange-950, html.dark .text-orange-900, html.dark .text-orange-800 { color: #fed7aa !important; }
   </style>
 </head>
 <body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col">
 
   <!-- TOPBAR -->
   <header class="bg-[#1e3a2f] text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <button onclick="switchTab('home')" class="text-left focus:outline-none">
-        <div class="text-xs text-emerald-200 font-medium leading-tight">Edifício Condomínio</div>
-        <h1 class="text-xl sm:text-2xl font-extrabold tracking-wide text-white leading-tight">IBIRAPUERA GARDENS</h1>
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2.5">
+      <button onclick="switchTab('home')" class="text-left focus:outline-none min-w-0">
+        <div class="text-[11px] sm:text-xs text-emerald-200 font-medium leading-tight">Edifício Condomínio</div>
+        <h1 class="text-lg sm:text-2xl font-extrabold tracking-wide text-white leading-tight truncate">IBIRAPUERA GARDENS</h1>
         <p class="text-[11px] text-emerald-100/80">Portal Institucional</p>
       </button>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <span id="userBadge" class="hidden whitespace-nowrap text-xs bg-emerald-900/90 border border-emerald-500 px-2.5 py-1 rounded-full font-medium"></span>
-        <button id="btnPendenciasAlert" onclick="irParaPendencias()" title="Pendências de cadastro ou atendimento" class="hidden relative inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs px-2 py-1 rounded-full shadow-xs transition animate-pulse">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7v4.29l-1.71 1.7A1 1 0 0 0 4 17h16a1 1 0 0 0 .71-1.71L19 13.29V9a7 7 0 0 0-7-7zm0 20a3 3 0 0 0 2.83-2H9.17A3 3 0 0 0 12 22z"/></svg>
-          <span id="pendenciasAlertCount">0</span>
-        </button>
-        <button id="btnAuth" onclick="openAuthModal()" class="text-xs bg-amber-600 hover:bg-amber-500 text-white font-semibold px-3 py-1.5 rounded-lg transition shadow-xs">
-          Entrar (Morador / Gestão)
-        </button>
-        <button id="btnLogout" onclick="fazerLogout()" class="hidden text-xs bg-stone-700 hover:bg-stone-600 text-white px-2.5 py-1.5 rounded-full transition">
-          Sair
-        </button>
+      <div class="flex flex-col items-end gap-1.5 shrink-0">
+        <!-- Linha 1: Nome - Unidade XXX (e perfil apenas se gestao/conselho) ou botão Entrar -->
+        <div class="flex items-center justify-end">
+          <span id="userBadge" class="hidden whitespace-nowrap text-[11px] sm:text-xs bg-emerald-900/90 border border-emerald-500/80 px-2.5 py-0.5 rounded-full font-medium max-w-[210px] sm:max-w-none truncate"></span>
+          <button id="btnAuth" onclick="openAuthModal()" class="text-xs bg-amber-600 hover:bg-amber-500 text-white font-semibold px-3 py-1.5 rounded-lg transition shadow-xs whitespace-nowrap">
+            Entrar (Morador / Gestão)
+          </button>
+        </div>
+
+        <!-- Linha 2: Sino de notificação, Botão Modo Claro/Escuro e Sair -->
+        <div class="flex items-center justify-end gap-1.5">
+          <button id="btnPendenciasAlert" onclick="irParaPendencias()" title="Pendências de cadastro ou atendimento" class="hidden relative inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs px-2 py-1 rounded-full shadow-xs transition animate-pulse">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7v4.29l-1.71 1.7A1 1 0 0 0 4 17h16a1 1 0 0 0 .71-1.71L19 13.29V9a7 7 0 0 0-7-7zm0 20a3 3 0 0 0 2.83-2H9.17A3 3 0 0 0 12 22z"/></svg>
+            <span id="pendenciasAlertCount">0</span>
+          </button>
+          <button id="btnThemeToggle" onclick="toggleTheme()" title="Alternar modo claro/escuro" aria-label="Alternar modo claro/escuro" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-600/60 text-emerald-100 transition">
+            <svg id="iconSun" class="hidden w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.42L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.72a1 1 0 0 1 1.41 0l1.42 1.42a1 1 0 1 1-1.42 1.41l-1.41-1.41a1 1 0 0 1 0-1.42zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM5.64 19.78a1 1 0 0 1 0-1.42l1.41-1.41a1 1 0 0 1 1.42 1.41l-1.42 1.42a1 1 0 0 1-1.41 0zM18.36 7.05a1 1 0 0 1 0-1.41l1.42-1.42a1 1 0 1 1 1.41 1.42l-1.41 1.41a1 1 0 0 1-1.42 0z"/></svg>
+            <svg id="iconMoon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.1 22c-5.5 0-10-4.5-10-10 0-4.8 3.4-8.9 8.1-9.8.5-.1 1 .2 1.1.7.1.3 0 .6-.2.8-1.5 1.8-2.1 4.2-1.5 6.5.8 3.2 3.7 5.5 7 5.5.9 0 1.8-.2 2.6-.5.5-.2 1.1 0 1.3.5.1.3.1.6-.1.9-1.8 2.7-4.9 4.4-8.3 4.4z"/></svg>
+          </button>
+          <button id="btnLogout" onclick="fazerLogout()" class="hidden text-xs bg-stone-700 hover:bg-stone-600 text-white font-medium px-2.5 py-1 rounded-full transition">
+            Sair
+          </button>
+        </div>
       </div>
     </div>
 
@@ -140,21 +182,21 @@
       </div>
 
       <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="font-bold text-base text-stone-900">Resumo do Farol de Ações</h2>
             <p class="text-xs text-stone-500">Status consolidado das frentes prioritárias da gestão.</p>
           </div>
-          <button onclick="switchTab('farol')" class="text-xs font-semibold text-[#1e3a2f] hover:underline">Ver painel completo →</button>
+          <button onclick="switchTab('farol')" class="shrink-0 bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-2xs transition">Ver +</button>
         </div>
         <div id="homeFarolResumo" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="font-bold text-base text-stone-900">Agenda da Semana & Próximos Eventos</h2>
-            <button onclick="switchTab('agenda')" class="text-xs font-semibold text-[#1e3a2f] hover:underline">Abrir agenda →</button>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-bold text-base text-stone-900">Agenda da semana</h2>
+            <button onclick="switchTab('agenda')" class="shrink-0 bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-2xs transition">Ver +</button>
           </div>
           <div id="homeAgendaResumo" class="divide-y divide-stone-100"></div>
         </div>
@@ -166,6 +208,14 @@
           </div>
           <div id="homeComunicadosResumo" class="divide-y divide-stone-100"></div>
         </div>
+      </div>
+
+      <!-- Botão Instalar App no rodapé da Home -->
+      <div class="pt-1 flex justify-center">
+        <button onclick="openInstalarModal()" class="inline-flex items-center gap-2 bg-white hover:border-[#1e3a2f] text-stone-800 border border-stone-300 text-xs font-semibold px-4 py-2.5 rounded-full shadow-xs transition">
+          <svg class="w-4 h-4 text-[#1e3a2f]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a1 1 0 0 1 1 1v10.59l3.3-3.3a1 1 0 1 1 1.4 1.42l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.42l3.3 3.3V3a1 1 0 0 1 1-1zM4 19a1 1 0 0 1 1-1h14a1 1 0 1 1 0 2H5a1 1 0 0 1-1-1z"/></svg>
+          <span>Instalar App no Celular</span>
+        </button>
       </div>
     </section>
 
@@ -371,7 +421,7 @@
     </section>
 
     <!-- 05 — CONDOMÍNIO 🔒 -->
-    <section id="view-condominio" class="hidden space-y-6">
+    <section id="view-condominio" class="hidden space-y-5">
       <div id="condLockedBox" class="bg-white p-8 rounded-2xl border border-stone-200 shadow-sm text-center max-w-lg mx-auto space-y-4 my-8">
         <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto text-xl">🔒</div>
         <h2 class="text-lg font-bold text-stone-900">Área Restrita aos Condôminos</h2>
@@ -612,7 +662,7 @@
     </section>
 
     <!-- 06 — FINANCEIRO 🔒 -->
-    <section id="view-financeiro" class="hidden space-y-6">
+    <section id="view-financeiro" class="hidden space-y-5">
       <div id="finLockedBox" class="bg-white p-8 rounded-2xl border border-stone-200 shadow-sm text-center max-w-lg mx-auto space-y-4 my-8">
         <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto text-xl">🔒</div>
         <h2 class="text-lg font-bold text-stone-900">Acesso Restrito aos Condôminos</h2>
@@ -767,6 +817,50 @@
         Salvar Nova Senha
       </button>
       <p id="novaSenhaMsg" class="text-xs text-center text-emerald-700 font-medium"></p>
+    </div>
+  </div>
+
+  <!-- MODAL INSTALAR APP (ANDROID & iOS) -->
+  <div id="instalarAppModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border border-stone-200">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base text-stone-900">Instalar App no Celular</h3>
+        <button onclick="closeInstalarModal()" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
+      </div>
+      <p class="text-xs text-stone-600 leading-relaxed">
+        Adicione o portal à tela inicial do seu celular para abrir em tela cheia como um aplicativo, sem precisar digitar o endereço no navegador:
+      </p>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+          <div class="font-bold text-stone-900 flex items-center gap-1.5">
+            <span>🤖 Android (Google Chrome)</span>
+          </div>
+          <ol class="list-decimal list-inside text-stone-600 space-y-1">
+            <li>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito do Chrome.</li>
+            <li>Selecione <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.</li>
+            <li>Confirme tocando em <strong>Instalar</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+          <div class="font-bold text-stone-900 flex items-center gap-1.5">
+            <span>🍎 iPhone / iPad (Safari)</span>
+          </div>
+          <ol class="list-decimal list-inside text-stone-600 space-y-1">
+            <li>Abra o portal pelo navegador <strong>Safari</strong>.</li>
+            <li>Toque no ícone <strong>Compartilhar (□↑)</strong> na barra inferior.</li>
+            <li>Role para baixo e toque em <strong>"Adicionar à Tela de Início"</strong>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <button id="btnInstallPromptNativo" onclick="dispararInstalacaoNativa()" class="hidden w-full bg-[#1e3a2f] hover:bg-emerald-900 text-white font-semibold py-2.5 rounded-lg text-xs">
+        Instalar Agora
+      </button>
+      <button onclick="closeInstalarModal()" class="w-full bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold py-2 rounded-lg text-xs">
+        Entendi
+      </button>
     </div>
   </div>
 
@@ -945,18 +1039,86 @@
 
     const SEED_FINANCEIRO = [];
 
-    function switchTab(tab) {
-      ['home', 'farol', 'agenda', 'regulamento', 'atendimento', 'condominio', 'financeiro'].forEach(t => {
+    let abaAtual = 'home';
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnInstallPromptNativo');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    function atualizarIconesTema() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const sun = document.getElementById('iconSun');
+      const moon = document.getElementById('iconMoon');
+      if (sun && moon) {
+        sun.classList.toggle('hidden', !isDark);
+        moon.classList.toggle('hidden', isDark);
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('ig_theme', isDark ? 'dark' : 'light');
+      atualizarIconesTema();
+    }
+
+    function openInstalarModal() {
+      document.getElementById('instalarAppModal').classList.remove('hidden');
+    }
+    function closeInstalarModal() {
+      document.getElementById('instalarAppModal').classList.add('hidden');
+    }
+    async function dispararInstalacaoNativa() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('btnInstallPromptNativo').classList.add('hidden');
+      closeInstalarModal();
+    }
+
+    function switchTab(tab, fromHistory = false) {
+      const validTabs = ['home', 'farol', 'agenda', 'regulamento', 'atendimento', 'condominio', 'financeiro'];
+      if (!validTabs.includes(tab)) tab = 'home';
+
+      validTabs.forEach(t => {
         document.getElementById('view-' + t).classList.add('hidden');
         document.getElementById('tab-' + t).classList.remove('tab-active');
       });
       document.getElementById('view-' + tab).classList.remove('hidden');
       document.getElementById('tab-' + tab).classList.add('tab-active');
 
+      if (!fromHistory && tab !== abaAtual) {
+        history.pushState({ tab }, '', '#' + tab);
+      }
+      abaAtual = tab;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
       if (tab === 'condominio') verificarAcessoCondominio();
       if (tab === 'financeiro') verificarAcessoFinanceiro();
       if (tab === 'atendimento' && currentUserProfile) carregarChamados();
     }
+
+    window.addEventListener('popstate', (event) => {
+      // Se algum modal estiver aberto, fecha o modal primeiro
+      const modais = ['authModal', 'novaSenhaModal', 'instalarAppModal'];
+      for (const mId of modais) {
+        const m = document.getElementById(mId);
+        if (m && !m.classList.contains('hidden')) {
+          m.classList.add('hidden');
+          return;
+        }
+      }
+      const targetTab = event.state?.tab || (window.location.hash ? window.location.hash.replace('#', '') : 'home');
+      if (targetTab !== abaAtual) {
+        switchTab(targetTab, true);
+      } else if (abaAtual !== 'home') {
+        switchTab('home', true);
+      }
+    });
 
     function setCondSubtab(sub) {
       ['documentos', 'comunicados', 'funcionarios', 'institucional', 'cadastros'].forEach(s => {
@@ -1064,7 +1226,9 @@
           isAdmin = ['gestao', 'conselho'].includes(reg.perfil);
 
           const badge = document.getElementById('userBadge');
-          badge.textContent = `Un. ${reg.unidade} (${reg.perfil})`;
+          const nomeExibicao = (reg.nome || '').trim().split(/\s+/)[0] || 'Condômino';
+          const perfilSufixo = ['gestao', 'conselho'].includes(reg.perfil) ? ` (${reg.perfil})` : '';
+          badge.textContent = `${nomeExibicao} - Unidade ${reg.unidade}${perfilSufixo}`;
           badge.classList.remove('hidden');
 
           document.querySelectorAll('.lock-badge').forEach(el => el.textContent = '🔓');
@@ -2340,6 +2504,12 @@ renderFinanceiro();
       return `${d}/${m}/${y}`;
     }
 
+    atualizarIconesTema();
+    const initialHashTab = window.location.hash ? window.location.hash.replace('#', '') : 'home';
+    history.replaceState({ tab: 'home' }, '', '#home');
+    if (initialHashTab && initialHashTab !== 'home') {
+      switchTab(initialHashTab, false);
+    }
     abrirModalNovaSenhaSeRecuperacao();
     initAuth();
   </script>
