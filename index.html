@@ -1256,6 +1256,7 @@
     function abrirFormAcao(item = null) {
       document.getElementById('acaoId').value = item && !String(item.id).startsWith('seed') ? item.id : '';
       document.getElementById('acaoTitulo').value = item ? item.titulo : '';
+      document.getElementById('acaoTitulo').defaultValue = item ? item.titulo : '';
       document.getElementById('acaoStatus').value = item ? item.status : 'planejamento';
       document.getElementById('acaoDataAlvo').value = item?.data_alvo || '';
       document.getElementById('acaoDataTermino').value = item?.data_termino || '';
@@ -1265,7 +1266,7 @@
       document.getElementById('formAcao').classList.remove('hidden');
     }
 
-    async function salvarAcao() {
+ async function salvarAcao() {
       const id = document.getElementById('acaoId').value;
       const status = document.getElementById('acaoStatus').value;
       const payload = {
@@ -1278,6 +1279,19 @@
         updated_at: new Date().toISOString()
       };
       if (!payload.titulo) return alert('Informe o título da ação.');
+
+      // Se a lista atual ainda é toda de exemplo ('seed'), migra os demais itens para o banco ao salvar o primeiro
+      const isOnlySeed = acoesList.length > 0 && acoesList.every(a => String(a.id).startsWith('seed'));
+      if (!id && isOnlySeed) {
+        const tituloOriginal = document.getElementById('acaoTitulo').defaultValue;
+        const outrosSeeds = acoesList
+          .filter(a => a.titulo !== tituloOriginal)
+          .map(({ id: _seedId, ...resto }) => ({ ...resto, updated_at: new Date().toISOString() }));
+        if (outrosSeeds.length) {
+          await sb.from('acoes_gestao').insert(outrosSeeds);
+        }
+      }
+
       const res = id
         ? await sb.from('acoes_gestao').update(payload).eq('id', id)
         : await sb.from('acoes_gestao').insert(payload);
@@ -1285,7 +1299,7 @@
       document.getElementById('formAcao').classList.add('hidden');
       await carregarDadosIniciais();
     }
-
+    
     async function excluirAcao(id) {
       if (String(id).startsWith('seed')) return alert('Item de exemplo. Cadastre uma ação real para gerenciar.');
       if (!confirm('Excluir esta frente do Farol?')) return;
@@ -1337,6 +1351,8 @@
       }).join('');
     }
 
+
+    
     function getInicioFimSemana(offset = 0) {
       const hoje = new Date();
       const diaSemana = hoje.getDay();
