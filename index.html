@@ -221,7 +221,7 @@
 
     <!-- 01 — FAROL -->
     <section id="view-farol" class="hidden space-y-5">
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 min-h-[34px]">
         <div class="flex items-center gap-2">
           <h2 class="font-bold text-base text-stone-900">Farol de Ações</h2>
           <button onclick="toggleForm('info-farol')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
@@ -231,8 +231,11 @@
         </button>
       </div>
       <div id="info-farol" class="hidden bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs px-3.5 py-2.5 rounded-xl">
-        Acompanhamento visual das frentes de trabalho, metas e datas-alvo da gestão e do Conselho.
+        Acompanhamento visual das frentes de trabalho, metas e datas-alvo da gestão e do Conselho. Filtre por área temática ou acompanhe o log de atualização em cada card.
       </div>
+
+      <!-- Pílulas clicáveis de filtro por categoria -->
+      <div id="filtrosFarolCat" class="flex flex-wrap gap-1.5"></div>
 
       <div id="formAcao" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
         <div class="flex justify-between items-center">
@@ -240,8 +243,15 @@
           <button onclick="toggleForm('formAcao')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
         </div>
         <input type="hidden" id="acaoId" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           <input id="acaoTitulo" placeholder="Título da frente (ex: Pintura da Fachada)" class="lg:col-span-2 border rounded-lg px-3 py-2 text-sm" />
+          <select id="acaoCategoria" class="border rounded-lg px-3 py-2 text-sm">
+            <option value="Obras & Infraestrutura">Obras & Infraestrutura</option>
+            <option value="Manutenção & Zeladoria">Manutenção & Zeladoria</option>
+            <option value="Administração & Governança">Administração & Governança</option>
+            <option value="Financeiro & Contratos">Financeiro & Contratos</option>
+            <option value="Segurança">Segurança</option>
+          </select>
           <select id="acaoStatus" class="border rounded-lg px-3 py-2 text-sm">
             <option value="planejamento">🟠 Planejamento</option>
             <option value="execucao">🟡 Em Execução</option>
@@ -256,9 +266,37 @@
             <input id="acaoDataTermino" type="date" class="w-full border rounded-lg px-2.5 py-1.5 text-xs" />
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <input id="acaoProgresso" type="number" min="0" max="100" placeholder="% Concluído (ex: 30)" class="border rounded-lg px-3 py-2 text-sm" />
-          <textarea id="acaoDesc" rows="2" placeholder="Detalhamento, responsáveis e próximos passos..." class="sm:col-span-3 border rounded-lg px-3 py-2 text-sm"></textarea>
+        <div class="grid grid-cols-1 sm:grid-cols-6 gap-3 items-end">
+          <div>
+            <label class="block text-[10px] text-stone-500 uppercase">% Concluído</label>
+            <input id="acaoProgresso" type="number" min="0" max="100" placeholder="0 a 100" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-[10px] text-stone-500 uppercase">Ordem na coluna</label>
+            <input id="acaoOrdem" type="number" min="1" max="999" value="100" placeholder="Ex: 1" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] text-stone-500 uppercase">Vínculo com Agenda (opcional)</label>
+            <select id="acaoEventoAgenda" class="w-full border rounded-lg px-3 py-2 text-xs bg-white">
+              <option value="">Sem vínculo com evento da Agenda</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 flex items-center h-[38px] px-3 rounded-lg border border-stone-200 bg-stone-50">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer select-none">
+              <input id="acaoEmFoco" type="checkbox" class="rounded border-stone-300 text-[#1e3a2f] focus:ring-[#1e3a2f]" />
+              <span>Fixar no topo da coluna (Em foco)</span>
+            </label>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] text-stone-500 uppercase mb-1">Escopo / Descrição Original</label>
+            <textarea id="acaoDesc" rows="2" placeholder="Detalhamento, escopo e objetivo da frente..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+          </div>
+          <div>
+            <label class="block text-[10px] text-stone-500 uppercase mb-1">Última Atualização (log curto com data)</label>
+            <textarea id="acaoUltimaAtualizacao" rows="2" placeholder="Ex: 10/12 — Recebidas 3 propostas técnicas; em análise pelo Conselho." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+          </div>
         </div>
         <button onclick="salvarAcao()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Salvar no Farol</button>
       </div>
@@ -434,9 +472,11 @@
       </div>
 
       <div id="condUnlockedContent" class="hidden space-y-5">
-        <div class="flex items-center gap-2">
-          <h2 class="font-bold text-base text-stone-900">Condomínio</h2>
-          <button onclick="toggleForm('info-condominio')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 min-h-[34px]">
+          <div class="flex items-center gap-2">
+            <h2 class="font-bold text-base text-stone-900">Condomínio</h2>
+            <button onclick="toggleForm('info-condominio')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
+          </div>
         </div>
         <div id="info-condominio" class="hidden bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs px-3.5 py-2.5 rounded-xl">
           Documentação institucional, comunicados oficiais, quadro de colaboradores e contatos operacionais do edifício.
@@ -675,7 +715,7 @@
       </div>
 
       <div id="finUnlockedContent" class="hidden space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 min-h-[34px]">
           <div class="flex items-center gap-2">
             <h2 class="font-bold text-base text-stone-900">Prestação de Contas</h2>
             <button onclick="toggleForm('info-financeiro')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
@@ -833,23 +873,44 @@
 
       <div class="space-y-3 text-xs">
         <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
-          <div class="font-bold text-stone-900 flex items-center gap-1.5">
-            <span>🤖 Android (Google Chrome)</span>
+          <div class="font-bold text-stone-900 flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#1e3a2f] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+              <line x1="12" y1="18" x2="12.01" y2="18"></line>
+            </svg>
+            <span>Android (Google Chrome)</span>
           </div>
-          <ol class="list-decimal list-inside text-stone-600 space-y-1">
-            <li>Toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito do Chrome.</li>
+          <ol class="list-decimal list-inside text-stone-600 space-y-1.5">
+            <li>
+              Toque no menu de <strong>mais opções</strong>
+              <span class="inline-flex items-center justify-center align-middle px-1 py-0.5 mx-0.5 rounded bg-stone-200/80 text-stone-800" aria-label="Menu de três pontos">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+              </span>
+              no canto superior direito do Chrome.
+            </li>
             <li>Selecione <strong>"Adicionar à tela inicial"</strong> ou <strong>"Instalar aplicativo"</strong>.</li>
             <li>Confirme tocando em <strong>Instalar</strong>.</li>
           </ol>
         </div>
 
         <div class="p-3.5 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
-          <div class="font-bold text-stone-900 flex items-center gap-1.5">
-            <span>🍎 iPhone / iPad (Safari)</span>
+          <div class="font-bold text-stone-900 flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#1e3a2f] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="2" width="12" height="20" rx="3"></rect>
+              <line x1="10" y1="5" x2="14" y2="5"></line>
+              <line x1="11" y1="19" x2="13" y2="19"></line>
+            </svg>
+            <span>iPhone / iPad (Safari)</span>
           </div>
-          <ol class="list-decimal list-inside text-stone-600 space-y-1">
+          <ol class="list-decimal list-inside text-stone-600 space-y-1.5">
             <li>Abra o portal pelo navegador <strong>Safari</strong>.</li>
-            <li>Toque no ícone <strong>Compartilhar (□↑)</strong> na barra inferior.</li>
+            <li>
+              Toque no ícone <strong>Compartilhar</strong>
+              <span class="inline-flex items-center justify-center align-middle px-1 py-0.5 mx-0.5 rounded bg-stone-200/80 text-stone-800" aria-label="Ícone Compartilhar">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+              </span>
+              na barra inferior.
+            </li>
             <li>Role para baixo e toque em <strong>"Adicionar à Tela de Início"</strong>.</li>
           </ol>
         </div>
@@ -1222,13 +1283,30 @@
         document.getElementById('btnLogout').classList.remove('hidden');
 
         if (reg && reg.ativo) {
+          let nomeCompleto = (reg.nome || reg.nome_morador || meta.nome || '').trim();
+          let unidadeExibicao = (reg.unidade || meta.unidade || '').trim();
+          if (!nomeCompleto || !unidadeExibicao) {
+            const { data: perfilRow } = await sb
+              .from('perfis')
+              .select('nome, unidade')
+              .eq('id', session.user.id)
+              .maybeSingle();
+            if (perfilRow) {
+              if (!nomeCompleto && perfilRow.nome) nomeCompleto = perfilRow.nome.trim();
+              if (!unidadeExibicao && perfilRow.unidade) unidadeExibicao = perfilRow.unidade.trim();
+            }
+          }
+          reg.nome = nomeCompleto;
+          if (unidadeExibicao) reg.unidade = unidadeExibicao;
+
           currentUserProfile = reg;
           isAdmin = ['gestao', 'conselho'].includes(reg.perfil);
 
           const badge = document.getElementById('userBadge');
-          const nomeExibicao = (reg.nome || '').trim().split(/\s+/)[0] || 'Condômino';
+          const primeiroNome = nomeCompleto ? nomeCompleto.split(/\s+/)[0] : 'Morador';
           const perfilSufixo = ['gestao', 'conselho'].includes(reg.perfil) ? ` (${reg.perfil})` : '';
-          badge.textContent = `${nomeExibicao} - Unidade ${reg.unidade}${perfilSufixo}`;
+          const unidPart = unidadeExibicao ? ` • ${unidadeExibicao}` : '';
+          badge.textContent = `${primeiroNome}${unidPart}${perfilSufixo}`;
           badge.classList.remove('hidden');
 
           document.querySelectorAll('.lock-badge').forEach(el => el.textContent = '🔓');
@@ -1417,29 +1495,148 @@
         : '<p class="text-xs text-stone-500 py-3">Nenhum comunicado publicado ainda.</p>';
     }
 
+    const FAROL_CATEGORIAS = [
+      {
+        key: 'Obras & Infraestrutura',
+        curto: 'Obras',
+        pill: 'bg-orange-100 text-orange-900 border-orange-300',
+        pillActive: 'bg-orange-600 text-white border-orange-600',
+        border: 'border-l-4 border-l-orange-500',
+        dot: 'bg-orange-500'
+      },
+      {
+        key: 'Manutenção & Zeladoria',
+        curto: 'Manutenção',
+        pill: 'bg-sky-100 text-sky-900 border-sky-300',
+        pillActive: 'bg-sky-600 text-white border-sky-600',
+        border: 'border-l-4 border-l-sky-500',
+        dot: 'bg-sky-500'
+      },
+      {
+        key: 'Administração & Governança',
+        curto: 'Administração',
+        pill: 'bg-emerald-100 text-emerald-950 border-emerald-400',
+        pillActive: 'bg-[#1e3a2f] text-white border-[#1e3a2f]',
+        border: 'border-l-4 border-l-[#1e3a2f]',
+        dot: 'bg-[#1e3a2f]'
+      },
+      {
+        key: 'Financeiro & Contratos',
+        curto: 'Financeiro',
+        pill: 'bg-indigo-100 text-indigo-900 border-indigo-300',
+        pillActive: 'bg-indigo-600 text-white border-indigo-600',
+        border: 'border-l-4 border-l-indigo-500',
+        dot: 'bg-indigo-500'
+      },
+      {
+        key: 'Segurança',
+        curto: 'Segurança',
+        pill: 'bg-rose-100 text-rose-900 border-rose-300',
+        pillActive: 'bg-rose-600 text-white border-rose-600',
+        border: 'border-l-4 border-l-rose-600',
+        dot: 'bg-rose-600'
+      }
+    ];
+
+    let farolCategoriaAtiva = 'todas';
+    let agendaEventoDestacadoId = null;
+
+    function normalizarCategoriaFarol(raw) {
+      const val = (raw || '').trim();
+      if (!val) return 'Obras & Infraestrutura';
+      const exact = FAROL_CATEGORIAS.find(c => c.key.toLowerCase() === val.toLowerCase());
+      if (exact) return exact.key;
+      if (/^obra/i.test(val)) return 'Obras & Infraestrutura';
+      if (/^manuten/i.test(val)) return 'Manutenção & Zeladoria';
+      if (/^(admin|governan)/i.test(val)) return 'Administração & Governança';
+      if (/^(financ|contrat)/i.test(val)) return 'Financeiro & Contratos';
+      if (/^seguran/i.test(val)) return 'Segurança';
+      return 'Obras & Infraestrutura';
+    }
+
+    function getCategoriaFarolMeta(raw) {
+      const key = normalizarCategoriaFarol(raw);
+      return FAROL_CATEGORIAS.find(c => c.key === key) || FAROL_CATEGORIAS[0];
+    }
+
+    function setFiltroFarolCategoria(cat) {
+      farolCategoriaAtiva = cat;
+      renderFarol();
+    }
+
+    function popularSelectEventosFarol(selectedId = '') {
+      const sel = document.getElementById('acaoEventoAgenda');
+      if (!sel) return;
+      const opts = ['<option value="">Sem vínculo com evento da Agenda</option>'];
+      (eventosList || []).forEach(ev => {
+        const dt = ev.data_inicio ? formatarDataBR(ev.data_inicio) : '';
+        opts.push(`<option value="${ev.id}">${dt ? dt + ' — ' : ''}${ev.titulo}</option>`);
+      });
+      sel.innerHTML = opts.join('');
+      sel.value = selectedId || '';
+    }
+
+    function abrirEventoNaAgenda(eventoId) {
+      const ev = (eventosList || []).find(e => String(e.id) === String(eventoId));
+      agendaEventoDestacadoId = eventoId;
+      if (ev && ev.data_inicio) {
+        const [y, m, d] = ev.data_inicio.split('-').map(Number);
+        const alvo = new Date(y, m - 1, d);
+        const segAtual = getInicioFimSemana(0)[0];
+        const diaAlvo = alvo.getDay();
+        const diffSegAlvo = alvo.getDate() - diaAlvo + (diaAlvo === 0 ? -6 : 1);
+        const segAlvo = new Date(alvo.getFullYear(), alvo.getMonth(), diffSegAlvo);
+        semanaOffset = Math.round((segAlvo - segAtual) / (7 * 24 * 60 * 60 * 1000));
+      }
+      const filtroAgenda = document.getElementById('filtroAgendaCat');
+      if (filtroAgenda) filtroAgenda.value = 'todas';
+      switchTab('agenda');
+      renderAgenda();
+      setTimeout(() => {
+        const el = document.getElementById('agenda-ev-' + eventoId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 120);
+    }
+
     function abrirFormAcao(item = null) {
+      popularSelectEventosFarol(item?.evento_agenda_id || '');
       document.getElementById('acaoId').value = item && !String(item.id).startsWith('seed') ? item.id : '';
       document.getElementById('acaoTitulo').value = item ? item.titulo : '';
       document.getElementById('acaoTitulo').defaultValue = item ? item.titulo : '';
+      document.getElementById('acaoCategoria').value = normalizarCategoriaFarol(item?.categoria);
       document.getElementById('acaoStatus').value = item ? item.status : 'planejamento';
       document.getElementById('acaoDataAlvo').value = item?.data_alvo || '';
       document.getElementById('acaoDataTermino').value = item?.data_termino || '';
       document.getElementById('acaoProgresso').value = item ? item.progresso : 0;
-      document.getElementById('acaoDesc').value = item ? item.descricao : '';
+      document.getElementById('acaoOrdem').value = item && item.ordem != null ? item.ordem : 100;
+      document.getElementById('acaoEmFoco').checked = Boolean(item?.em_foco);
+      document.getElementById('acaoEventoAgenda').value = item?.evento_agenda_id || '';
+      document.getElementById('acaoDesc').value = item ? (item.descricao || '') : '';
+      document.getElementById('acaoUltimaAtualizacao').value = item ? (item.ultima_atualizacao || '') : '';
       document.getElementById('formAcaoHeader').textContent = item ? 'Editar Frente no Farol' : 'Nova Frente no Farol';
       document.getElementById('formAcao').classList.remove('hidden');
+      document.getElementById('formAcao').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
- async function salvarAcao() {
+    async function salvarAcao() {
       const id = document.getElementById('acaoId').value;
       const status = document.getElementById('acaoStatus').value;
+      const ordemVal = parseInt(document.getElementById('acaoOrdem').value, 10);
+      const eventoIdVal = document.getElementById('acaoEventoAgenda').value || null;
       const payload = {
         titulo: document.getElementById('acaoTitulo').value.trim(),
+        categoria: document.getElementById('acaoCategoria').value,
         status,
         data_alvo: document.getElementById('acaoDataAlvo').value || null,
         data_termino: document.getElementById('acaoDataTermino').value || null,
-        progresso: status === 'concluido' ? 100 : parseInt(document.getElementById('acaoProgresso').value || '0'),
+        progresso: status === 'concluido' ? 100 : parseInt(document.getElementById('acaoProgresso').value || '0', 10),
+        ordem: Number.isFinite(ordemVal) ? ordemVal : 100,
+        em_foco: document.getElementById('acaoEmFoco').checked,
+        evento_agenda_id: eventoIdVal,
         descricao: document.getElementById('acaoDesc').value.trim(),
+        ultima_atualizacao: document.getElementById('acaoUltimaAtualizacao').value.trim() || null,
         updated_at: new Date().toISOString()
       };
       if (!payload.titulo) return alert('Informe o título da ação.');
@@ -1450,7 +1647,11 @@
         const tituloOriginal = document.getElementById('acaoTitulo').defaultValue;
         const outrosSeeds = acoesList
           .filter(a => a.titulo !== tituloOriginal)
-          .map(({ id: _seedId, ...resto }) => ({ ...resto, updated_at: new Date().toISOString() }));
+          .map(({ id: _seedId, ...resto }) => ({
+            ...resto,
+            categoria: normalizarCategoriaFarol(resto.categoria),
+            updated_at: new Date().toISOString()
+          }));
         if (outrosSeeds.length) {
           await sb.from('acoes_gestao').insert(outrosSeeds);
         }
@@ -1472,15 +1673,51 @@
       await carregarDadosIniciais();
     }
 
+    function ordenarAcoesColuna(lista) {
+      return [...lista].sort((a, b) => {
+        const focoA = a.em_foco ? 1 : 0;
+        const focoB = b.em_foco ? 1 : 0;
+        if (focoB !== focoA) return focoB - focoA;
+        const ordA = Number.isFinite(Number(a.ordem)) ? Number(a.ordem) : 100;
+        const ordB = Number.isFinite(Number(b.ordem)) ? Number(b.ordem) : 100;
+        if (ordA !== ordB) return ordA - ordB;
+        return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
+      });
+    }
+
     function renderFarol() {
+      const filtrosEl = document.getElementById('filtrosFarolCat');
+      if (filtrosEl) {
+        const totalGeral = acoesList.length;
+        const pills = [
+          `<button onclick="setFiltroFarolCategoria('todas')" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition ${farolCategoriaAtiva === 'todas' ? 'bg-[#1e3a2f] text-white border-[#1e3a2f] shadow-2xs' : 'bg-white text-stone-700 border-stone-300 hover:border-stone-400'}">Todas (${totalGeral})</button>`
+        ];
+        FAROL_CATEGORIAS.forEach(cat => {
+          const count = acoesList.filter(a => normalizarCategoriaFarol(a.categoria) === cat.key).length;
+          const active = farolCategoriaAtiva === cat.key;
+          pills.push(
+            `<button onclick="setFiltroFarolCategoria('${cat.key}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${active ? cat.pillActive + ' shadow-2xs' : 'bg-white text-stone-700 border-stone-300 hover:border-stone-400'}">
+              <span class="w-2 h-2 rounded-full ${active ? 'bg-white' : cat.dot}"></span>
+              <span>${cat.key}</span>
+              <span class="opacity-75">(${count})</span>
+            </button>`
+          );
+        });
+        filtrosEl.innerHTML = pills.join('');
+      }
+
       const cols = [
         { key: 'concluido', titulo: '🟢 Concluído', boxClass: 'bg-emerald-50/70 border-emerald-200', badgeClass: 'bg-emerald-600 text-white', barClass: 'bg-emerald-600' },
         { key: 'execucao', titulo: '🟡 Em Execução', boxClass: 'bg-amber-50/70 border-amber-200', badgeClass: 'bg-amber-400 text-stone-900', barClass: 'bg-amber-500' },
         { key: 'planejamento', titulo: '🟠 Planejamento', boxClass: 'bg-orange-50/70 border-orange-200', badgeClass: 'bg-orange-500 text-white', barClass: 'bg-orange-500' }
       ];
 
+      const listaFiltrada = farolCategoriaAtiva === 'todas'
+        ? acoesList
+        : acoesList.filter(a => normalizarCategoriaFarol(a.categoria) === farolCategoriaAtiva);
+
       document.getElementById('kanbanGrid').innerHTML = cols.map(c => {
-        const items = acoesList.filter(a => a.status === c.key);
+        const items = ordenarAcoesColuna(listaFiltrada.filter(a => a.status === c.key));
         return `
           <div class="p-3.5 rounded-xl border ${c.boxClass} space-y-3">
             <div class="flex items-center justify-between">
@@ -1488,27 +1725,54 @@
               <span class="text-xs font-bold px-2 py-0.5 rounded-full ${c.badgeClass}">${items.length}</span>
             </div>
             <div class="space-y-2.5">
-              ${items.length ? items.map(item => `
-                <div class="bg-white p-3.5 rounded-lg border border-stone-200 shadow-xs space-y-2">
-                  <div class="flex items-start justify-between gap-2">
-                    <div class="font-bold text-sm text-stone-900">${item.titulo}</div>
-                    ${isAdmin ? `
-                      <div class="flex gap-1.5 text-xs shrink-0">
-                        <button onclick='abrirFormAcao(${JSON.stringify(item).replace(/'/g, "&apos;")})' title="Editar" class="hover:opacity-70">✏️</button>
-                        <button onclick="excluirAcao('${item.id}')" title="Excluir" class="hover:opacity-70">🗑️</button>
-                      </div>` : ''}
+              ${items.length ? items.map(item => {
+                const catMeta = getCategoriaFarolMeta(item.categoria);
+                const evVinculado = item.evento_agenda_id
+                  ? (eventosList || []).find(e => String(e.id) === String(item.evento_agenda_id))
+                  : null;
+                return `
+                <div class="bg-white p-3.5 rounded-lg border border-stone-200 ${catMeta.border} shadow-xs space-y-2">
+                  <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full border ${catMeta.pill}">
+                      <span class="w-1.5 h-1.5 rounded-full ${catMeta.dot}"></span>
+                      ${catMeta.key}
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                      ${item.em_foco ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">Em foco</span>' : ''}
+                      ${isAdmin ? `
+                        <div class="flex gap-1.5 text-xs shrink-0">
+                          <button onclick='abrirFormAcao(${JSON.stringify(item).replace(/'/g, "&apos;")})' title="Editar" class="hover:opacity-70">✏️</button>
+                          <button onclick="excluirAcao('${item.id}')" title="Excluir" class="hover:opacity-70">🗑️</button>
+                        </div>` : ''}
+                    </div>
                   </div>
+                  <div class="font-bold text-sm text-stone-900 leading-snug">${item.titulo}</div>
                   <p class="text-xs text-stone-600 leading-relaxed">${item.descricao || ''}</p>
-                  <div class="flex flex-wrap gap-2 text-[11px] text-stone-500 pt-1">
+                  <div class="flex flex-wrap gap-2 text-[11px] text-stone-500 pt-0.5">
                     ${item.data_alvo ? `<span class="bg-stone-100 px-2 py-0.5 rounded">🎯 Alvo: <strong>${formatarDataBR(item.data_alvo)}</strong></span>` : ''}
                     ${item.data_termino ? `<span class="bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded">🏁 Término: <strong>${formatarDataBR(item.data_termino)}</strong></span>` : ''}
                   </div>
                   <div class="w-full bg-stone-200 h-1.5 rounded-full overflow-hidden">
                     <div class="${c.barClass} h-1.5" style="width: ${item.progresso || 0}%"></div>
                   </div>
-                  <div class="text-[11px] text-stone-400 text-right">${item.progresso || 0}%</div>
+                  <div class="flex items-center justify-between text-[11px] text-stone-400">
+                    <span>${isAdmin && item.ordem != null ? 'Ordem #' + item.ordem : ''}</span>
+                    <span>${item.progresso || 0}%</span>
+                  </div>
+                  ${item.ultima_atualizacao ? `
+                    <div class="pt-2 border-t border-stone-100 text-[11px] text-stone-600 bg-stone-50/80 -mx-1 px-2.5 py-1.5 rounded">
+                      <span class="font-bold text-stone-700">Atualização:</span> ${item.ultima_atualizacao}
+                    </div>` : ''}
+                  ${evVinculado ? `
+                    <div class="pt-1">
+                      <button onclick="abrirEventoNaAgenda('${evVinculado.id}')" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1e3a2f] hover:underline">
+                        <span>Ver cronograma na Agenda (${formatarDataBR(evVinculado.data_inicio)})</span>
+                        <span aria-hidden="true">→</span>
+                      </button>
+                    </div>` : ''}
                 </div>
-              `).join('') : '<p class="text-xs text-stone-400 italic py-2">Nenhuma frente neste status.</p>'}
+              `;
+              }).join('') : '<p class="text-xs text-stone-400 italic py-2">Nenhuma frente neste status.</p>'}
             </div>
           </div>
         `;
@@ -1612,8 +1876,10 @@
       }).join('');
 
       document.getElementById('listaEventosCompletos').innerHTML = filtrados.length
-        ? filtrados.map(ev => `
-            <div class="py-3 flex items-start justify-between gap-3 text-xs">
+        ? filtrados.map(ev => {
+            const isHighlighted = agendaEventoDestacadoId && String(ev.id) === String(agendaEventoDestacadoId);
+            return `
+            <div id="agenda-ev-${ev.id}" class="py-3 flex items-start justify-between gap-3 text-xs transition ${isHighlighted ? 'bg-amber-50/90 ring-1 ring-amber-300 rounded-lg px-2.5 -mx-2.5' : ''}">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="font-bold bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded">${ev.categoria}</span>
@@ -1632,7 +1898,8 @@
                   <button onclick="excluirEvento('${ev.id}')" title="Excluir">🗑️</button>
                 </div>` : ''}
             </div>
-          `).join('')
+          `;
+          }).join('')
         : '<p class="text-xs text-stone-500 py-3">Nenhum evento cadastrado.</p>';
     }
 
