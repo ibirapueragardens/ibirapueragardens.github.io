@@ -13,8 +13,10 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .tab-active { border-bottom: 3px solid #1e3a2f; color: #1e3a2f; font-weight: 700; }
-    .subtab-active { background-color: #1e3a2f; color: #ffffff; }
+    .nav-pill { border-radius: 9999px; border: 1px solid #d6d3d1; background-color: #ffffff; color: #44403c; font-weight: 600; transition: all 0.15s ease; }
+    .nav-pill:hover { border-color: #1e3a2f; color: #1e3a2f; background-color: #f5f5f4; }
+    .tab-active { background-color: #1e3a2f !important; border-color: #1e3a2f !important; color: #ffffff !important; font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .subtab-active { background-color: #1e3a2f !important; border-color: #1e3a2f !important; color: #ffffff !important; }
   </style>
 </head>
 <body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col">
@@ -28,32 +30,34 @@
         <p class="text-[11px] text-emerald-100/80">Portal Institucional</p>
       </button>
 
-      <div class="flex items-center gap-2">
-        <span id="userBadge" class="hidden text-xs bg-emerald-900/90 border border-emerald-500 px-2.5 py-1 rounded-full"></span>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <span id="userBadge" class="hidden whitespace-nowrap text-xs bg-emerald-900/90 border border-emerald-500 px-2.5 py-1 rounded-full font-medium"></span>
+        <button id="btnPendenciasAlert" onclick="irParaPendencias()" title="Pendências de cadastro ou atendimento" class="hidden relative inline-flex items-center gap-1 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs px-2 py-1 rounded-full shadow-xs transition animate-pulse">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7v4.29l-1.71 1.7A1 1 0 0 0 4 17h16a1 1 0 0 0 .71-1.71L19 13.29V9a7 7 0 0 0-7-7zm0 20a3 3 0 0 0 2.83-2H9.17A3 3 0 0 0 12 22z"/></svg>
+          <span id="pendenciasAlertCount">0</span>
+        </button>
         <button id="btnAuth" onclick="openAuthModal()" class="text-xs bg-amber-600 hover:bg-amber-500 text-white font-semibold px-3 py-1.5 rounded-lg transition shadow-xs">
           Entrar (Morador / Gestão)
         </button>
-        <button id="btnLogout" onclick="fazerLogout()" class="hidden text-xs bg-stone-700 hover:bg-stone-600 text-white px-2.5 py-1.5 rounded-lg transition">
+        <button id="btnLogout" onclick="fazerLogout()" class="hidden text-xs bg-stone-700 hover:bg-stone-600 text-white px-2.5 py-1.5 rounded-full transition">
           Sair
         </button>
       </div>
     </div>
 
     <!-- NAVEGAÇÃO PRINCIPAL (00 a 06) -->
-    <nav class="bg-white text-stone-600 border-b border-stone-200 overflow-x-auto">
-      <div class="max-w-6xl mx-auto px-4 flex space-x-5 text-xs sm:text-sm whitespace-nowrap">
-        <button onclick="switchTab('home')" id="tab-home" class="py-3 tab-active flex items-center gap-1.5" title="Início">
-          <span>🏠</span><span class="hidden sm:inline">Início</span>
+    <nav class="bg-stone-100/95 text-stone-700 border-b border-stone-200 overflow-x-auto">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2 text-xs whitespace-nowrap">
+        <button onclick="switchTab('home')" id="tab-home" class="nav-pill tab-active px-3.5 py-1.5">INÍCIO</button>
+        <button onclick="switchTab('farol')" id="tab-farol" class="nav-pill px-3.5 py-1.5">FAROL</button>
+        <button onclick="switchTab('agenda')" id="tab-agenda" class="nav-pill px-3.5 py-1.5">AGENDA</button>
+        <button onclick="switchTab('regulamento')" id="tab-regulamento" class="nav-pill px-3.5 py-1.5">REGULAMENTO</button>
+        <button onclick="switchTab('atendimento')" id="tab-atendimento" class="nav-pill px-3.5 py-1.5">ATENDIMENTO</button>
+        <button onclick="switchTab('condominio')" id="tab-condominio" class="nav-pill px-3.5 py-1.5 inline-flex items-center gap-1.5">
+          <span>CONDOMÍNIO</span><span class="lock-badge text-[10px] opacity-80">🔒</span>
         </button>
-        <button onclick="switchTab('farol')" id="tab-farol" class="py-3 hover:text-stone-900">FAROL</button>
-        <button onclick="switchTab('agenda')" id="tab-agenda" class="py-3 hover:text-stone-900">AGENDA</button>
-        <button onclick="switchTab('regulamento')" id="tab-regulamento" class="py-3 hover:text-stone-900">REGULAMENTO</button>
-        <button onclick="switchTab('atendimento')" id="tab-atendimento" class="py-3 hover:text-stone-900">ATENDIMENTO</button>
-        <button onclick="switchTab('condominio')" id="tab-condominio" class="py-3 hover:text-stone-900 flex items-center gap-1">
-          CONDOMÍNIO <span class="lock-badge text-[10px] bg-stone-200 text-stone-700 px-1.5 py-0.5 rounded">🔒</span>
-        </button>
-        <button onclick="switchTab('financeiro')" id="tab-financeiro" class="py-3 hover:text-stone-900 flex items-center gap-1">
-          FINANCEIRO <span class="lock-badge text-[10px] bg-stone-200 text-stone-700 px-1.5 py-0.5 rounded">🔒</span>
+        <button onclick="switchTab('financeiro')" id="tab-financeiro" class="nav-pill px-3.5 py-1.5 inline-flex items-center gap-1.5">
+          <span>FINANCEIRO</span><span class="lock-badge text-[10px] opacity-80">🔒</span>
         </button>
       </div>
     </nav>
@@ -73,43 +77,61 @@
     <!-- 00 — HOME -->
     <section id="view-home" class="space-y-6">
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <button onclick="switchTab('farol')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
-          <span class="text-2xl">🚦</span>
+        <button onclick="switchTab('farol')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#1e3a2f] text-white flex items-center justify-center shadow-2xs">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm3 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+          </div>
           <div>
             <div class="font-bold text-sm text-stone-900">Farol</div>
             <div class="text-[11px] text-stone-500">Obras & ações</div>
           </div>
         </button>
-        <button onclick="switchTab('agenda')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
-          <span class="text-2xl">📅</span>
+        <button onclick="switchTab('agenda')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#1e3a2f] text-white flex items-center justify-center shadow-2xs">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zm13 8H4v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9z"/></svg>
+          </div>
           <div>
             <div class="font-bold text-sm text-stone-900">Agenda</div>
             <div class="text-[11px] text-stone-500">Semana & eventos</div>
           </div>
         </button>
-        <button onclick="switchTab('regulamento')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
-          <span class="text-2xl">📘</span>
+        <button onclick="switchTab('regulamento')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#1e3a2f] text-white flex items-center justify-center shadow-2xs">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h11a3 3 0 0 1 3 3v15a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm1 4v2h9V6H7zm0 4v2h9v-2H7zm-1 7a1 1 0 0 0 0 2h12v-2H6z"/></svg>
+          </div>
           <div>
             <div class="font-bold text-sm text-stone-900">Regulamento</div>
             <div class="text-[11px] text-stone-500">Regras práticas</div>
           </div>
         </button>
-        <button onclick="switchTab('atendimento')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
-          <span class="text-2xl">💬</span>
+        <button onclick="switchTab('atendimento')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#1e3a2f] text-white flex items-center justify-center shadow-2xs">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-4 4v-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm3 5v2h10V8H7zm0 4v2h7v-2H7z"/></svg>
+          </div>
           <div>
             <div class="font-bold text-sm text-stone-900">Atendimento</div>
             <div class="text-[11px] text-stone-500">Abrir protocolo</div>
           </div>
         </button>
-        <button onclick="switchTab('condominio')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
-          <div class="flex justify-between items-start"><span class="text-2xl">🏢</span><span class="lock-badge text-xs">🔒</span></div>
+        <button onclick="switchTab('condominio')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-3">
+          <div class="flex justify-between items-start">
+            <div class="w-10 h-10 rounded-xl bg-[#1e3a2f] text-white flex items-center justify-center shadow-2xs">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v4h2a2 2 0 0 1 2 2v10h-6v-4h-4v4H4zm4-14v2h2V7H8zm4 0v2h2V7h-2zm-4 4v2h2v-2H8zm4 0v2h2v-2h-2zm4 2v2h2v-2h-2zm0 4v2h2v-2h-2z"/></svg>
+            </div>
+            <span class="lock-badge text-xs">🔒</span>
+          </div>
           <div>
             <div class="font-bold text-sm text-stone-900">Condomínio</div>
             <div class="text-[11px] text-stone-500">Docs, equipe & contatos</div>
           </div>
         </button>
-        <button onclick="switchTab('financeiro')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-2">
-          <div class="flex justify-between items-start"><span class="text-2xl">📊</span><span class="lock-badge text-xs">🔒</span></div>
+        <button onclick="switchTab('financeiro')" class="bg-white hover:border-[#1e3a2f] p-4 rounded-xl border border-stone-200 shadow-xs text-left transition flex flex-col justify-between gap-3">
+          <div class="flex justify-between items-start">
+            <div class="w-10 h-10 rounded-xl bg-[#1e3a2f] text-white flex items-center justify-center shadow-2xs">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 19h16v2H2V3h2v16zm4-2H6v-6h2v6zm5 0h-2V7h2v10zm5 0h-2v-9h2v9z"/></svg>
+            </div>
+            <span class="lock-badge text-xs">🔒</span>
+          </div>
           <div>
             <div class="font-bold text-sm text-stone-900">Financeiro</div>
             <div class="text-[11px] text-stone-500">Prestação de contas</div>
@@ -148,12 +170,18 @@
     </section>
 
     <!-- 01 — FAROL -->
-    <section id="view-farol" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <p class="text-sm text-stone-600">Acompanhamento visual das frentes de trabalho, metas e datas-alvo da gestão e do Conselho.</p>
-        <button id="btnNovaAcao" onclick="abrirFormAcao()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shrink-0">
-          + Nova Ação no Farol
+    <section id="view-farol" class="hidden space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="font-bold text-base text-stone-900">Farol de Ações</h2>
+          <button onclick="toggleForm('info-farol')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
+        </div>
+        <button id="btnNovaAcao" onclick="abrirFormAcao()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-full shrink-0">
+          + Nova Ação
         </button>
+      </div>
+      <div id="info-farol" class="hidden bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs px-3.5 py-2.5 rounded-xl">
+        Acompanhamento visual das frentes de trabalho, metas e datas-alvo da gestão e do Conselho.
       </div>
 
       <div id="formAcao" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3">
@@ -189,14 +217,14 @@
     </section>
 
     <!-- 02 — AGENDA -->
-    <section id="view-agenda" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p class="text-sm text-stone-600">
-          Programação semanal de obras, manutenções preventivas, paradas e assembleias.
-          <span class="text-xs text-stone-500 block sm:inline">(Reservas de Salão de Festas e Churrasqueira seguem no livro físico da portaria.)</span>
-        </p>
+    <section id="view-agenda" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="font-bold text-base text-stone-900">Agenda do Condomínio</h2>
+          <button onclick="toggleForm('info-agenda')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
+        </div>
         <div class="flex items-center gap-2 shrink-0">
-          <select id="filtroAgendaCat" onchange="renderAgenda()" class="border rounded-lg px-2.5 py-1.5 text-xs bg-white">
+          <select id="filtroAgendaCat" onchange="renderAgenda()" class="border border-stone-300 rounded-full px-3 py-1.5 text-xs bg-white">
             <option value="todas">Todas as categorias</option>
             <option value="Obra">Obra</option>
             <option value="Manutenção">Manutenção</option>
@@ -204,10 +232,13 @@
             <option value="Assembleia">Assembleia</option>
             <option value="Aviso Geral">Aviso Geral</option>
           </select>
-          <button id="btnNovoEvento" onclick="abrirFormEvento()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
-            + Agendar Evento
+          <button id="btnNovoEvento" onclick="abrirFormEvento()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full">
+            + Agendar
           </button>
         </div>
+      </div>
+      <div id="info-agenda" class="hidden bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs px-3.5 py-2.5 rounded-xl">
+        Programação semanal de obras, manutenções preventivas, paradas e assembleias. (Reservas de Salão de Festas e Churrasqueira seguem no livro físico da portaria.)
       </div>
 
       <div class="bg-white p-3.5 rounded-xl border border-stone-200 flex flex-wrap items-center justify-between gap-2">
@@ -260,18 +291,27 @@
     </section>
 
     <!-- 03 — REGULAMENTO -->
-    <section id="view-regulamento" class="hidden space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p class="text-sm text-stone-600">Guia prático de convivência, horários e regras das áreas comuns conforme o Resumo do Regulamento Interno.</p>
-        <input id="buscaRegulamento" oninput="renderRegulamento()" type="search" placeholder="Buscar regra (ex: piscina, obra, pet, taxa, elevador)..." class="border rounded-lg px-3 py-2 text-sm w-full sm:w-80 bg-white" />
+    <section id="view-regulamento" class="hidden space-y-4">
+      <div class="flex items-center gap-2">
+        <h2 class="font-bold text-base text-stone-900">Regulamento Interno</h2>
+        <button onclick="toggleForm('info-regulamento')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
       </div>
-      <div id="filtrosRegulamento" class="flex flex-wrap gap-2"></div>
+      <div id="info-regulamento" class="hidden bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs px-3.5 py-2.5 rounded-xl">
+        Guia prático de convivência, horários e regras das áreas comuns conforme o Resumo do Regulamento Interno.
+      </div>
+      <div id="filtrosRegulamento" class="flex flex-wrap gap-1.5"></div>
       <div id="gridRegulamento" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
     <!-- 04 — ATENDIMENTO -->
-    <section id="view-atendimento" class="hidden space-y-6">
-      <p class="text-sm text-stone-600">Canal oficial para registrar solicitações de manutenção, ocorrências, dúvidas ou sugestões ao Conselho e à Gestão.</p>
+    <section id="view-atendimento" class="hidden space-y-5">
+      <div class="flex items-center gap-2">
+        <h2 class="font-bold text-base text-stone-900">Atendimento & Protocolos</h2>
+        <button onclick="toggleForm('info-atendimento')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
+      </div>
+      <div id="info-atendimento" class="hidden bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs px-3.5 py-2.5 rounded-xl">
+        Canal oficial para registrar solicitações de manutenção, ocorrências, dúvidas ou sugestões ao Conselho e à Gestão.
+      </div>
 
       <div id="bannerAtendimentoLogin" class="bg-emerald-50 border border-emerald-200 text-emerald-950 p-3.5 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
         <span>💡 Você pode registrar um chamado agora mesmo sem login. Para acompanhar o status e ler as respostas da gestão, <strong>faça login com sua unidade</strong>.</span>
@@ -343,16 +383,35 @@
         </button>
       </div>
 
-      <div id="condUnlockedContent" class="hidden space-y-6">
-        <p class="text-sm text-stone-600">Documentação institucional, comunicados oficiais, quadro de colaboradores e contatos operacionais do edifício.</p>
+      <div id="condUnlockedContent" class="hidden space-y-5">
+        <div class="flex items-center gap-2">
+          <h2 class="font-bold text-base text-stone-900">Condomínio</h2>
+          <button onclick="toggleForm('info-condominio')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
+        </div>
+        <div id="info-condominio" class="hidden bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs px-3.5 py-2.5 rounded-xl">
+          Documentação institucional, comunicados oficiais, quadro de colaboradores e contatos operacionais do edifício.
+        </div>
 
-        <div class="flex flex-wrap gap-2 border-b border-stone-200 pb-3">
-          <button onclick="setCondSubtab('documentos')" id="subtab-documentos" class="subtab-active text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200">📁 Documentos & Contratos</button>
-          <button onclick="setCondSubtab('comunicados')" id="subtab-comunicados" class="bg-white text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200">📢 Comunicados & Atas</button>
-          <button onclick="setCondSubtab('funcionarios')" id="subtab-funcionarios" class="bg-white text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200">👷 Funcionários</button>
-          <button onclick="setCondSubtab('institucional')" id="subtab-institucional" class="bg-white text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200">📞 Contatos & Dados Institucionais</button>
-          <button onclick="setCondSubtab('cadastros')" id="subtab-cadastros" class="hidden bg-white text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg border border-stone-200 flex items-center gap-1.5">
-            🔑 Cadastros & Moradores
+        <div class="flex flex-wrap gap-1.5 border-b border-stone-200 pb-3">
+          <button onclick="setCondSubtab('documentos')" id="subtab-documentos" class="subtab-active text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+            <span>Documentos</span>
+          </button>
+          <button onclick="setCondSubtab('comunicados')" id="subtab-comunicados" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4a1 1 0 0 0 1 1h2l4 4V5L6 9H4a1 1 0 0 0-1 1zm13.5 2A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+            <span>Comunicados & Atas</span>
+          </button>
+          <button onclick="setCondSubtab('funcionarios')" id="subtab-funcionarios" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.42 0-8 2-8 4.5V20h16v-1.5c0-2.5-3.58-4.5-8-4.5z"/></svg>
+            <span>Funcionários</span>
+          </button>
+          <button onclick="setCondSubtab('institucional')" id="subtab-institucional" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
+            <span>Contatos</span>
+          </button>
+          <button onclick="setCondSubtab('cadastros')" id="subtab-cadastros" class="hidden bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.65 10A5.99 5.99 0 0 0 7 6a6 6 0 1 0 5.65 8H17v4h4v-4h2v-4H12.65zM7 14a2 2 0 1 1 2-2 2 2 0 0 1-2 2z"/></svg>
+            <span>Cadastros</span>
             <span id="badgePendentesCount" class="hidden bg-amber-500 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">0</span>
           </button>
         </div>
@@ -565,19 +624,25 @@
         </button>
       </div>
 
-      <div id="finUnlockedContent" class="hidden space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p class="text-sm text-stone-600">Série histórica mensal alimentada pelos demonstrativos da Predial Casa Branca (Cód. 0050).</p>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <div class="flex items-center bg-white border border-stone-200 rounded-lg p-1 text-xs shadow-2xs">
-              <button onclick="navegarMesFinanceiro(-1)" title="Mês anterior" class="px-2 py-1 hover:bg-stone-100 rounded font-bold text-stone-700">◀</button>
-              <select id="selectMesFinanceiro" onchange="selecionarMesFinanceiro(this.value)" class="px-2 py-1 font-semibold text-[#1e3a2f] bg-transparent focus:outline-none"></select>
-              <button onclick="navegarMesFinanceiro(1)" title="Próximo mês" class="px-2 py-1 hover:bg-stone-100 rounded font-bold text-stone-700">▶</button>
+      <div id="finUnlockedContent" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="font-bold text-base text-stone-900">Prestação de Contas</h2>
+            <button onclick="toggleForm('info-financeiro')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center bg-white border border-stone-300 rounded-full px-1.5 py-0.5 text-xs shadow-2xs">
+              <button onclick="navegarMesFinanceiro(-1)" title="Mês anterior" class="px-2 py-1 hover:bg-stone-100 rounded-full font-bold text-stone-700">◀</button>
+              <select id="selectMesFinanceiro" onchange="selecionarMesFinanceiro(this.value)" class="px-1.5 py-1 font-semibold text-[#1e3a2f] bg-transparent focus:outline-none"></select>
+              <button onclick="navegarMesFinanceiro(1)" title="Próximo mês" class="px-2 py-1 hover:bg-stone-100 rounded-full font-bold text-stone-700">▶</button>
             </div>
-            <button id="btnImportarPDF" onclick="toggleForm('boxImportPDF')" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shadow-sm">
-              📄 Importar PDF Prestação de Contas
+            <button id="btnImportarPDF" onclick="toggleForm('boxImportPDF')" class="hidden bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-xs whitespace-nowrap">
+              + Importar PDF
             </button>
           </div>
+        </div>
+        <div id="info-financeiro" class="hidden bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs px-3.5 py-2.5 rounded-xl">
+          Série histórica mensal alimentada pelos demonstrativos da Predial Casa Branca (Cód. 0050).
         </div>
 
         <div id="boxImportPDF" class="hidden bg-white p-5 rounded-xl border-2 border-dashed border-emerald-700/40 space-y-4">
@@ -787,7 +852,8 @@
     const REGULAMENTO_SECOES = [
       {
         id: 'salao',
-        icone: '🎉',
+        icone: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93L13 18h4v2H7v-2h4l.25-8.07A4.002 4.002 0 0 1 12 2z"/></svg>',
+        tituloCurto: 'Salão e Churrasqueira',
         titulo: 'Salão de Festas e Churrasqueira',
         blocos: [
           { sub: 'Antes de reservar', itens: ['Apenas condôminos ou inquilinos podem reservar.', 'Proibido reservar se houver débitos condominiais.', 'Cancelamento da reserva até 24h antes.', 'Reservas feitas no livro físico na portaria (prioridade de quem reservar primeiro).'] },
@@ -798,7 +864,8 @@
       },
       {
         id: 'piscina',
-        icone: '🏊',
+        icone: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M2 16c1.5 0 2.5 1 4 1s2.5-1 4-1 2.5 1 4 1 2.5-1 4-1 2.5 1 4 1v2c-1.5 0-2.5-1-4-1s-2.5 1-4 1-2.5-1-4-1-2.5 1-4 1-2.5-1-4-1v-2zm0-4c1.5 0 2.5 1 4 1s2.5-1 4-1 2.5 1 4 1 2.5-1 4-1 2.5 1 4 1v2c-1.5 0-2.5-1-4-1s-2.5 1-4 1-2.5-1-4-1-2.5 1-4 1-2.5-1-4-1v-2zm5-6a2 2 0 1 1 4 0 2 2 0 0 1-4 0z"/></svg>',
+        tituloCurto: 'Piscina',
         titulo: 'Uso da Piscina',
         blocos: [
           { sub: 'Quem pode usar e horários', itens: ['Exclusivo para condôminos e inquilinos (proprietário que alugar o apto passa o direito ao inquilino).', 'Permitido até 2 convidados por unidade, com aviso prévio ao zelador/portaria.', 'Horário: 8h às 22h, todos os dias. Fechada no 1º dia útil da semana para manutenção.'] },
@@ -807,7 +874,8 @@
       },
       {
         id: 'lazer',
-        icone: '🏀',
+        icone: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 2a8 8 0 0 1 6.32 3.1A9.93 9.93 0 0 1 12 9a9.93 9.93 0 0 1-6.32-1.9A8 8 0 0 1 12 4zm-8 8a7.93 7.93 0 0 1 .65-3.15A11.9 11.9 0 0 0 11 10.95v9A8 8 0 0 1 4 12zm9 7.95v-9a11.9 11.9 0 0 0 6.35-2.1A7.93 7.93 0 0 1 20 12a8 8 0 0 1-7 7.95z"/></svg>',
+        tituloCurto: 'Áreas de Lazer',
         titulo: 'Áreas de Lazer (Jogos, Playground e Quadra)',
         blocos: [
           { sub: 'Salão de Jogos / Brinquedoteca', itens: ['Horário: 9h às 22h. Uso exclusivo para moradores (visitantes só acompanhados).', 'Proibido sentar-se sobre mesas/equipamentos, retirar objetos do salão ou fazer barulho excessivo.'] },
@@ -817,7 +885,8 @@
       },
       {
         id: 'academia',
-        icone: '🏋️',
+        icone: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29l-1.43-1.43z"/></svg>',
+        tituloCurto: 'Academia',
         titulo: 'Academia',
         blocos: [
           { sub: 'Acesso e horários', itens: ['Exclusivo para condôminos e inquilinos (funcionários não podem utilizar).', 'Menores de 14 anos: somente acompanhados pelos pais ou responsável.', 'Horário: 6h às 22h, todos os dias (evitar ruídos audíveis nas unidades vizinhas das 22h às 8h).'] },
@@ -826,7 +895,8 @@
       },
       {
         id: 'garagem',
-        icone: '🚗',
+        icone: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.5-4.5h11L19 11m-1.5 5a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5m-11 0A1.5 1.5 0 1 1 8 14.5 1.5 1.5 0 0 1 6.5 16M18.92 6c-.2-.58-.76-1-1.42-1h-11c-.66 0-1.21.42-1.42 1L3 12v8a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1h12v1a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-8l-2.08-6z"/></svg>',
+        tituloCurto: 'Garagem',
         titulo: 'Garagem e Bicicletários',
         blocos: [
           { sub: 'Orientações gerais', itens: ['Uso exclusivo para veículos de condôminos e inquilinos (1 vaga = 1 veículo).', 'Velocidade máxima: 10 km/h.', 'Aluguel ou cessão de vagas permitido somente a outros moradores do condomínio.', 'Carga e descarga acompanhada por funcionário (exceto se o condômino estiver presente); carrinhos apenas pelo elevador de serviço com devolução rápida.'] },
@@ -835,7 +905,8 @@
       },
       {
         id: 'animais',
-        icone: '🐾',
+        icone: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 11a2.5 2.5 0 1 1 2.5-2.5A2.5 2.5 0 0 1 4.5 11zm5-4A2.5 2.5 0 1 1 12 4.5 2.5 2.5 0 0 1 9.5 7zm5 0A2.5 2.5 0 1 1 17 4.5 2.5 2.5 0 0 1 14.5 7zm5 4a2.5 2.5 0 1 1 2.5-2.5 2.5 2.5 0 0 1-2.5 2.5zM12 11c2.76 0 5 2.24 5 5 0 1.66-1.34 3-3 3h-4c-1.66 0-3-1.34-3-3 0-2.76 2.24-5 5-5z"/></svg>',
+        tituloCurto: 'Animais',
         titulo: 'Convivência com Animais',
         blocos: [
           { sub: 'Circulação e regras', itens: ['Permitidos animais domésticos de pequeno porte dentro do apartamento, com vacinação comprovada quando solicitado.', 'Entrada e saída apenas pelo 1º subsolo / acesso de serviço, sempre no colo ou com coleira, usando o elevador de serviço.', 'Proibida permanência ou passeios nas áreas comuns (salão, academia, halls, lazer, piscina).', 'Proibido uso de qualquer área comum para necessidades fisiológicas (multa: 5x o valor do condomínio).'] }
@@ -843,7 +914,8 @@
       },
       {
         id: 'obras',
-        icone: '🛠️',
+        icone: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>',
+        tituloCurto: 'Obras e Reformas',
         titulo: 'Obras e Reformas nas Unidades',
         blocos: [
           { sub: 'Antes de começar', itens: ['Obrigatória emissão de RRT ou ART assinada por arquiteto ou engenheiro responsável.', 'Comunicar o síndico e o zelador com antecedência (início, duração e tipo de obra).', 'Consultar o gerente de manutenção predial sobre tubulações, prumadas, pilares, vigas e riscos estruturais.', 'Cadastrar previamente profissionais e veículos no aplicativo da portaria.'] },
@@ -852,7 +924,8 @@
       },
       {
         id: 'convivencia',
-        icone: '🏛️',
+        icone: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-4v-7h-2v7H7v-7H5z"/></svg>',
+        tituloCurto: 'Guia Geral',
         titulo: 'Guia Geral de Convivência, Portaria e Lixo',
         blocos: [
           { sub: 'Portaria, entregas e prestadores', itens: ['Visitantes entram apenas identificados e autorizados pelo morador.', 'Entregadores (alimentos, compras) não entram: retirar itens na portaria.', 'Empregados domésticos e diaristas têm cadastro obrigatório na portaria; telefone da portaria é de uso exclusivo de zelador e porteiros.'] },
@@ -991,7 +1064,7 @@
           isAdmin = ['gestao', 'conselho'].includes(reg.perfil);
 
           const badge = document.getElementById('userBadge');
-          badge.textContent = `Unidade ${reg.unidade} (${reg.perfil})`;
+          badge.textContent = `Un. ${reg.unidade} (${reg.perfil})`;
           badge.classList.remove('hidden');
 
           document.querySelectorAll('.lock-badge').forEach(el => el.textContent = '🔓');
@@ -1013,12 +1086,12 @@
               const el = document.getElementById(id);
               if (el) el.classList.remove('hidden');
             });
-            carregarUsuariosGestao();
+            atualizarPendenciasGestao();
           }
         } else {
           // Usuário logado, mas aguardando aprovação da gestão (ativo === false)
           const badge = document.getElementById('userBadge');
-          badge.textContent = `${reg.unidade || 'Unidade'} (aguardando aprovação)`;
+          badge.textContent = `Un. ${reg.unidade || 'Pendente'}`;
           badge.classList.remove('hidden');
 
           document.getElementById('bannerCadastroPendenteDesc').textContent =
@@ -1385,11 +1458,14 @@
 
     function initRegulamentoFiltros() {
       const container = document.getElementById('filtrosRegulamento');
-      const botoes = [{ id: 'todas', icone: '📑', titulo: 'Todas as Seções' }, ...REGULAMENTO_SECOES];
+      const botoes = [
+        { id: 'todas', icone: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>', tituloCurto: 'Todas' },
+        ...REGULAMENTO_SECOES
+      ];
       container.innerHTML = botoes.map(b => `
         <button onclick="selecionarSecaoReg('${b.id}')" id="regbtn-${b.id}"
-          class="${secaoRegAtiva === b.id ? 'bg-[#1e3a2f] text-white' : 'bg-white text-stone-700 hover:bg-stone-100'} text-xs font-semibold px-3 py-1.5 rounded-full border border-stone-200 transition flex items-center gap-1.5">
-          <span>${b.icone}</span><span>${b.titulo}</span>
+          class="${secaoRegAtiva === b.id ? 'bg-[#1e3a2f] text-white border-[#1e3a2f]' : 'bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]'} text-xs font-semibold px-3 py-1.5 rounded-full border transition inline-flex items-center gap-1.5">
+          ${b.icone}<span>${b.tituloCurto || b.titulo}</span>
         </button>
       `).join('');
     }
@@ -1401,34 +1477,28 @@
     }
 
     function renderRegulamento() {
-      const termo = (document.getElementById('buscaRegulamento').value || '').toLowerCase().trim();
-      const secoesFiltradas = REGULAMENTO_SECOES.filter(sec => {
-        if (secaoRegAtiva !== 'todas' && sec.id !== secaoRegAtiva) return false;
-        if (!termo) return true;
-        const textoTotal = (sec.titulo + ' ' + sec.blocos.map(b => b.sub + ' ' + b.itens.join(' ')).join(' ')).toLowerCase();
-        return textoTotal.includes(termo);
-      });
+      const secoesFiltradas = REGULAMENTO_SECOES.filter(sec =>
+        secaoRegAtiva === 'todas' || sec.id === secaoRegAtiva
+      );
 
-      document.getElementById('gridRegulamento').innerHTML = secoesFiltradas.length
-        ? secoesFiltradas.map(sec => `
-            <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-3">
-              <div class="flex items-center gap-2.5 border-b border-stone-100 pb-2.5">
-                <span class="text-2xl">${sec.icone}</span>
-                <h3 class="font-bold text-base text-[#1e3a2f]">${sec.titulo}</h3>
+      document.getElementById('gridRegulamento').innerHTML = secoesFiltradas.map(sec => `
+        <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-3">
+          <div class="flex items-center gap-2.5 border-b border-stone-100 pb-2.5">
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-[#1e3a2f] flex items-center justify-center shrink-0">${sec.icone}</span>
+            <h3 class="font-bold text-base text-[#1e3a2f]">${sec.titulo}</h3>
+          </div>
+          <div class="space-y-3">
+            ${sec.blocos.map(bl => `
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wide text-stone-500 mb-1">${bl.sub}</div>
+                <ul class="space-y-1 text-xs text-stone-700 list-disc pl-4 leading-relaxed">
+                  ${bl.itens.map(it => `<li>${it}</li>`).join('')}
+                </ul>
               </div>
-              <div class="space-y-3">
-                ${sec.blocos.map(bl => `
-                  <div>
-                    <div class="text-xs font-bold uppercase tracking-wide text-stone-500 mb-1">${bl.sub}</div>
-                    <ul class="space-y-1 text-xs text-stone-700 list-disc pl-4 leading-relaxed">
-                      ${bl.itens.map(it => `<li>${it}</li>`).join('')}
-                    </ul>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          `).join('')
-        : '<p class="text-sm text-stone-500 col-span-full">Nenhuma regra encontrada para o termo pesquisado.</p>';
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
     }
 
     async function enviarChamado() {
@@ -1532,25 +1602,61 @@
         : '<p class="text-xs text-stone-500">Nenhum protocolo localizado para o seu perfil.</p>';
     }
 
+    let pendenciasCadastroCount = 0;
+    let pendenciasAtendimentoCount = 0;
+
+    function renderAlertaTopoPendencias() {
+      const btn = document.getElementById('btnPendenciasAlert');
+      const countEl = document.getElementById('pendenciasAlertCount');
+      if (!btn || !countEl || !isAdmin) return;
+      const total = pendenciasCadastroCount + pendenciasAtendimentoCount;
+      countEl.textContent = total;
+      btn.title = `${pendenciasCadastroCount} cadastro(s) pendente(s) • ${pendenciasAtendimentoCount} protocolo(s) em aberto`;
+      btn.classList.toggle('hidden', total === 0);
+    }
+
+    async function atualizarPendenciasGestao() {
+      if (!isAdmin) return;
+      await carregarUsuariosGestao();
+      const { count } = await sb
+        .from('chamados_atendimento')
+        .select('id', { count: 'exact', head: true })
+        .not('status', 'in', '("respondido","resolvido")');
+      pendenciasAtendimentoCount = count || 0;
+      renderAlertaTopoPendencias();
+    }
+
+    function irParaPendencias() {
+      if (pendenciasCadastroCount > 0) {
+        switchTab('condominio');
+        setCondSubtab('cadastros');
+      } else if (pendenciasAtendimentoCount > 0) {
+        switchTab('atendimento');
+      }
+    }
+
     async function responderChamado(id) {
       const resp = document.getElementById('resp-' + id).value.trim();
       if (!resp) return;
       const { error } = await sb.from('chamados_atendimento').update({ resposta_gestao: resp, status: 'respondido' }).eq('id', id);
       if (error) return alert(error.message);
-      carregarChamados();
+      await carregarChamados();
+      if (isAdmin) atualizarPendenciasGestao();
     }
 
     async function marcarChamadoResolvido(id) {
       const { error } = await sb.from('chamados_atendimento').update({ status: 'resolvido' }).eq('id', id);
       if (error) return alert(error.message);
-      carregarChamados();
+      await carregarChamados();
+      if (isAdmin) atualizarPendenciasGestao();
     }
 
     async function excluirChamado(id) {
       if (!confirm('Excluir permanentemente este protocolo?')) return;
       const { error } = await sb.from('chamados_atendimento').delete().eq('id', id);
       if (error) return alert(error.message);
-      carregarChamados();
+      await carregarChamados();
+      if (isAdmin) atualizarPendenciasGestao();
     }
 
     async function verificarAcessoCondominio() {
@@ -1657,6 +1763,9 @@
       if (error) return;
       usuariosGestaoList = data || [];
       const pendentes = usuariosGestaoList.filter(u => !u.ativo).length;
+      pendenciasCadastroCount = pendentes;
+      renderAlertaTopoPendencias();
+
       const badge = document.getElementById('badgePendentesCount');
       if (badge) {
         badge.textContent = pendentes;
@@ -1668,7 +1777,14 @@
       tbody.innerHTML = usuariosGestaoList.length
         ? usuariosGestaoList.map(u => `
             <tr class="${!u.ativo ? 'bg-amber-50/70' : ''}">
-              <td class="p-3 font-bold text-stone-900">${u.unidade || '-'}</td>
+              <td class="p-3">
+                <input
+                  value="${u.unidade || ''}"
+                  onchange="alterarUnidadeUsuario('${u.id}', this.value)"
+                  placeholder="Ex: 142C"
+                  class="w-24 border rounded px-2 py-1 text-xs font-bold uppercase bg-white ${u.unidade === 'PENDENTE' ? 'border-amber-400 text-amber-900' : 'border-stone-200 text-stone-900'}"
+                />
+              </td>
               <td class="p-3">${u.nome || '-'}</td>
               <td class="p-3 text-stone-600">${u.email}</td>
               <td class="p-3">
@@ -1715,6 +1831,17 @@
     async function alternarAtivoUsuario(id, ativo) {
       const { error } = await sb.from('unidades_autorizadas').update({ ativo }).eq('id', id);
       if (error) return alert(error.message);
+      carregarUsuariosGestao();
+    }
+
+    async function alterarUnidadeUsuario(id, novaUnidade) {
+      const unidade = novaUnidade.trim().toUpperCase();
+      if (!unidade) {
+        alert('Informe o número da unidade.');
+        return carregarUsuariosGestao();
+      }
+      const { error } = await sb.from('unidades_autorizadas').update({ unidade }).eq('id', id);
+      if (error) return alert('Erro ao atualizar unidade: ' + error.message);
       carregarUsuariosGestao();
     }
 
