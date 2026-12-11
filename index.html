@@ -11,9 +11,9 @@
   <script>
     tailwind.config = { darkMode: 'class' };
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="vendor/chart.umd.js"></script>
+  <script src="vendor/pdf.min.js"></script>
+  <script src="vendor/supabase.js"></script>
   <script>
     // Aplica tema salvo antes da renderização para evitar flash
     if (localStorage.getItem('ig_theme') === 'dark') {
@@ -437,6 +437,10 @@
           </div>
           <input id="chamadoAssunto" placeholder="Assunto resumido" class="w-full border rounded-lg px-3 py-2 text-sm" />
           <textarea id="chamadoMsg" rows="4" placeholder="Descreva a solicitação, local e horário..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+          <label class="flex items-start gap-2 text-xs text-stone-600 bg-stone-50 border border-stone-200 rounded-lg p-2.5 cursor-pointer">
+            <input id="chamadoAnonimo" type="checkbox" onchange="alternarAnonimo()" class="mt-0.5" />
+            <span><strong>Enviar anonimamente</strong> — unidade, nome e contato não serão solicitados nem gravados. Por isso, <strong>não será possível receber resposta</strong>.</span>
+          </label>
           <div class="h-captcha" data-captcha="true"></div>
           <button onclick="enviarChamado()" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white text-sm font-semibold px-5 py-2.5 rounded-lg">
             Registrar Protocolo
@@ -447,6 +451,7 @@
               <span>✓ Solicitação registrada com sucesso!</span>
               <span id="protoGeradoNum" class="bg-white px-2.5 py-0.5 rounded border border-emerald-300"></span>
             </div>
+            <p id="protoAvisoAnonimo" class="hidden text-xs text-emerald-800">Envio anônimo: nenhum dado pessoal foi gravado. Guarde o número do protocolo; não haverá resposta individual.</p>
             <p id="protoAvisoLogin" class="text-xs text-emerald-800 flex flex-wrap items-center justify-between gap-2 pt-1">
               <span>Logue para acompanhar seu protocolo e visualizar a resposta da gestão.</span>
               <button onclick="openAuthModal()" class="bg-[#1e3a2f] text-white font-semibold px-3 py-1 rounded-lg">Fazer Login</button>
@@ -804,7 +809,10 @@
               <div><label class="block text-stone-500">Saldo Atual Ordinária (R$)</label><input id="impSaldoOrd" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
               <div><label class="block text-stone-500">Saldo Atual Fundo Reserva (R$)</label><input id="impSaldoRes" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
               <div><label class="block text-stone-500">Saldo Fundo Fachada (R$)</label><input id="impSaldoFachada" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
+              <div><label class="block text-stone-500">Cotas em atraso — Ordinária (R$)</label><input id="impAtraso" type="number" step="0.01" class="w-full border rounded p-1.5" /></div>
             </div>
+            <div id="impChecks"></div>
+            <label id="impForcarBox" class="hidden flex items-start gap-2 text-xs text-amber-900"><input id="impForcar" type="checkbox" class="mt-0.5" /> <span>Conferi os valores manualmente no PDF e quero gravar mesmo com divergência.</span></label>
             <button onclick="confirmarImportacaoPDF()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">
               ✓ Consolidar Mês no Histórico
             </button>
@@ -1004,15 +1012,22 @@
       return data.signedUrl;
     }
     window.addEventListener('DOMContentLoaded', () => { const g = document.getElementById('gridFuncionarios'); if (g) new MutationObserver(() => resolverImgsPriv()).observe(g, { childList: true }); });
-    // Chamado no onclick dos links: se for arquivo do Storage, abre via URL assinada (5 min)
-    function abrirArquivoPriv(a, ev) {
-      const p = storagePath(a.getAttribute('href'));
-      if (!p) return true;
-      ev.preventDefault();
-      const w = window.open('', '_blank');
-      urlAssinada(p).then(u => { if (w) w.location.href = u; else window.location.href = u; })
-        .catch(err => { if (w) w.close(); alert('Não foi possível abrir o arquivo: ' + err.message); });
-      return false;
+    // Botão "Download": arquivos do Storage via URL assinada (5 min) com Content-Disposition: attachment
+    async function baixarArquivo(btn) {
+      const raw = btn.getAttribute('data-url');
+      const nome = btn.getAttribute('data-name') || 'documento';
+      const p = storagePath(raw);
+      if (!p) { if (raw && raw !== '#') window.open(raw, '_blank', 'noopener,noreferrer'); return; }
+      const ext = (p.match(/\.([A-Za-z0-9]{2,5})$/) || [])[1] || 'pdf';
+      const fname = nome.replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 80) + '.' + ext;
+      const html = btn.innerHTML; btn.disabled = true;
+      try {
+        const { data, error } = await sb.storage.from('documentos').createSignedUrl(p, 300, { download: fname });
+        if (error) throw error;
+        const a = document.createElement('a'); a.href = data.signedUrl; a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+      } catch (err) { alert('Não foi possível baixar o arquivo: ' + err.message); }
+      finally { btn.disabled = false; btn.innerHTML = html; }
     }
     async function resolverImgsPriv() {
       for (const img of document.querySelectorAll('img[data-psrc]')) {
@@ -2142,14 +2157,23 @@
       `).join('');
     }
 
+    function alternarAnonimo() {
+      const on = document.getElementById('chamadoAnonimo').checked;
+      ['chamadoUnidade', 'chamadoNome', 'chamadoContato'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.toggle('hidden', on); el.disabled = on;
+      });
+    }
+
     async function enviarChamado() {
-      const unidade = document.getElementById('chamadoUnidade').value.trim();
-      const nome = document.getElementById('chamadoNome').value.trim() || 'Morador';
-      const contato = document.getElementById('chamadoContato').value.trim();
+      const anonimo = document.getElementById('chamadoAnonimo').checked;
+      const unidade = anonimo ? '' : document.getElementById('chamadoUnidade').value.trim();
+      const nome = anonimo ? 'Anônimo' : (document.getElementById('chamadoNome').value.trim() || 'Morador');
+      const contato = anonimo ? '' : document.getElementById('chamadoContato').value.trim();
       const categoria = document.getElementById('chamadoCat').value;
       const assunto = document.getElementById('chamadoAssunto').value.trim();
       const mensagem = document.getElementById('chamadoMsg').value.trim();
-      if (!unidade || !assunto || !mensagem) return alert('Preencha unidade, assunto e descrição.');
+      if ((!anonimo && !unidade) || !assunto || !mensagem) return alert(anonimo ? 'Preencha assunto e descrição.' : 'Preencha unidade, assunto e descrição.');
 
       const captchaToken = document.querySelector('[name="h-captcha-response"]')?.value;
       if (!captchaToken) {
@@ -2162,19 +2186,20 @@
         p_contato: contato || null,
         p_categoria: categoria,
         p_assunto: assunto,
-        p_mensagem: mensagem
+        p_mensagem: mensagem,
+        p_anonimo: anonimo
       });
       if (error || !protocolo) return alert('Erro ao registrar protocolo: ' + (error ? error.message : 'tente novamente'));
 
       const emailPayload = {
         access_key: WEB3FORMS_KEY,
         'h-captcha-response': captchaToken,
-        subject: `[Portal Ibirapuera Gardens] Novo Protocolo ${protocolo} — Unidade ${unidade}`,
+        subject: `[Portal Ibirapuera Gardens] Novo Protocolo ${protocolo} — ${anonimo ? 'Anônimo' : 'Unidade ' + unidade}`,
         from_name: 'Portal Ibirapuera Gardens',
         Protocolo: protocolo,
-        Unidade: unidade,
-        Solicitante: nome,
-        Contato: contato || 'Não informado',
+        Unidade: anonimo ? 'Anônimo' : unidade,
+        Solicitante: anonimo ? 'Anônimo' : nome,
+        Contato: anonimo ? 'Anônimo' : (contato || 'Não informado'),
         Categoria: categoria,
         Assunto: assunto,
         Mensagem: mensagem,
@@ -2190,7 +2215,8 @@
 
       document.getElementById('protoGeradoNum').textContent = protocolo;
       document.getElementById('chamadoConfirmBox').classList.remove('hidden');
-      document.getElementById('protoAvisoLogin').classList.toggle('hidden', Boolean(currentUserProfile));
+      document.getElementById('protoAvisoLogin').classList.toggle('hidden', Boolean(currentUserProfile) || anonimo);
+      document.getElementById('protoAvisoAnonimo').classList.toggle('hidden', !anonimo);
       document.getElementById('chamadoAssunto').value = '';
       document.getElementById('chamadoMsg').value = '';
       if (window.hcaptcha) window.hcaptcha.reset();
@@ -2580,9 +2606,7 @@
                 <h3 class="font-bold text-sm text-stone-900 mt-2">${esc(b.titulo)}</h3>
                 <p class="text-xs text-stone-500 mt-1">${esc(b.descricao || '')}</p>
               </div>
-              <a href="${esc(safeUrl(b.arquivo_url))}" onclick="return abrirArquivoPriv(this, event)" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1e3a2f] hover:underline">
-                <svg class="w-3.5 h-3.5 inline-block align-text-bottom shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Abrir / Baixar documento</span><span aria-hidden="true">→</span>
-              </a>
+              <button type="button" data-url="${esc(safeUrl(b.arquivo_url))}" data-name="${esc(b.titulo)}" onclick="baixarArquivo(this)" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-[#1e3a2f] hover:bg-emerald-900 text-white px-3 py-1.5 rounded-lg transition self-start"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg><span>Download</span></button>
             </div>
           `).join('')
         : '<p class="text-xs text-stone-500 col-span-full">Nenhum documento cadastrado nesta categoria.</p>';
@@ -2701,9 +2725,7 @@
               <p class="text-sm text-stone-600 leading-relaxed whitespace-pre-line">${esc(c.conteudo)}</p>
               ${c.arquivo_url ? `
                 <div class="pt-1">
-                  <a href="${esc(safeUrl(c.arquivo_url))}" onclick="return abrirArquivoPriv(this, event)" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-[#1e3a2f] border border-emerald-200 px-3 py-1.5 rounded-lg transition">
-                    <svg class="w-3.5 h-3.5 inline-block align-text-bottom shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Abrir / Baixar anexo (PDF)</span>
-                  </a>
+                  <button type="button" data-url="${esc(safeUrl(c.arquivo_url))}" data-name="${esc(c.titulo)}" onclick="baixarArquivo(this)" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-[#1e3a2f] border border-emerald-200 px-3 py-1.5 rounded-lg transition"><svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg><span>Download do anexo</span></button>
                 </div>` : ''}
             </article>
           `).join('')
@@ -2908,6 +2930,11 @@
           <div class="text-xs text-stone-500">Ordinária + Reserva + Fachada</div>
           <div class="text-lg font-bold text-[#1e3a2f] mt-1">R$ ${saldosTotais.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
         </div>
+        ${Number(ativo.cotas_atraso) > 0 ? `<div class="bg-white p-4 rounded-xl border border-stone-200">
+          <div class="text-xs text-stone-500">Cotas em atraso — Ordinária (${esc(ativo.competencia_label)})</div>
+          <div class="text-lg font-bold text-red-700 mt-1">R$ ${Number(ativo.cotas_atraso).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</div>
+          <div class="text-[11px] text-stone-400 mt-0.5">${(Number(ativo.cotas_atraso) / Math.max(Number(ativo.receita_ordinaria), 1) * 100).toFixed(1).replace('.', ',')}% da receita ordinária do mês</div>
+        </div>` : ''}
       `;
 
       const clipartPdfIcon = `
@@ -2923,7 +2950,7 @@
           <tr onclick="selecionarMesFinanceiro(${idx})" class="cursor-pointer hover:bg-emerald-50/50 ${isSel ? 'bg-emerald-50/80' : ''}">
             <td class="p-3 text-center whitespace-nowrap" onclick="event.stopPropagation()">
               ${m.arquivo_url
-                ? `<a href="${esc(safeUrl(m.arquivo_url))}" onclick="return abrirArquivoPriv(this, event)" target="_blank" rel="noopener noreferrer" title="Baixar balancete (${esc(m.competencia_label)})" aria-label="Baixar balancete (${esc(m.competencia_label)})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#1e3a2f] border border-emerald-200 transition">${clipartPdfIcon}</a>`
+                ? `<button type="button" data-url="${esc(safeUrl(m.arquivo_url))}" data-name="Balancete ${esc(m.competencia_label)}" onclick="baixarArquivo(this)" title="Download do balancete (${esc(m.competencia_label)})" aria-label="Download do balancete (${esc(m.competencia_label)})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#1e3a2f] border border-emerald-200 transition">${clipartPdfIcon}</button>`
                 : '<span class="text-stone-400">-</span>'}
             </td>
             <td class="p-3 font-semibold text-[#1e3a2f] whitespace-nowrap">${esc(m.competencia_label)}</td>
@@ -3038,64 +3065,125 @@
       verificarAcessoFinanceiro();
     }
 
+    // BEGIN-PARSER
+    const _NUM = /-?\d{1,3}(?:\.\d{3})*,\d{2}/g;
+    const _norm = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/\s+/g, ' ').trim();
+    const _br = (s) => parseFloat(String(s).replace(/\./g, '').replace(',', '.'));
+
+    // Agrupa os itens de texto do PDF em linhas reais (mesma altura Y), ordenadas da esquerda p/ direita
+    async function extrairLinhasPDF(pdf) {
+      const linhas = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const content = await (await pdf.getPage(p)).getTextContent();
+        const grupos = [];
+        for (const it of content.items) {
+          if (!it.str || !it.str.trim()) continue;
+          const y = it.transform[5], x = it.transform[4];
+          let g = grupos.find(g => Math.abs(g.y - y) <= 2.5);
+          if (!g) { g = { y, itens: [] }; grupos.push(g); }
+          g.itens.push({ x, s: it.str });
+        }
+        grupos.sort((a, b) => b.y - a.y);
+        for (const g of grupos) linhas.push(g.itens.sort((a, b) => a.x - b.x).map(i => i.s).join(' '));
+      }
+      return linhas;
+    }
+
+    // Interpreta o balancete da Predial Casa Branca a partir das linhas
+    function parseBalanceteLines(lines) {
+      const L = lines.map(l => _norm(l)).filter(Boolean);
+      const r = { ano: null, mes: null, fim: null, contas: {}, total: null, grupos: {}, debitosOrd: null, atraso: null };
+      const per = L.join('\n').match(/PERIODO\s*:\s*(\d\d)\/(\d\d)\/(\d{4})\s+A\s+(\d\d)\/(\d\d)\/(\d{4})/);
+      if (per) { r.mes = +per[5]; r.ano = +per[6]; r.fim = `${per[4]}/${per[5]}/${per[6]}`; }
+
+      const i0 = L.findIndex(l => l.startsWith('RESUMO FINANCEIRO CONTABIL'));
+      if (i0 >= 0) {
+        for (let i = i0 + 1; i < L.length; i++) {
+          const nums = L[i].match(_NUM);
+          if (!nums || nums.length !== 4) { if (r.total) break; else continue; }
+          const nome = L[i].slice(0, L[i].search(_NUM)).trim();
+          const v = nums.map(_br);
+          if (nome === 'TOTAL') { r.total = v; break; }
+          r.contas[nome] = v;               // [saldo anterior, créditos, débitos, saldo atual]
+        }
+      }
+      const iD = L.findIndex(l => l.startsWith('DEMONSTRATIVO DE DESPESAS'));
+      const reTot = /^TOTAL DA CONTA (.+?) (-?\d{1,3}(?:\.\d{3})*,\d{2}) \d+,\d+%$/;
+      if (iD >= 0) {
+        for (let i = iD; i < L.length; i++) {
+          const m = L[i].match(reTot);
+          if (!m) continue;
+          if (m[1] === 'ORDINARIA') { r.debitosOrd = _br(m[2]); break; }
+          r.grupos[m[1]] = _br(m[2]);
+        }
+      }
+      for (const l of L) {
+        const m = l.match(/^COTAS REC\. DE COBRANCA EM (\d\d\/\d\d\/\d{4}) (-?\d{1,3}(?:\.\d{3})*,\d{2})$/);
+        if (m && m[1] === r.fim) { r.atraso = _br(m[2]); break; }   // 1ª ocorrência = conta ORDINÁRIA
+      }
+      return r;
+    }
+
+    // Conferências de consistência: devolve [{ok, msg}]
+    function conferirBalancete(r) {
+      const out = [], t = (a, b) => Math.abs(a - b) < 0.02;
+      const add = (ok, msg) => out.push({ ok, msg });
+      add(!!(r.ano && r.mes), 'Período identificado');
+      for (const k of ['ORDINARIA', 'FUNDO DE RESERVA', 'RECUPERACAO DA FACHADA']) add(!!r.contas[k], `Conta "${k}" encontrada`);
+      const nomes = Object.keys(r.contas);
+      for (const n of nomes) { const [a, c, d, s] = r.contas[n]; add(t(a + c - d, s), `${n}: saldo anterior + créditos − débitos = saldo atual`); }
+      if (r.total) {
+        const soma = [0, 1, 2, 3].map(i => nomes.reduce((acc, n) => acc + r.contas[n][i], 0));
+        add(soma.every((v, i) => t(v, r.total[i])), 'Soma das contas = linha TOTAL do resumo');
+      } else add(false, 'Linha TOTAL do resumo encontrada');
+      const sg = Object.values(r.grupos).reduce((a, b) => a + b, 0);
+      add(Object.keys(r.grupos).length >= 5, `Grupos de despesa encontrados (${Object.keys(r.grupos).length})`);
+      if (r.contas['ORDINARIA']) add(t(sg, r.contas['ORDINARIA'][2]), 'Soma dos grupos de despesa = débitos da conta Ordinária');
+      if (r.debitosOrd != null && r.contas['ORDINARIA']) add(t(r.debitosOrd, r.contas['ORDINARIA'][2]), 'TOTAL DA CONTA ORDINÁRIA (despesas) = débitos do resumo');
+      return out;
+    }
+    // END-PARSER
+
     async function processarBalancetePDF(event) {
       const file = event.target.files[0];
       if (!file) return;
       ultimoPdfBalanceteFile = file;
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      let fullText = '';
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const page = await pdf.getPage(i);
-        const content = await page.getTextContent();
-        fullText += content.items.map(it => it.str).join(' ') + '\n';
+      try {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        const r = parseBalanceteLines(await extrairLinhasPDF(pdf));
+        const checks = conferirBalancete(r);
+        const mesesNomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+        const ord = r.contas['ORDINARIA'] || [0, 0, 0, 0], res = r.contas['FUNDO DE RESERVA'] || [0, 0, 0, 0], fac = r.contas['RECUPERACAO DA FACHADA'] || [0, 0, 0, 0];
+        const g = (k) => r.grupos[k] || 0;
+        const outros = Object.entries(r.grupos).filter(([k]) => k !== 'PESSOAL' && k !== 'CONSUMO').reduce((a, [, v]) => a + v, 0);
+        const set = (id, v) => { document.getElementById(id).value = v; };
+        if (r.ano && r.mes) { set('impAno', r.ano); set('impMes', r.mes); set('impComp', `${mesesNomes[r.mes - 1]}/${String(r.ano).slice(2)}`); }
+        set('impRecOrd', ord[1]); set('impDespPess', g('PESSOAL')); set('impDespCons', g('CONSUMO'));
+        set('impDespManut', +outros.toFixed(2)); set('impDespObras', res[2]);
+        set('impSaldoOrd', ord[3]); set('impSaldoRes', res[3]); set('impSaldoFachada', fac[3]); set('impAtraso', r.atraso || 0);
+
+        const falhas = checks.filter(c => !c.ok);
+        window.__impChecksFail = falhas.length > 0;
+        document.getElementById('impChecks').innerHTML =
+          `<div class="rounded-lg border ${falhas.length ? 'border-amber-300 bg-amber-50' : 'border-emerald-300 bg-emerald-50'} p-3 text-xs space-y-1">
+             <div class="font-bold">${falhas.length ? '⚠ ' + falhas.length + ' conferência(s) com divergência' : '✓ Todas as ' + checks.length + ' conferências fecharam'}</div>
+             ${checks.map(c => `<div>${c.ok ? '✓' : '✗'} ${esc(c.msg)}</div>`).join('')}
+           </div>`;
+        document.getElementById('impForcarBox').classList.toggle('hidden', !falhas.length);
+        document.getElementById('impForcar').checked = false;
+        document.getElementById('pdfPreviewBox').classList.remove('hidden');
+      } catch (err) {
+        alert('Não foi possível ler o PDF: ' + err.message);
       }
-
-      const parseBR = (s) => s ? parseFloat(s.replace(/\./g, '').replace(',', '.')) || 0 : 0;
-      const matchNum = (regex) => {
-        const m = fullText.match(regex);
-        return m ? parseBR(m[1]) : 0;
-      };
-
-      const mPer = fullText.match(/Per[íi]odo:\s*\d{2}\/(\d{2})\/(\d{4})/i);
-      const mesesNomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-      if (mPer) {
-        const mm = parseInt(mPer[1], 10);
-        const yyyy = parseInt(mPer[2], 10);
-        document.getElementById('impMes').value = mm;
-        document.getElementById('impAno').value = yyyy;
-        document.getElementById('impComp').value = `${mesesNomes[mm - 1]}/${String(yyyy).slice(2)}`;
-      }
-
-      const mOrdResumo = fullText.match(/ORDIN[ÁA]RIA\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})/i);
-      const mResResumo = fullText.match(/FUNDO\s+DE\s+RESERVA\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})/i);
-      const mFachResumo = fullText.match(/RECUPERA[ÇC][ÃA]O\s+DA\s+FACHADA\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})\s+([0-9\.]+,[0-9]{2})/i);
-
-      const despPessoal = matchNum(/TOTAL\s+DA\s+CONTA\s+PESSOAL\s+([0-9\.]+,[0-9]{2})/i);
-      const despConsumo = matchNum(/TOTAL\s+DA\s+CONTA\s+CONSUMO\s+([0-9\.]+,[0-9]{2})/i);
-      const despManut = matchNum(/TOTAL\s+DA\s+CONTA\s+CONSERVA[ÇC][ÃA]O\/MANUTEN[ÇC][ÃA]O\s+([0-9\.]+,[0-9]{2})/i);
-      const despAdm = matchNum(/TOTAL\s+DA\s+CONTA\s+DESPESAS\s+ADMINISTRATIVAS\s+([0-9\.]+,[0-9]{2})/i);
-      const despSeg = matchNum(/TOTAL\s+DA\s+CONTA\s+SEGUROS\/TAXAS\/IMPOSTOS\s+([0-9\.]+,[0-9]{2})/i);
-      const despServ = matchNum(/TOTAL\s+DA\s+CONTA\s+SERVI[ÇC]OS\s+CONTRATADOS\s+([0-9\.]+,[0-9]{2})/i);
-      const despMat = matchNum(/TOTAL\s+DA\s+CONTA\s+MATERIAIS\/SUPRIMENTOS\s+([0-9\.]+,[0-9]{2})/i);
-      const despBanc = matchNum(/TOTAL\s+DA\s+CONTA\s+BANC[ÁA]RIAS\s+([0-9\.]+,[0-9]{2})/i);
-
-      document.getElementById('impRecOrd').value = mOrdResumo ? parseBR(mOrdResumo[2]) : 0;
-      document.getElementById('impDespPess').value = despPessoal;
-      document.getElementById('impDespCons').value = despConsumo;
-      document.getElementById('impDespManut').value = +(despManut + despAdm + despSeg + despServ + despMat + despBanc).toFixed(2);
-      document.getElementById('impDespObras').value = mResResumo ? parseBR(mResResumo[3]) : 0;
-      document.getElementById('impSaldoOrd').value = mOrdResumo ? parseBR(mOrdResumo[4]) : 0;
-      document.getElementById('impSaldoRes').value = mResResumo ? parseBR(mResResumo[4]) : 0;
-      document.getElementById('impSaldoFachada').value = mFachResumo ? parseBR(mFachResumo[4]) : 0;
-
-      document.getElementById('pdfPreviewBox').classList.remove('hidden');
     }
 
     async function confirmarImportacaoPDF() {
       const ano = parseInt(document.getElementById('impAno').value, 10);
       const mes = parseInt(document.getElementById('impMes').value, 10);
+      if (!(ano >= 2000 && mes >= 1 && mes <= 12)) return alert('Informe ano e mês válidos.');
+      if (window.__impChecksFail && !document.getElementById('impForcar').checked) return alert('Há divergências nas conferências. Revise os valores ou marque que conferiu manualmente.');
+      if (finList.some(m => m.ano === ano && m.mes === mes) && !confirm('Já existe balancete deste mês. Substituir os valores?')) return;
       let arquivo_url = null;
 
       if (ultimoPdfBalanceteFile) {
@@ -3118,7 +3206,8 @@
         despesa_obras_extra: parseFloat(document.getElementById('impDespObras').value || '0'),
         saldo_conta_ordinaria: parseFloat(document.getElementById('impSaldoOrd').value || '0'),
         saldo_fundo_reserva: parseFloat(document.getElementById('impSaldoRes').value || '0'),
-        saldo_fundo_obras: parseFloat(document.getElementById('impSaldoFachada').value || '0')
+        saldo_fundo_obras: parseFloat(document.getElementById('impSaldoFachada').value || '0'),
+        cotas_atraso: parseFloat(document.getElementById('impAtraso').value || '0')
       };
       if (arquivo_url) payload.arquivo_url = arquivo_url;
 
