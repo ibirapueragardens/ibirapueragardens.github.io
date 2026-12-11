@@ -666,7 +666,12 @@
                 <label class="block text-[10px] text-stone-500 uppercase mb-1">Título do Comunicado</label>
                 <input id="comTitulo" placeholder="Título do comunicado" class="w-full border rounded-lg px-3 py-2 text-sm" />
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="comData" class="block text-[10px] text-stone-500 uppercase mb-1.5">Data do Comunicado</label>
+                  <input id="comData" type="date" class="w-full border rounded-lg px-2.5 py-2 text-sm bg-white" />
+                  <p class="text-[10px] text-stone-400 mt-1">Data original do documento, não a data de cadastro.</p>
+                </div>
                 <div>
                   <label class="block text-[10px] text-stone-500 uppercase mb-1.5">Tipo</label>
                   <div id="comCatPills" class="flex flex-wrap gap-1.5">
@@ -1731,7 +1736,7 @@
         const fixA = a.fixado ? 1 : 0;
         const fixB = b.fixado ? 1 : 0;
         if (fixB !== fixA) return fixB - fixA;
-        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+        return new Date(b.data_comunicado || b.created_at || 0) - new Date(a.data_comunicado || a.created_at || 0);
       });
 
       document.getElementById('homeComunicadosResumo').innerHTML = comsOrdenadosHome.length
@@ -1746,7 +1751,7 @@
                 <div class="font-bold text-stone-900 group-hover:text-[#1e3a2f] group-hover:underline truncate">${esc(c.titulo)}</div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0 text-[11px] text-stone-400">
-                <span>${new Date(c.created_at).toLocaleDateString('pt-BR')}</span>
+                <span>${formatarDataBR(c.data_comunicado || (c.created_at || '').slice(0, 10))}</span>
                 <span class="text-[#1e3a2f] font-bold" aria-hidden="true">→</span>
               </div>
             </button>
@@ -2949,12 +2954,18 @@
       }
     }
 
+    function dataHojeLocalISO() {
+      const hoje = new Date();
+      return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+    }
+
     function abrirFormComunicado(item = null) {
       const stEl = document.getElementById('comTranscricaoStatus');
       if (stEl) stEl.classList.add('hidden');
       document.getElementById('comId').value = item ? item.id : '';
       document.getElementById('comAnexoAtual').value = item?.arquivo_url || '';
       document.getElementById('comTitulo').value = item ? item.titulo : '';
+      document.getElementById('comData').value = item?.data_comunicado || (item?.created_at ? item.created_at.slice(0, 10) : dataHojeLocalISO());
       setComCat(item?.categoria && item.categoria !== 'Ata de Assembleia' ? item.categoria : 'Informe');
       setComPublico(item?.publico_alvo || 'Todos os Condôminos');
       document.getElementById('comTexto').value = item ? item.conteudo : '';
@@ -2970,6 +2981,7 @@
       const id = document.getElementById('comId').value;
       const conteudo = document.getElementById('comTexto').value.trim();
       const titulo = document.getElementById('comTitulo').value.trim();
+      const data_comunicado = document.getElementById('comData').value || dataHojeLocalISO();
       const categoria = document.getElementById('comCat').value;
       const publico_alvo = document.getElementById('comPublico').value;
       const fixado = document.getElementById('comFixado').checked;
@@ -2992,6 +3004,7 @@
 
         const payload = {
           titulo,
+          data_comunicado,
           categoria,
           publico_alvo,
           fixado,
@@ -3030,7 +3043,7 @@
       const filtrados = comunicadosList
         .filter(c => {
           if (tipo !== 'todos' && (c.categoria || 'Informe') !== tipo) return false;
-          if (mesAno && !(c.created_at || '').startsWith(mesAno)) return false;
+          if (mesAno && !String(c.data_comunicado || c.created_at || '').startsWith(mesAno)) return false;
           if (q && !(c.titulo || '').toLowerCase().includes(q) && !(c.conteudo || '').toLowerCase().includes(q)) return false;
           return true;
         })
@@ -3038,7 +3051,7 @@
           const fixA = a.fixado ? 1 : 0;
           const fixB = b.fixado ? 1 : 0;
           if (fixB !== fixA) return fixB - fixA;
-          return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+          return new Date(b.data_comunicado || b.created_at || 0) - new Date(a.data_comunicado || a.created_at || 0);
         });
 
       document.getElementById('listaComunicados').innerHTML = filtrados.length
@@ -3051,7 +3064,7 @@
                   ${c.publico_alvo && c.publico_alvo !== 'Todos os Condôminos' ? `<span class="text-[11px] font-medium bg-stone-100 text-stone-600 px-2 py-0.5 rounded">${esc(c.publico_alvo)}</span>` : ''}
                 </div>
                 <div class="flex items-center gap-2">
-                  <span>${new Date(c.created_at).toLocaleDateString('pt-BR')}</span>
+                  <span>${formatarDataBR(c.data_comunicado || (c.created_at || '').slice(0, 10))}</span>
                   ${isAdmin ? `
                     <div class="flex items-center gap-1 text-stone-500">
                       <button onclick="abrirFormComunicado(${esc(JSON.stringify(c))})" title="Editar" aria-label="Editar" class="p-1 rounded hover:bg-stone-100 hover:text-[#1e3a2f] transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
