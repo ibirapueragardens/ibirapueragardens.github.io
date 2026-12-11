@@ -641,6 +641,27 @@
             <input type="hidden" id="comCat" value="Edital / Convocação" />
             <input type="hidden" id="comPublico" value="Todos os Condôminos" />
             <div class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-stone-50 p-3 rounded-lg border items-center">
+                <div>
+                  <label class="block text-xs font-semibold text-stone-700 mb-1">1. Anexar PDF ou Imagem</label>
+                  <input type="file" id="comFile" accept="application/pdf,image/*" onchange="transcreverAnexoComunicado(false)" class="text-xs text-stone-600 w-full" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-stone-700 mb-1">Ou link externo do anexo (opcional)</label>
+                  <input id="comAnexoUrl" placeholder="https://..." class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+                </div>
+                <div class="flex flex-col gap-1.5 pt-1 sm:pt-3">
+                  <button type="button" id="btnTranscreverCom" onclick="transcreverAnexoComunicado(true)" class="bg-emerald-100 hover:bg-emerald-200 text-[#1e3a2f] border border-emerald-300 text-xs font-semibold px-3 py-1.5 rounded-lg transition text-center">
+                    ✨ Transcrever Anexo
+                  </button>
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer select-none">
+                    <input id="comFixado" type="checkbox" class="rounded border-stone-300 text-[#1e3a2f] focus:ring-[#1e3a2f]" />
+                    <span>Fixar comunicado no topo</span>
+                  </label>
+                </div>
+              </div>
+              <div id="comTranscricaoStatus" class="hidden text-xs px-3 py-2 rounded-lg border"></div>
+
               <div>
                 <label class="block text-[10px] text-stone-500 uppercase mb-1">Título do Comunicado</label>
                 <input id="comTitulo" placeholder="Título do comunicado" class="w-full border rounded-lg px-3 py-2 text-sm" />
@@ -665,23 +686,7 @@
                 </div>
               </div>
             </div>
-            <textarea id="comTexto" rows="4" placeholder="Texto completo do comunicado..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-stone-50 p-3 rounded-lg border items-center">
-              <div>
-                <label class="block text-xs font-semibold text-stone-700 mb-1">Anexar PDF (Circular / Edital)</label>
-                <input type="file" id="comFile" accept="application/pdf,image/*" class="text-xs text-stone-600" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-stone-700 mb-1">Ou link externo do anexo (opcional)</label>
-                <input id="comAnexoUrl" placeholder="https://..." class="w-full border rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-              </div>
-              <div class="flex items-center pt-2 sm:pt-4">
-                <label class="inline-flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer select-none">
-                  <input id="comFixado" type="checkbox" class="rounded border-stone-300 text-[#1e3a2f] focus:ring-[#1e3a2f]" />
-                  <span>Fixar comunicado no topo</span>
-                </label>
-              </div>
-            </div>
+            <textarea id="comTexto" rows="6" placeholder="Texto completo do comunicado (preenchido automaticamente ao anexar PDF/imagem ou digite manualmente)..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
             <button id="btnSalvarComunicado" onclick="salvarComunicado()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Salvar Comunicado</button>
           </div>
 
@@ -2857,7 +2862,96 @@
         : '<p class="text-xs text-stone-500 col-span-full">Nenhum documento cadastrado nesta categoria.</p>';
     }
 
+    function fileToBase64Puro(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function tentarExtrairPdfNativoComunicado(file) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      let textoTotal = '';
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const content = await (await pdf.getPage(p)).getTextContent();
+        const linhas = content.items.map(it => it.str).join(' ');
+        textoTotal += linhas + '\n\n';
+      }
+      const limpo = textoTotal.replace(/\s+\n/g, '\n').trim();
+      const ehNativo = (limpo.length / Math.max(pdf.numPages, 1)) > 90;
+      return { ehNativo, texto: limpo };
+    }
+
+    async function transcreverAnexoComunicado(forcarIa = false) {
+      const fileInput = document.getElementById('comFile');
+      const statusEl = document.getElementById('comTranscricaoStatus');
+      const btn = document.getElementById('btnTranscreverCom');
+      const file = fileInput?.files?.[0];
+
+      if (!file) {
+        if (forcarIa) alert('Selecione primeiro um PDF ou imagem do comunicado.');
+        return;
+      }
+
+      // Ao trocar o arquivo, preserva texto já digitado; a substituição exige ação explícita.
+      const textoAtual = document.getElementById('comTexto').value.trim();
+      if (!forcarIa && textoAtual.length > 0) return;
+
+      statusEl.className = 'text-xs px-3 py-2 rounded-lg border bg-amber-50 border-amber-200 text-amber-900';
+      statusEl.textContent = '⏳ Analisando documento e transcrevendo conteúdo...';
+      statusEl.classList.remove('hidden');
+      if (btn) { btn.disabled = true; btn.textContent = 'Transcrevendo...'; }
+
+      try {
+        // Primeiro tenta extração local para PDF digital, sem custo de IA.
+        if (!forcarIa && file.type === 'application/pdf') {
+          const local = await tentarExtrairPdfNativoComunicado(file);
+          if (local.ehNativo) {
+            if (!document.getElementById('comTitulo').value.trim()) {
+              document.getElementById('comTitulo').value = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ');
+            }
+            document.getElementById('comTexto').value = local.texto;
+            statusEl.className = 'text-xs px-3 py-2 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-900';
+            statusEl.textContent = '✓ Texto extraído diretamente do PDF. Revise os campos abaixo antes de salvar.';
+            return;
+          }
+        }
+
+        // PDF escaneado/misto e imagens são enviados à Edge Function.
+        const fileBase64 = await fileToBase64Puro(file);
+        const { data, error } = await sb.functions.invoke('transcrever-comunicado', {
+          body: { fileBase64, mimeType: file.type || 'application/pdf' }
+        });
+
+        if (error || !data?.ok) {
+          throw new Error(error?.message || data?.error || 'Falha ao transcrever o anexo.');
+        }
+
+        const res = data.data || {};
+        if (res.titulo && (!document.getElementById('comTitulo').value.trim() || forcarIa)) {
+          document.getElementById('comTitulo').value = res.titulo;
+        }
+        if (res.categoria && ['Edital / Convocação', 'Informe', 'Lembrete'].includes(res.categoria)) {
+          setComCat(res.categoria);
+        }
+        if (res.conteudo) document.getElementById('comTexto').value = res.conteudo;
+
+        statusEl.className = 'text-xs px-3 py-2 rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-900';
+        statusEl.textContent = '✓ Transcrição concluída via IA! Revise o texto e clique em "Salvar Comunicado".';
+      } catch (err) {
+        statusEl.className = 'text-xs px-3 py-2 rounded-lg border bg-red-50 border-red-200 text-red-800';
+        statusEl.textContent = 'Erro na transcrição: ' + (err?.message || String(err));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '✨ Transcrever Anexo'; }
+      }
+    }
+
     function abrirFormComunicado(item = null) {
+      const stEl = document.getElementById('comTranscricaoStatus');
+      if (stEl) stEl.classList.add('hidden');
       document.getElementById('comId').value = item ? item.id : '';
       document.getElementById('comAnexoAtual').value = item?.arquivo_url || '';
       document.getElementById('comTitulo').value = item ? item.titulo : '';
