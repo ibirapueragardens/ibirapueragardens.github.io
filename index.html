@@ -2869,8 +2869,45 @@
 
     function fileToBase64Puro(file) {
       return new Promise((resolve, reject) => {
+        // Imagens são convertidas para JPEG e limitadas a 1800 px para reduzir o payload.
+        if (file.type && file.type.startsWith('image/')) {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            const maxDim = 1800;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width > height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              reject(new Error('Não foi possível preparar a imagem para transcrição.'));
+              return;
+            }
+            ctx.drawImage(img, 0, 0, width, height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            resolve({ base64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+          };
+          img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+          img.src = url;
+          return;
+        }
+
         const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onload = () => resolve({
+          base64: String(reader.result).split(',')[1],
+          mimeType: file.type || 'application/pdf'
+        });
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
@@ -2926,9 +2963,12 @@
         }
 
         // PDF escaneado/misto e imagens são enviados à Edge Function.
-        const fileBase64 = await fileToBase64Puro(file);
+        const preparado = await fileToBase64Puro(file);
         const { data, error } = await sb.functions.invoke('transcrever-comunicado', {
-          body: { fileBase64, mimeType: file.type || 'application/pdf' }
+          body: {
+            fileBase64: preparado.base64,
+            mimeType: preparado.mimeType
+          }
         });
 
         if (error || !data?.ok) {
@@ -2938,6 +2978,10 @@
         const res = data.data || {};
         if (res.titulo && (!document.getElementById('comTitulo').value.trim() || forcarIa)) {
           document.getElementById('comTitulo').value = res.titulo;
+        }
+        if (res.data_comunicado) {
+          const dataInput = document.getElementById('comData') || document.getElementById('comDataComunicado');
+          if (dataInput) dataInput.value = res.data_comunicado;
         }
         if (res.categoria && ['Edital / Convocação', 'Informe', 'Lembrete'].includes(res.categoria)) {
           setComCat(res.categoria);
