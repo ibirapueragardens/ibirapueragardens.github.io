@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ig-portal-v4';
+const CACHE_NAME = 'ig-portal-v5';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

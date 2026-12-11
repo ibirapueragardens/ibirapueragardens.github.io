@@ -187,7 +187,7 @@
             <h2 class="font-bold text-base text-stone-900">Resumo do Farol de Ações</h2>
             <p class="text-xs text-stone-500">Status consolidado das frentes prioritárias da gestão.</p>
           </div>
-          <button onclick="switchTab('farol')" class="shrink-0 bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-2xs transition">Ver +</button>
+          <button onclick="abrirFarolLimpo()" class="shrink-0 bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-2xs transition">Ver +</button>
         </div>
         <div id="homeFarolResumo" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
       </div>
@@ -338,18 +338,12 @@
       </div>
 
       <div class="bg-white p-3.5 rounded-xl border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="mudarSemana(-1)" class="px-2.5 py-1 text-xs border rounded-lg hover:bg-stone-100">← Semana anterior</button>
-          <button onclick="irSemanaAtual()" class="px-2.5 py-1 text-xs bg-emerald-50 text-emerald-900 font-semibold border border-emerald-200 rounded-lg">Semana vigente</button>
-          <button onclick="mudarSemana(1)" class="px-2.5 py-1 text-xs border rounded-lg hover:bg-stone-100">Próxima semana →</button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="mudarSemana(-1)" title="Semana anterior" aria-label="Semana anterior" class="px-2.5 py-1 text-xs font-bold border border-stone-300 rounded-lg hover:bg-stone-100 transition">←</button>
+          <button onclick="irSemanaAtual()" class="px-3 py-1 text-xs bg-emerald-50 text-emerald-900 font-semibold border border-emerald-200 rounded-lg hover:bg-emerald-100 transition">Semana atual</button>
+          <button onclick="mudarSemana(1)" title="Próxima semana" aria-label="Próxima semana" class="px-2.5 py-1 text-xs font-bold border border-stone-300 rounded-lg hover:bg-stone-100 transition">→</button>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <label class="inline-flex items-center gap-1.5 text-xs text-stone-600 cursor-pointer select-none">
-            <input id="chkOcultarPassados" type="checkbox" onchange="renderAgenda()" class="rounded border-stone-300 text-[#1e3a2f] focus:ring-[#1e3a2f]" />
-            <span>Ocultar eventos passados</span>
-          </label>
-          <div id="labelSemana" class="text-xs sm:text-sm font-bold text-[#1e3a2f]"></div>
-        </div>
+        <div id="labelSemana" class="text-xs sm:text-sm font-bold text-[#1e3a2f]"></div>
       </div>
 
       <div id="formEvento" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3 scroll-mt-32">
@@ -384,23 +378,61 @@
         <button onclick="salvarEvento()" class="bg-[#1e3a2f] text-white text-xs font-semibold px-4 py-2 rounded-lg">Salvar na Agenda</button>
       </div>
 
-      <div id="gridSemana" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5"></div>
+      <div id="gridSemana" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
 
       <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-3">
-        <h3 class="font-bold text-sm text-stone-800">Todos os Eventos Agendados (Visão Cronológica)</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-bold text-sm text-stone-800">Todos os Eventos Agendados (Visão Cronológica)</h3>
+          <label class="inline-flex items-center gap-1.5 text-xs text-stone-600 cursor-pointer select-none">
+            <input id="chkOcultarPassados" type="checkbox" onchange="renderAgenda()" class="rounded border-stone-300 text-[#1e3a2f] focus:ring-[#1e3a2f]" />
+            <span>Ocultar eventos passados</span>
+          </label>
+        </div>
         <div id="listaEventosCompletos" class="divide-y divide-stone-100"></div>
       </div>
     </section>
 
     <!-- 03 — REGULAMENTO -->
     <section id="view-regulamento" class="hidden space-y-4">
-      <div class="flex items-center gap-2">
-        <h2 class="font-bold text-base text-stone-900">Regulamento Interno</h2>
-        <button onclick="toggleForm('info-regulamento')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 min-h-[34px]">
+        <div class="flex items-center gap-2">
+          <h2 class="font-bold text-base text-stone-900">Regulamento Interno</h2>
+          <button onclick="toggleForm('info-regulamento')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
+        </div>
+        <button id="btnNovoRegulamento" onclick="abrirFormRegulamento()" class="hidden bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full shrink-0 transition">
+          + Nova Seção
+        </button>
       </div>
       <div id="info-regulamento" class="hidden bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs px-3.5 py-2.5 rounded-xl">
         Guia prático de convivência, horários e regras das áreas comuns conforme o Resumo do Regulamento Interno.
       </div>
+
+      <div id="formRegulamento" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3 scroll-mt-32">
+        <div class="flex justify-between items-center">
+          <h3 id="formRegHeader" class="font-semibold text-sm text-[#1e3a2f]">Editar Seção do Regulamento</h3>
+          <button onclick="toggleForm('formRegulamento')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
+        </div>
+        <input type="hidden" id="regEditId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-[10px] text-stone-500 uppercase mb-1">Nome curto (botão de filtro)</label>
+            <input id="regTituloCurto" placeholder="Ex: Piscina" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] text-stone-500 uppercase mb-1">Título completo da seção</label>
+            <input id="regTitulo" placeholder="Ex: Uso da Piscina" class="w-full border rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] text-stone-500 uppercase mb-1">Conteúdo (use # Subtítulo para grupos e uma regra por linha)</label>
+          <textarea id="regConteudoTexto" rows="8" placeholder="# Horários e acesso&#10;Horário de funcionamento: 8h às 22h.&#10;Permitido até 2 convidados por unidade." class="w-full border rounded-lg px-3 py-2 text-xs leading-relaxed font-mono"></textarea>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnSalvarReg" onclick="salvarSecaoRegulamento()" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">Salvar Alterações</button>
+          <button onclick="toggleForm('formRegulamento')" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold px-3.5 py-2 rounded-lg transition">Cancelar</button>
+        </div>
+      </div>
+
       <div id="filtrosRegulamento" class="flex flex-wrap gap-1.5"></div>
       <div id="gridRegulamento" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
@@ -508,7 +540,7 @@
           </button>
           <button onclick="setCondSubtab('comunicados')" id="subtab-comunicados" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4a1 1 0 0 0 1 1h2l4 4V5L6 9H4a1 1 0 0 0-1 1zm13.5 2A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-            <span>Comunicados & Atas</span>
+            <span>Comunicados</span>
           </button>
           <button onclick="setCondSubtab('funcionarios')" id="subtab-funcionarios" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.42 0-8 2-8 4.5V20h16v-1.5c0-2.5-3.58-4.5-8-4.5z"/></svg>
@@ -527,19 +559,18 @@
 
         <div id="cond-sub-documentos" class="space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <input id="filtroDocBusca" oninput="renderBiblioteca()" placeholder="Buscar documento..." class="border rounded-lg px-3 py-1.5 text-xs bg-white" />
-              <select id="filtroDocCat" onchange="renderBiblioteca()" class="border rounded-lg px-3 py-1.5 text-xs bg-white">
-                <option value="todas">Todas as categorias</option>
-                <option value="Regras & Convenção">Convenção & Regulamento</option>
-                <option value="Atas">Atas de Assembleia</option>
-                <option value="Obras">Manuais & Guia de Obras</option>
-                <option value="Contratos">Contratos & Laudos</option>
-              </select>
-            </div>
-            <button id="btnNovoDoc" onclick="abrirFormDocumento()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
+            <input id="filtroDocBusca" oninput="renderBiblioteca()" placeholder="Buscar documento..." class="border rounded-lg px-3 py-1.5 text-xs bg-white w-full sm:w-64" />
+            <button id="btnNovoDoc" onclick="abrirFormDocumento()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shrink-0">
               + Adicionar Documento
             </button>
+          </div>
+          <input type="hidden" id="filtroDocCat" value="todas" />
+          <div id="filtrosDocCatPills" class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setFiltroDocCat('todas')" data-val="todas" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#1e3a2f] text-white border-[#1e3a2f]">Todas</button>
+            <button type="button" onclick="setFiltroDocCat('Atas')" data-val="Atas" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Atas de Assembleia</button>
+            <button type="button" onclick="setFiltroDocCat('Contratos')" data-val="Contratos" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Contratos &amp; Laudos</button>
+            <button type="button" onclick="setFiltroDocCat('Regras & Convenção')" data-val="Regras &amp; Convenção" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Convenção &amp; Regulamento</button>
+            <button type="button" onclick="setFiltroDocCat('Obras')" data-val="Obras" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Manuais &amp; Guia de Obras</button>
           </div>
 
           <div id="formDoc" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3 scroll-mt-32">
@@ -548,14 +579,21 @@
               <button onclick="toggleForm('formDoc')" class="text-stone-400 hover:text-stone-700 text-sm">✕</button>
             </div>
             <input type="hidden" id="docId" />
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input id="docTitulo" placeholder="Título (ex: Convenção do Condomínio)" class="border rounded-lg px-3 py-2 text-sm" />
-              <select id="docCat" class="border rounded-lg px-3 py-2 text-sm">
-                <option value="Regras & Convenção">Convenção & Regulamento</option>
-                <option value="Atas">Atas de Assembleia</option>
-                <option value="Obras">Manuais & Guia de Obras</option>
-                <option value="Contratos">Contratos & Laudos</option>
-              </select>
+            <input type="hidden" id="docCat" value="Atas" />
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[10px] text-stone-500 uppercase mb-1">Título do Documento</label>
+                <input id="docTitulo" placeholder="Ex: Convenção do Condomínio" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-stone-500 uppercase mb-1.5">Categoria</label>
+                <div id="docCatPills" class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="setDocCat('Atas')" data-val="Atas" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#1e3a2f] text-white border-[#1e3a2f]">Atas de Assembleia</button>
+                  <button type="button" onclick="setDocCat('Contratos')" data-val="Contratos" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Contratos &amp; Laudos</button>
+                  <button type="button" onclick="setDocCat('Regras & Convenção')" data-val="Regras &amp; Convenção" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Convenção &amp; Regulamento</button>
+                  <button type="button" onclick="setDocCat('Obras')" data-val="Obras" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Manuais &amp; Guia de Obras</button>
+                </div>
+              </div>
             </div>
             <input id="docDesc" placeholder="Breve descrição do arquivo..." class="w-full border rounded-lg px-3 py-2 text-sm" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50 p-3 rounded-lg border">
@@ -578,19 +616,19 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <input id="filtroComBusca" oninput="renderComunicados()" placeholder="Buscar por título ou palavra..." class="border rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-              <select id="filtroComTipo" onchange="renderComunicados()" class="border rounded-lg px-2.5 py-1.5 text-xs bg-white">
-                <option value="todos">Todos os tipos</option>
-                <option value="Informe">Informe</option>
-                <option value="Ata de Assembleia">Ata de Assembleia</option>
-                <option value="Edital / Convocação">Edital / Convocação</option>
-                <option value="Lembrete">Lembrete</option>
-              </select>
               <input id="filtroComData" type="month" onchange="renderComunicados()" class="border rounded-lg px-2.5 py-1.5 text-xs bg-white" />
-              <button onclick="document.getElementById('filtroComData').value=''; document.getElementById('filtroComBusca').value=''; document.getElementById('filtroComTipo').value='todos'; renderComunicados();" class="text-xs text-stone-500 hover:underline">Limpar filtros</button>
+              <button onclick="resetarFiltrosComunicados()" class="text-xs text-stone-500 hover:underline">Limpar filtros</button>
             </div>
             <button id="btnNovoComunicado" onclick="abrirFormComunicado()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
               + Publicar Comunicado
             </button>
+          </div>
+          <input type="hidden" id="filtroComTipo" value="todos" />
+          <div id="filtrosComTipoPills" class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setFiltroComTipo('todos')" data-val="todos" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#1e3a2f] text-white border-[#1e3a2f]">Todos</button>
+            <button type="button" onclick="setFiltroComTipo('Edital / Convocação')" data-val="Edital / Convocação" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Edital / Convocação</button>
+            <button type="button" onclick="setFiltroComTipo('Informe')" data-val="Informe" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Informe</button>
+            <button type="button" onclick="setFiltroComTipo('Lembrete')" data-val="Lembrete" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Lembrete</button>
           </div>
 
           <div id="formComunicado" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3 scroll-mt-32">
@@ -600,25 +638,37 @@
             </div>
             <input type="hidden" id="comId" />
             <input type="hidden" id="comAnexoAtual" />
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <input id="comTitulo" placeholder="Título do comunicado ou ata" class="sm:col-span-2 border rounded-lg px-3 py-2 text-sm" />
-              <select id="comCat" class="border rounded-lg px-3 py-2 text-sm">
-                <option value="Informe">Informe</option>
-                <option value="Ata de Assembleia">Ata de Assembleia</option>
-                <option value="Edital / Convocação">Edital / Convocação</option>
-                <option value="Lembrete">Lembrete</option>
-              </select>
-              <select id="comPublico" class="border rounded-lg px-3 py-2 text-sm">
-                <option value="Todos os Condôminos">Todos os Condôminos</option>
-                <option value="Proprietários">Proprietários</option>
-                <option value="Moradores & Inquilinos">Moradores & Inquilinos</option>
-                <option value="Conselho & Gestão">Conselho & Gestão</option>
-              </select>
+            <input type="hidden" id="comCat" value="Edital / Convocação" />
+            <input type="hidden" id="comPublico" value="Todos os Condôminos" />
+            <div class="space-y-3">
+              <div>
+                <label class="block text-[10px] text-stone-500 uppercase mb-1">Título do Comunicado</label>
+                <input id="comTitulo" placeholder="Título do comunicado" class="w-full border rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[10px] text-stone-500 uppercase mb-1.5">Tipo</label>
+                  <div id="comCatPills" class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setComCat('Edital / Convocação')" data-val="Edital / Convocação" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#1e3a2f] text-white border-[#1e3a2f]">Edital / Convocação</button>
+                    <button type="button" onclick="setComCat('Informe')" data-val="Informe" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Informe</button>
+                    <button type="button" onclick="setComCat('Lembrete')" data-val="Lembrete" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Lembrete</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[10px] text-stone-500 uppercase mb-1.5">Público-Alvo</label>
+                  <div id="comPublicoPills" class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="setComPublico('Conselho & Gestão')" data-val="Conselho &amp; Gestão" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Conselho &amp; Gestão</button>
+                    <button type="button" onclick="setComPublico('Moradores & Inquilinos')" data-val="Moradores &amp; Inquilinos" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Moradores &amp; Inquilinos</button>
+                    <button type="button" onclick="setComPublico('Proprietários')" data-val="Proprietários" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Proprietários</button>
+                    <button type="button" onclick="setComPublico('Todos os Condôminos')" data-val="Todos os Condôminos" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#1e3a2f] text-white border-[#1e3a2f]">Todos os Condôminos</button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <textarea id="comTexto" rows="4" placeholder="Texto completo do comunicado ou resumo da ata..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
+            <textarea id="comTexto" rows="4" placeholder="Texto completo do comunicado..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-stone-50 p-3 rounded-lg border items-center">
               <div>
-                <label class="block text-xs font-semibold text-stone-700 mb-1">Anexar PDF (Ata / Circular / Edital)</label>
+                <label class="block text-xs font-semibold text-stone-700 mb-1">Anexar PDF (Circular / Edital)</label>
                 <input type="file" id="comFile" accept="application/pdf,image/*" class="text-xs text-stone-600" />
               </div>
               <div>
@@ -1308,6 +1358,21 @@
 
     let comunicadoDestacadoId = null;
 
+    function abrirFarolLimpo() {
+      farolCategoriaAtiva = 'todas';
+      switchTab('farol');
+      renderFarol();
+    }
+
+    function resetarFiltrosComunicados(reRender = true) {
+      const dataEl = document.getElementById('filtroComData');
+      const buscaEl = document.getElementById('filtroComBusca');
+      if (dataEl) dataEl.value = '';
+      if (buscaEl) buscaEl.value = '';
+      setFiltroComTipo('todos', false);
+      if (reRender) renderComunicados();
+    }
+
     function abrirComunicadoNoPortal(comId = null, novoForm = false) {
       if (!currentUserProfile) {
         sessionStorage.setItem('ig_post_login_nav', JSON.stringify({
@@ -1319,9 +1384,11 @@
         openAuthModal();
         return;
       }
+      resetarFiltrosComunicados(false);
       comunicadoDestacadoId = comId ? String(comId) : null;
       switchTab('condominio');
       setCondSubtab('comunicados');
+      renderComunicados();
       if (novoForm && isAdmin) {
         abrirFormComunicado();
         return;
@@ -1456,7 +1523,7 @@
             [
               'btnNovaAcao', 'btnNovoEvento', 'btnNovoComunicado', 'btnNovoDoc',
               'btnNovoFunc', 'btnImportarPDF', 'btnHomeNovoCom',
-              'btnEditarInstitucional', 'thFinAcoes'
+              'btnEditarInstitucional', 'btnNovoRegulamento', 'thFinAcoes'
             ].forEach(id => {
               const el = document.getElementById(id);
               if (el) el.classList.remove('hidden');
@@ -1574,16 +1641,45 @@
       window.location.reload();
     }
 
+    let regulamentoSecoesAtivas = [...REGULAMENTO_SECOES];
+
+    function aplicarOverrideRegulamento(rawJson) {
+      if (!rawJson) {
+        regulamentoSecoesAtivas = [...REGULAMENTO_SECOES];
+        return;
+      }
+      try {
+        const parsed = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+        if (Array.isArray(parsed) && parsed.length) {
+          const defaultIcone = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h11a3 3 0 0 1 3 3v15a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm1 4v2h9V6H7zm0 4v2h9v-2H7zm-1 7a1 1 0 0 0 0 2h12v-2H6z"/></svg>';
+          regulamentoSecoesAtivas = parsed.map(sec => {
+            const orig = REGULAMENTO_SECOES.find(o => o.id === sec.id);
+            return {
+              ...sec,
+              icone: sec.icone || (orig ? orig.icone : defaultIcone)
+            };
+          });
+        }
+      } catch (e) {
+        regulamentoSecoesAtivas = [...REGULAMENTO_SECOES];
+      }
+    }
+
     async function carregarDadosIniciais() {
-      const [resAcoes, resEventos, resComs] = await Promise.all([
+      const [resAcoes, resEventos, resComs, resInstPub] = await Promise.all([
         sb.from('acoes_gestao').select('*').order('updated_at', { ascending: false }),
         sb.from('eventos_predio').select('*').order('data_inicio', { ascending: true }),
-        sb.from('comunicados').select('*').order('created_at', { ascending: false })
+        sb.from('comunicados').select('*').order('created_at', { ascending: false }),
+        sb.from('config_institucional').select('*').eq('id', 1).maybeSingle()
       ]);
 
       acoesList = (resAcoes.data && resAcoes.data.length) ? resAcoes.data : SEED_ACOES;
       eventosList = resEventos.data || [];
       comunicadosList = resComs.data || [];
+      if (resInstPub.data) {
+        instData = { ...DEFAULT_INSTITUCIONAL, ...resInstPub.data };
+        aplicarOverrideRegulamento(resInstPub.data.regulamento_json);
+      }
 
       renderHome();
       renderFarol();
@@ -1657,42 +1753,42 @@
       {
         key: 'Obras & Infraestrutura',
         curto: 'Obras',
-        pill: 'bg-orange-100 text-orange-900 border-orange-300',
-        pillActive: 'bg-orange-600 text-white border-orange-600',
-        border: 'border-l-4 border-l-orange-500',
-        dot: 'bg-orange-500'
+        pill: 'bg-stone-100 text-stone-700 border-stone-300',
+        pillActive: 'bg-[#1e3a2f] text-white border-[#1e3a2f]',
+        border: 'border-l-4 border-l-stone-400',
+        dot: 'bg-stone-500'
       },
       {
         key: 'Manutenção & Zeladoria',
         curto: 'Manutenção',
-        pill: 'bg-sky-100 text-sky-900 border-sky-300',
-        pillActive: 'bg-sky-600 text-white border-sky-600',
-        border: 'border-l-4 border-l-sky-500',
-        dot: 'bg-sky-500'
+        pill: 'bg-stone-100 text-stone-700 border-stone-300',
+        pillActive: 'bg-[#1e3a2f] text-white border-[#1e3a2f]',
+        border: 'border-l-4 border-l-stone-400',
+        dot: 'bg-stone-500'
       },
       {
         key: 'Administração & Governança',
         curto: 'Governança',
-        pill: 'bg-emerald-100 text-emerald-950 border-emerald-400',
+        pill: 'bg-stone-100 text-stone-700 border-stone-300',
         pillActive: 'bg-[#1e3a2f] text-white border-[#1e3a2f]',
-        border: 'border-l-4 border-l-[#1e3a2f]',
-        dot: 'bg-[#1e3a2f]'
+        border: 'border-l-4 border-l-stone-400',
+        dot: 'bg-stone-500'
       },
       {
         key: 'Financeiro & Contratos',
         curto: 'Financeiro',
-        pill: 'bg-indigo-100 text-indigo-900 border-indigo-300',
-        pillActive: 'bg-indigo-600 text-white border-indigo-600',
-        border: 'border-l-4 border-l-indigo-500',
-        dot: 'bg-indigo-500'
+        pill: 'bg-stone-100 text-stone-700 border-stone-300',
+        pillActive: 'bg-[#1e3a2f] text-white border-[#1e3a2f]',
+        border: 'border-l-4 border-l-stone-400',
+        dot: 'bg-stone-500'
       },
       {
         key: 'Segurança',
         curto: 'Segurança',
-        pill: 'bg-rose-100 text-rose-900 border-rose-300',
-        pillActive: 'bg-rose-600 text-white border-rose-600',
-        border: 'border-l-4 border-l-rose-600',
-        dot: 'bg-rose-600'
+        pill: 'bg-stone-100 text-stone-700 border-stone-300',
+        pillActive: 'bg-[#1e3a2f] text-white border-[#1e3a2f]',
+        border: 'border-l-4 border-l-stone-400',
+        dot: 'bg-stone-500'
       }
     ];
 
@@ -2114,14 +2210,17 @@
 
     function initRegulamentoFiltros() {
       const container = document.getElementById('filtrosRegulamento');
+      if (secaoRegAtiva !== 'todas' && !regulamentoSecoesAtivas.some(s => s.id === secaoRegAtiva)) {
+        secaoRegAtiva = 'todas';
+      }
       const botoes = [
         { id: 'todas', icone: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h16v2H4v-2z"/></svg>', tituloCurto: 'Todas' },
-        ...REGULAMENTO_SECOES
+        ...regulamentoSecoesAtivas
       ];
       container.innerHTML = botoes.map(b => `
         <button onclick="selecionarSecaoReg('${esc(b.id)}')" id="regbtn-${esc(b.id)}"
           class="${secaoRegAtiva === b.id ? 'bg-[#1e3a2f] text-white border-[#1e3a2f]' : 'bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]'} text-xs font-semibold px-3 py-1.5 rounded-full border transition inline-flex items-center gap-1.5">
-          ${b.icone}<span>${b.tituloCurto || b.titulo}</span>
+          ${b.icone}<span>${esc(b.tituloCurto || b.titulo)}</span>
         </button>
       `).join('');
     }
@@ -2132,23 +2231,126 @@
       renderRegulamento();
     }
 
+    function abrirFormRegulamento(secId = null) {
+      const sec = secId ? regulamentoSecoesAtivas.find(s => s.id === secId) : null;
+      document.getElementById('regEditId').value = sec ? sec.id : '';
+      document.getElementById('regTituloCurto').value = sec ? (sec.tituloCurto || '') : '';
+      document.getElementById('regTitulo').value = sec ? (sec.titulo || '') : '';
+      if (sec && Array.isArray(sec.blocos)) {
+        const linhas = [];
+        sec.blocos.forEach(bl => {
+          if (bl.sub) linhas.push('# ' + bl.sub);
+          (bl.itens || []).forEach(it => linhas.push(it));
+          linhas.push('');
+        });
+        document.getElementById('regConteudoTexto').value = linhas.join('\n').trim();
+      } else {
+        document.getElementById('regConteudoTexto').value = '';
+      }
+      document.getElementById('formRegHeader').textContent = sec ? 'Editar Seção: ' + sec.titulo : 'Nova Seção do Regulamento';
+      const formEl = document.getElementById('formRegulamento');
+      formEl.classList.remove('hidden');
+      formEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function parseBlocosRegulamento(texto) {
+      const blocos = [];
+      let atual = { sub: 'Regras gerais', itens: [] };
+      String(texto || '').split(/\r?\n/).forEach(rawLine => {
+        const line = rawLine.trim();
+        if (!line) return;
+        if (line.startsWith('#')) {
+          if (atual.itens.length > 0) blocos.push(atual);
+          atual = { sub: line.replace(/^#+\s*/, '').trim() || 'Regras', itens: [] };
+        } else {
+          atual.itens.push(line.replace(/^[-•*]\s*/, ''));
+        }
+      });
+      if (atual.itens.length > 0) blocos.push(atual);
+      return blocos;
+    }
+
+    async function persistirRegulamento(novaLista) {
+      const serializado = novaLista.map(({ id, tituloCurto, titulo, blocos }) => ({ id, tituloCurto, titulo, blocos }));
+      const payload = {
+        ...instData,
+        id: 1,
+        regulamento_json: JSON.stringify(serializado),
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from('config_institucional').upsert(payload, { onConflict: 'id' });
+      if (error) throw error;
+      instData = payload;
+      aplicarOverrideRegulamento(payload.regulamento_json);
+      initRegulamentoFiltros();
+      renderRegulamento();
+    }
+
+    async function salvarSecaoRegulamento() {
+      const editId = document.getElementById('regEditId').value.trim();
+      const tituloCurto = document.getElementById('regTituloCurto').value.trim();
+      const titulo = document.getElementById('regTitulo').value.trim();
+      const conteudo = document.getElementById('regConteudoTexto').value;
+      if (!titulo || !tituloCurto) return alert('Informe o nome curto e o título da seção.');
+      const blocos = parseBlocosRegulamento(conteudo);
+      if (!blocos.length) return alert('Informe ao menos uma regra no conteúdo.');
+
+      const btn = document.getElementById('btnSalvarReg');
+      btn.disabled = true; btn.textContent = 'Salvando...';
+      try {
+        const copia = regulamentoSecoesAtivas.map(s => ({ ...s }));
+        if (editId) {
+          const idx = copia.findIndex(s => s.id === editId);
+          if (idx >= 0) {
+            copia[idx] = { ...copia[idx], tituloCurto, titulo, blocos };
+          }
+        } else {
+          const slug = tituloCurto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString(36);
+          copia.push({ id: slug, tituloCurto, titulo, blocos });
+        }
+        await persistirRegulamento(copia);
+        document.getElementById('formRegulamento').classList.add('hidden');
+      } catch (err) {
+        alert('Erro ao salvar regulamento: ' + err.message + '\n(Verifique se a coluna regulamento_json existe na tabela config_institucional do Supabase.)');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Salvar Alterações';
+      }
+    }
+
+    async function excluirSecaoRegulamento(secId) {
+      if (!confirm('Remover esta seção do Regulamento?')) return;
+      try {
+        const copia = regulamentoSecoesAtivas.filter(s => s.id !== secId);
+        await persistirRegulamento(copia);
+      } catch (err) {
+        alert('Erro ao excluir seção: ' + err.message);
+      }
+    }
+
     function renderRegulamento() {
-      const secoesFiltradas = REGULAMENTO_SECOES.filter(sec =>
+      const secoesFiltradas = regulamentoSecoesAtivas.filter(sec =>
         secaoRegAtiva === 'todas' || sec.id === secaoRegAtiva
       );
 
       document.getElementById('gridRegulamento').innerHTML = secoesFiltradas.map(sec => `
         <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-3">
-          <div class="flex items-center gap-2.5 border-b border-stone-100 pb-2.5">
-            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-[#1e3a2f] flex items-center justify-center shrink-0">${sec.icone}</span>
-            <h3 class="font-bold text-base text-[#1e3a2f]">${sec.titulo}</h3>
+          <div class="flex items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-emerald-50 text-[#1e3a2f] flex items-center justify-center shrink-0">${sec.icone}</span>
+              <h3 class="font-bold text-base text-[#1e3a2f]">${esc(sec.titulo)}</h3>
+            </div>
+            ${isAdmin ? `
+              <div class="flex items-center gap-1 text-stone-500 shrink-0">
+                <button onclick="abrirFormRegulamento('${esc(sec.id)}')" title="Editar seção" aria-label="Editar seção" class="p-1 rounded hover:bg-stone-100 hover:text-[#1e3a2f] transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+                <button onclick="excluirSecaoRegulamento('${esc(sec.id)}')" title="Excluir seção" aria-label="Excluir seção" class="p-1 rounded hover:bg-red-50 hover:text-red-600 transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>
+              </div>` : ''}
           </div>
           <div class="space-y-3">
-            ${sec.blocos.map(bl => `
+            ${(sec.blocos || []).map(bl => `
               <div>
-                <div class="text-xs font-bold uppercase tracking-wide text-stone-500 mb-1">${bl.sub}</div>
+                <div class="text-xs font-bold uppercase tracking-wide text-stone-500 mb-1">${esc(bl.sub)}</div>
                 <ul class="space-y-1 text-xs text-stone-700 list-disc pl-4 leading-relaxed">
-                  ${bl.itens.map(it => `<li>${it}</li>`).join('')}
+                  ${(bl.itens || []).map(it => `<li>${esc(it)}</li>`).join('')}
                 </ul>
               </div>
             `).join('')}
@@ -2524,10 +2726,53 @@
       carregarUsuariosGestao();
     }
 
+    function atualizarPillsGrupo(containerId, val) {
+      const cont = document.getElementById(containerId);
+      if (!cont) return;
+      cont.querySelectorAll('button[data-val]').forEach(btn => {
+        const isAct = btn.getAttribute('data-val') === val;
+        btn.className = isAct
+          ? 'px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#1e3a2f] text-white border-[#1e3a2f]'
+          : 'px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]';
+      });
+    }
+
+    function setFiltroDocCat(val) {
+      const inp = document.getElementById('filtroDocCat');
+      if (inp) inp.value = val;
+      atualizarPillsGrupo('filtrosDocCatPills', val);
+      renderBiblioteca();
+    }
+
+    function setDocCat(val) {
+      const inp = document.getElementById('docCat');
+      if (inp) inp.value = val;
+      atualizarPillsGrupo('docCatPills', val);
+    }
+
+    function setFiltroComTipo(val, reRender = true) {
+      const inp = document.getElementById('filtroComTipo');
+      if (inp) inp.value = val;
+      atualizarPillsGrupo('filtrosComTipoPills', val);
+      if (reRender) renderComunicados();
+    }
+
+    function setComCat(val) {
+      const inp = document.getElementById('comCat');
+      if (inp) inp.value = val;
+      atualizarPillsGrupo('comCatPills', val);
+    }
+
+    function setComPublico(val) {
+      const inp = document.getElementById('comPublico');
+      if (inp) inp.value = val;
+      atualizarPillsGrupo('comPublicoPills', val);
+    }
+
     function abrirFormDocumento(doc = null) {
       document.getElementById('docId').value = doc ? doc.id : '';
       document.getElementById('docTitulo').value = doc ? doc.titulo : '';
-      document.getElementById('docCat').value = doc ? doc.categoria : 'Regras & Convenção';
+      setDocCat(doc ? doc.categoria : 'Atas');
       document.getElementById('docDesc').value = doc ? (doc.descricao || '') : '';
       document.getElementById('docUrl').value = doc ? (doc.arquivo_url || '') : '';
       document.getElementById('docFile').value = '';
@@ -2616,8 +2861,8 @@
       document.getElementById('comId').value = item ? item.id : '';
       document.getElementById('comAnexoAtual').value = item?.arquivo_url || '';
       document.getElementById('comTitulo').value = item ? item.titulo : '';
-      document.getElementById('comCat').value = item?.categoria || 'Informe';
-      document.getElementById('comPublico').value = item?.publico_alvo || 'Todos os Condôminos';
+      setComCat(item?.categoria && item.categoria !== 'Ata de Assembleia' ? item.categoria : 'Informe');
+      setComPublico(item?.publico_alvo || 'Todos os Condôminos');
       document.getElementById('comTexto').value = item ? item.conteudo : '';
       document.getElementById('comAnexoUrl').value = item?.arquivo_url || '';
       document.getElementById('comFixado').checked = Boolean(item?.fixado);
@@ -2950,7 +3195,7 @@
           <tr onclick="selecionarMesFinanceiro(${idx})" class="cursor-pointer hover:bg-emerald-50/50 ${isSel ? 'bg-emerald-50/80' : ''}">
             <td class="p-3 text-center whitespace-nowrap" onclick="event.stopPropagation()">
               ${m.arquivo_url
-                ? `<button type="button" data-url="${esc(safeUrl(m.arquivo_url))}" data-name="Balancete ${esc(m.competencia_label)}" onclick="baixarArquivo(this)" title="Download do balancete (${esc(m.competencia_label)})" aria-label="Download do balancete (${esc(m.competencia_label)})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-[#1e3a2f] border border-emerald-200 transition">${clipartPdfIcon}</button>`
+                ? `<button type="button" data-url="${esc(safeUrl(m.arquivo_url))}" data-name="Balancete ${esc(m.competencia_label)}" onclick="baixarArquivo(this)" title="Download do balancete (${esc(m.competencia_label)})" aria-label="Download do balancete (${esc(m.competencia_label)})" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#1e3a2f] hover:bg-emerald-900 text-white shadow-2xs transition">${clipartPdfIcon}</button>`
                 : '<span class="text-stone-400">-</span>'}
             </td>
             <td class="p-3 font-semibold text-[#1e3a2f] whitespace-nowrap">${esc(m.competencia_label)}</td>
