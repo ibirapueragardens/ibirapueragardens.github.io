@@ -599,6 +599,10 @@
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
             <span>Contatos</span>
           </button>
+          <button onclick="setCondSubtab('procuracao')" id="subtab-procuracao" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+            <span>Procuração</span>
+          </button>
           <button onclick="setCondSubtab('cadastros')" id="subtab-cadastros" class="hidden bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.65 10A5.99 5.99 0 0 0 7 6a6 6 0 1 0 5.65 8H17v4h4v-4h2v-4H12.65zM7 14a2 2 0 1 1 2-2 2 2 0 0 1-2 2z"/></svg>
             <span>Cadastros</span>
@@ -681,9 +685,9 @@
           <input type="hidden" id="filtroComTipo" value="todos" />
           <div id="filtrosComTipoPills" class="flex flex-wrap gap-1.5">
             <button type="button" onclick="setFiltroComTipo('todos')" data-val="todos" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#1e3a2f] text-white border-[#1e3a2f]">Todos</button>
-            <button type="button" onclick="setFiltroComTipo('Convocações')" data-val="Convocações" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Convocações</button>
             <button type="button" onclick="setFiltroComTipo('Avisos gerais')" data-val="Avisos gerais" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Avisos gerais</button>
-            <button type="button" onclick="setFiltroComTipo('Manutenção')" data-val="Manutenção" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Manutenção</button>
+            <button type="button" onclick="setFiltroComTipo('Convocações')" data-val="Convocações" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Convocações</button>
+            <button type="button" onclick="setFiltroComTipo('Manutenções')" data-val="Manutenções" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Manutenções</button>
           </div>
 
           <div id="formComunicado" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3 scroll-mt-32">
@@ -693,7 +697,7 @@
             </div>
             <input type="hidden" id="comId" />
             <input type="hidden" id="comAnexoAtual" />
-            <input type="hidden" id="comCat" value="Convocações" />
+            <input type="hidden" id="comCat" value="Avisos gerais" />
             <input type="hidden" id="comPublico" value="Todos os Condôminos" />
             <div class="space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-stone-50 p-3 rounded-lg border items-center">
@@ -730,9 +734,9 @@
                 <div>
                   <label class="block text-[10px] text-stone-500 uppercase mb-1.5">Tipo</label>
                   <div id="comCatPills" class="flex flex-wrap gap-1.5">
-                    <button type="button" onclick="setComCat('Convocações')" data-val="Convocações" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#1e3a2f] text-white border-[#1e3a2f]">Convocações</button>
-                    <button type="button" onclick="setComCat('Avisos gerais')" data-val="Avisos gerais" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Avisos gerais</button>
-                    <button type="button" onclick="setComCat('Manutenção')" data-val="Manutenção" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Manutenção</button>
+                    <button type="button" onclick="setComCat('Avisos gerais')" data-val="Avisos gerais" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#1e3a2f] text-white border-[#1e3a2f]">Avisos gerais</button>
+                    <button type="button" onclick="setComCat('Convocações')" data-val="Convocações" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Convocações</button>
+                    <button type="button" onclick="setComCat('Manutenções')" data-val="Manutenções" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Manutenções</button>
                   </div>
                 </div>
                 <div>
@@ -824,6 +828,50 @@
           </div>
 
           <div id="gridInstitucional" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <div id="cond-sub-procuracao" class="hidden space-y-4">
+          <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs space-y-1.5">
+            <h3 class="text-sm font-bold text-[#1e3a2f]">Modelo de procuração para assembleia</h3>
+            <ul class="text-xs text-stone-600 list-disc pl-4 space-y-0.5">
+              <li>Complete os campos abaixo e clique em “Gerar procuração”. Campos deixados em branco saem como linhas para preenchimento à mão.</li>
+              <li>Assine com a assinatura eletrônica do gov.br ou envie o documento assinado, acompanhado de cópia de documento de identificação.</li>
+            </ul>
+            <p class="text-[11px] text-stone-400 pt-1">Base legal: Lei nº 10.406, de 10/01/2002 (Código Civil), Capítulo X – Do Mandato, Seção I – Disposições Gerais. <a href="https://www.planalto.gov.br/ccivil_03/leis/2002/l10406compilado.htm" target="_blank" rel="noopener noreferrer" class="underline text-[#1e3a2f]">Consultar</a></p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs space-y-5">
+            <div class="space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wide text-stone-500">Proprietário (outorgante)</h4>
+              <div><label class="block text-xs font-semibold text-stone-600 mb-1">Nome completo do proprietário</label><input id="procNome"  placeholder="" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div>
+              <div class="grid grid-cols-3 gap-2"><div><label class="block text-xs font-semibold text-stone-600 mb-1">Documento</label><select id="procOutTipoDoc" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm"><option>R.G.</option><option>C.N.H.</option><option>Passaporte</option><option>R.N.E.</option></select></div><div class="col-span-2"><div><label class="block text-xs font-semibold text-stone-600 mb-1">Nº do documento</label><input id="procOutNumDoc"  placeholder="" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div></div></div>
+              <div class="grid grid-cols-2 gap-2"><div><label class="block text-xs font-semibold text-stone-600 mb-1">CPF</label><input id="procOutCpf" inputmode="numeric" oninput="mascararCPF(this)" placeholder="000.000.000-00" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div><div><label class="block text-xs font-semibold text-stone-600 mb-1">Unidade</label><input id="procUnidade"  placeholder="ex.: 142C" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div></div>
+            </div>
+            <div class="space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wide text-stone-500">Procurador (quem representará)</h4>
+              <div><label class="block text-xs font-semibold text-stone-600 mb-1">Nome completo do procurador(a)</label><input id="procProcNome"  placeholder="" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div>
+              <div class="grid grid-cols-3 gap-2"><div><label class="block text-xs font-semibold text-stone-600 mb-1">Documento</label><select id="procProcTipoDoc" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm"><option>R.G.</option><option>C.N.H.</option><option>Passaporte</option><option>R.N.E.</option></select></div><div class="col-span-2"><div><label class="block text-xs font-semibold text-stone-600 mb-1">Nº do documento</label><input id="procProcNumDoc"  placeholder="" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div></div></div>
+              <div><label class="block text-xs font-semibold text-stone-600 mb-1">CPF</label><input id="procProcCpf" inputmode="numeric" oninput="mascararCPF(this)" placeholder="000.000.000-00" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div>
+            </div>
+            <div class="space-y-3">
+              <h4 class="text-xs font-bold uppercase tracking-wide text-stone-500">Assembleia</h4>
+              <div><label class="block text-xs font-semibold text-stone-600 mb-1">Tipo</label><select id="procAssembleia" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm"><option>Assembleia Geral Ordinária</option><option>Assembleia Geral Extraordinária</option></select></div>
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="block text-xs font-semibold text-stone-600 mb-1">Data da assembleia</label><input id="procDataAss" type="date" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div>
+                <div><label class="block text-xs font-semibold text-stone-600 mb-1">Data da procuração</label><input id="procDataDoc" type="date" class="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm" /></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="gerarProcuracao()" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">Gerar procuração</button>
+              <button onclick="limparProcuracao()" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold px-4 py-2 rounded-lg transition">Limpar</button>
+            </div>
+          </div>
+          <div id="procPreviewBox" class="hidden space-y-3">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="imprimirProcuracao()" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">Imprimir / salvar PDF</button>
+              <button onclick="baixarProcuracaoDoc()" class="bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold px-4 py-2 rounded-lg transition">Baixar .doc (Word)</button>
+            </div>
+            <div id="procPreview" style="background:#fff;color:#000;border:1px solid #d6d3d1;border-radius:12px;padding:20px;font-family:'Times New Roman',serif;line-height:1.55;font-size:14px"></div>
+          </div>
         </div>
 
         <div id="cond-sub-cadastros" class="hidden space-y-4">
@@ -1408,7 +1456,7 @@
     });
 
     function setCondSubtab(sub) {
-      ['documentos', 'comunicados', 'funcionarios', 'institucional', 'cadastros'].forEach(s => {
+      ['documentos', 'comunicados', 'funcionarios', 'institucional', 'procuracao', 'cadastros'].forEach(s => {
         const panel = document.getElementById('cond-sub-' + s);
         const btn = document.getElementById('subtab-' + s);
         if (panel) panel.classList.add('hidden');
@@ -1425,6 +1473,62 @@
         activeBtn.classList.remove('bg-white', 'text-stone-700');
       }
       if (sub === 'cadastros' && isAdmin) carregarUsuariosGestao();
+    }
+
+
+    // ===== Gerador de procuração (assembleia) =====
+    const PROC_CONDOMINIO = 'Condomínio Edifício Ibirapuera Gardens';
+    const PROC_ENDERECO = 'Rua Agostinho Rodrigues Filho, 350, Vila Clementino, São Paulo, SP';
+    const _MESES_EXT = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+    const _pv = (id) => (document.getElementById(id).value || '').trim();
+    const _branco = (v, n = 16) => v ? `<b>${esc(v)}</b>` : '_'.repeat(n);          // vazio vira linha p/ preencher à mão
+    function _dataCurta(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; }
+    function _dataLonga(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${Number(d)} de ${_MESES_EXT[Number(m) - 1]} de ${y}`; }
+    function mascararCPF(el) {
+      let v = el.value.replace(/\D/g, '').slice(0, 11);
+      v = v.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      el.value = v;
+    }
+    function procuracaoCorpo() {
+      const dataAss = _pv('procDataAss'), dataDoc = _pv('procDataDoc');
+      const nomeOut = _pv('procNome');
+      return `
+        <h2 style="text-align:center;font-size:16px;margin:0 0 18px">INSTRUMENTO PARTICULAR DE PROCURAÇÃO</h2>
+        <p style="text-align:justify">Por este competente Instrumento Particular de Procuração, ${_branco(nomeOut, 40)}, portador(a) do ${esc(_pv('procOutTipoDoc'))} nº ${_branco(_pv('procOutNumDoc'), 16)} e inscrito(a) no C.P.F./M.F. sob o nº ${_branco(_pv('procOutCpf'), 16)}, proprietário(a) da unidade ${_branco(_pv('procUnidade'), 8)} do ${PROC_CONDOMINIO}, situado na ${PROC_ENDERECO}, nomeia e constitui seu bastante procurador(a) o(a) Sr(a). ${_branco(_pv('procProcNome'), 40)}, portador(a) do ${esc(_pv('procProcTipoDoc'))} nº ${_branco(_pv('procProcNumDoc'), 16)} e inscrito(a) no C.P.F./M.F. sob o nº ${_branco(_pv('procProcCpf'), 16)}, a quem confere amplos poderes para praticar todos os atos que forem necessários ao bom, fiel e total desempenho deste mandato, para representá-lo(a) na <b>${esc(_pv('procAssembleia'))}</b> do referido Condomínio, a realizar-se no dia ${_branco(_dataCurta(dataAss), 14)}, podendo votar, ser votado, impugnar, dar sugestões, enfim, fazer uso da presente como melhor lhe convier.</p>
+        <p style="margin-top:26px">São Paulo, ${dataDoc ? esc(_dataLonga(dataDoc)) : '____ de ________________ de ________'}.</p>
+        <div style="margin-top:48px;width:70%">
+          <div style="border-top:1px solid #000;padding-top:4px">${nomeOut ? esc(nomeOut) : 'Assinatura do proprietário'}<br><span style="font-size:12px">${_pv('procOutCpf') ? 'CPF ' + esc(_pv('procOutCpf')) : ''}</span></div>
+        </div>`;
+    }
+    function gerarProcuracao() {
+      document.getElementById('procPreview').innerHTML = procuracaoCorpo();
+      const box = document.getElementById('procPreviewBox');
+      box.classList.remove('hidden');
+      box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function limparProcuracao() {
+      ['procNome', 'procOutNumDoc', 'procOutCpf', 'procUnidade', 'procProcNome', 'procProcNumDoc', 'procProcCpf', 'procDataAss', 'procDataDoc'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('procPreviewBox').classList.add('hidden');
+    }
+    function procuracaoDocumento() {
+      return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Procuração</title>
+        <style>@page{size:A4;margin:2.5cm}body{font-family:'Times New Roman',serif;font-size:12pt;line-height:1.6;color:#000}</style></head>
+        <body>${procuracaoCorpo()}</body></html>`;
+    }
+    function baixarProcuracaoDoc() {
+      const un = (_pv('procUnidade') || 'sem-unidade').replace(/[^\w-]+/g, '');
+      const blob = new Blob(['\ufeff', procuracaoDocumento()], { type: 'application/msword;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = `Procuracao_Assembleia_${un}.doc`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    function imprimirProcuracao() {
+      const f = document.createElement('iframe');
+      f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+      document.body.appendChild(f);
+      const d = f.contentWindow.document; d.open(); d.write(procuracaoDocumento()); d.close();
+      setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }, 300);
     }
 
     let comunicadoDestacadoId = null;
@@ -3069,7 +3173,7 @@
     function normalizarCategoriaComunicado(cat) {
       const v = String(cat || '').trim();
       if (v === 'Edital / Convocação' || v === 'Convocações') return 'Convocações';
-      if (v === 'Manutenção') return 'Manutenção';
+      if (v === 'Manutenção' || v === 'Manutenções') return 'Manutenções';
       return 'Avisos gerais';
     }
 
