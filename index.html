@@ -110,7 +110,7 @@
         <strong class="text-sm text-[#1e3a2f]">Novidades do portal</strong>
         <button onclick="marcarTodasNovidadesLidas()" class="text-[10px] font-semibold text-emerald-800 hover:underline">Marcar todas como vistas</button>
       </div>
-      <div class="flex items-center justify-between gap-2 py-2"><span id="pushStatus" class="text-[10px] text-stone-500">Notificações do dispositivo desativadas</span><button id="btnAtivarPush" onclick="ativarPushPortal()" class="text-[10px] font-bold bg-emerald-800 text-white rounded-lg px-2.5 py-1.5">Ativar push</button></div>
+      <div class="flex items-center justify-between gap-2 py-2"><span id="pushStatus" class="text-[10px] text-stone-500">Notificações do dispositivo desativadas</span><span class="flex gap-1"><button id="btnAtivarPush" onclick="ativarPushPortal()" class="text-[10px] font-bold bg-emerald-800 text-white rounded-lg px-2.5 py-1.5">Ativar push</button><button onclick="testarPushPortal()" class="text-[10px] font-bold border border-emerald-800 text-emerald-800 rounded-lg px-2.5 py-1.5">Testar</button></span></div>
       <div id="listaNovidades" class="divide-y divide-stone-100"><p class="text-xs text-stone-500 py-3">Entre no portal para consultar as novidades.</p></div>
     </div>
 
@@ -422,9 +422,12 @@
           <h2 class="font-bold text-base text-stone-900">Regulamento Interno</h2>
           <button onclick="toggleForm('info-regulamento')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
         </div>
-        <button id="btnNovoRegulamento" onclick="abrirFormRegulamento()" class="hidden bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full shrink-0 transition">
+        <div class="flex items-center gap-2">
+          <button id="btnRestaurarReg" onclick="restaurarRegulamentoPadrao()" class="hidden bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-semibold px-3 py-2 rounded-lg transition">Restaurar padrão</button>
+          <button id="btnNovoRegulamento" onclick="abrirFormRegulamento()" class="hidden bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full shrink-0 transition">
           + Nova Seção
         </button>
+        </div>
       </div>
       <div id="info-regulamento" class="hidden bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs px-3.5 py-2.5 rounded-xl">
         Guia prático de convivência, horários e regras das áreas comuns conforme o Resumo do Regulamento Interno.
@@ -1548,6 +1551,7 @@
           badge.textContent = `${primeiroNome}${unidPart}${perfilSufixo}`;
           badge.classList.remove('hidden');
           await carregarNovidadesPortal();
+          sincronizarPushPortal();
           if (!window.__igNovidadesTimer) window.__igNovidadesTimer = setInterval(() => { if (document.visibilityState === 'visible' && currentAuthUserId) carregarNovidadesPortal(); }, 45000);
 
           document.querySelectorAll('.lock-badge').forEach(el => el.classList.add('hidden'));
@@ -1564,7 +1568,7 @@
             [
               'btnNovaAcao', 'btnNovoEvento', 'btnNovoComunicado', 'btnNovoDoc',
               'btnNovoFunc', 'btnImportarPDF', 'btnHomeNovoCom',
-              'btnEditarInstitucional', 'btnNovoRegulamento', 'thFinAcoes'
+              'btnEditarInstitucional', 'btnNovoRegulamento', 'btnRestaurarReg', 'thFinAcoes'
             ].forEach(id => {
               const el = document.getElementById(id);
               if (el) el.classList.remove('hidden');
@@ -1684,26 +1688,28 @@
 
     let regulamentoSecoesAtivas = [...REGULAMENTO_SECOES];
 
+    // Dados do regulamento vêm do banco: nunca confiar em HTML/ids vindos de lá
     function aplicarOverrideRegulamento(rawJson) {
-      if (!rawJson) {
-        regulamentoSecoesAtivas = [...REGULAMENTO_SECOES];
-        return;
-      }
+      regulamentoSecoesAtivas = [...REGULAMENTO_SECOES];
+      if (!rawJson) return;
       try {
         const parsed = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
-        if (Array.isArray(parsed) && parsed.length) {
-          const defaultIcone = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h11a3 3 0 0 1 3 3v15a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm1 4v2h9V6H7zm0 4v2h9v-2H7zm-1 7a1 1 0 0 0 0 2h12v-2H6z"/></svg>';
-          regulamentoSecoesAtivas = parsed.map(sec => {
-            const orig = REGULAMENTO_SECOES.find(o => o.id === sec.id);
-            return {
-              ...sec,
-              icone: sec.icone || (orig ? orig.icone : defaultIcone)
-            };
-          });
-        }
-      } catch (e) {
-        regulamentoSecoesAtivas = [...REGULAMENTO_SECOES];
-      }
+        if (!Array.isArray(parsed) || !parsed.length) return;
+        const defaultIcone = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h11a3 3 0 0 1 3 3v15a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm1 4v2h9V6H7zm0 4v2h9v-2H7zm-1 7a1 1 0 0 0 0 2h12v-2H6z"/></svg>';
+        const txt = (v, n) => String(v == null ? '' : v).slice(0, n);
+        regulamentoSecoesAtivas = parsed.filter(x => x && typeof x === 'object').slice(0, 60).map((sec, i) => {
+          const id = txt(sec.id, 60).replace(/[^A-Za-z0-9_-]/g, '') || ('sec-' + i);
+          const orig = REGULAMENTO_SECOES.find(o => o.id === id);
+          return {
+            id, tituloCurto: txt(sec.tituloCurto || sec.titulo, 40), titulo: txt(sec.titulo, 120),
+            icone: orig ? orig.icone : defaultIcone,
+            blocos: (Array.isArray(sec.blocos) ? sec.blocos : []).slice(0, 40).map(b => ({
+              sub: txt(b && b.sub, 120),
+              itens: (Array.isArray(b && b.itens) ? b.itens : []).slice(0, 100).map(x => txt(x, 600))
+            }))
+          };
+        });
+      } catch (e) { regulamentoSecoesAtivas = [...REGULAMENTO_SECOES]; }
     }
 
     let novidadesPortal = [];
@@ -1723,17 +1729,30 @@
       if (error) console.warn('Não foi possível registrar a novidade:', error.message);
       else { if (currentAuthUserId) await carregarNovidadesPortal();
         // Disparo best-effort: a caixa interna continua funcionando mesmo se o push falhar.
-        try { await sb.functions.invoke('enviar-push-portal', { body: { titulo, descricao: descricao || '', destino, destino_id: String(destinoId || '') } }); } catch (e) { console.warn('Push não enviado:', e.message); }
+        try {
+          const { data: r, error: fe } = await sb.functions.invoke('enviar-push-portal', { body: { titulo, descricao: descricao || '', destino, destino_id: String(destinoId || '') } });
+          if (fe) { let m = fe.message; try { m = (await fe.context.json()).error || m; } catch (_) {} throw new Error(m); }
+          console.info('Push enviado:', r);
+        } catch (e) {
+          console.warn('Push não enviado:', e.message);
+          if (!window.__igPushAlertado) { window.__igPushAlertado = true; alert('A novidade foi registrada, mas o push para os celulares falhou: ' + e.message + '\n(Veja o LEIAME: função enviar-push-portal e chaves VAPID.)'); }
+        }
       }
     }
+
+    // Leituras ficam no banco E num espelho local (se o banco falhar, não "reativam")
+    const _lidasKey = () => 'ig_lidas_' + currentAuthUserId;
+    function _lidasLocal() { try { return new Set(JSON.parse(localStorage.getItem(_lidasKey()) || '[]').map(String)); } catch (e) { return new Set(); } }
+    function _salvarLidasLocal() { try { localStorage.setItem(_lidasKey(), JSON.stringify([...novidadesLidas].slice(-500))); } catch (e) {} }
 
     async function carregarNovidadesPortal() {
       if (!currentAuthUserId) return;
       const { data: notas, error } = await sb.from('notificacoes_portal').select('*').order('criado_em', { ascending: false }).limit(60);
-      if (error) { console.warn('Falha ao carregar novidades:', error.message); const lista=document.getElementById('listaNovidades'); if(lista) lista.innerHTML='<p class="text-xs text-rose-600 py-3">Não foi possível carregar novidades. Verifique as permissões da tabela notificacoes_portal no Supabase.</p>'; return; }
-      const { data: lidas } = await sb.from('notificacoes_lidas').select('notificacao_id').eq('usuario_id', currentAuthUserId);
+      if (error) { console.warn('Falha ao carregar novidades:', error.message); const lista = document.getElementById('listaNovidades'); if (lista) lista.innerHTML = '<p class="text-xs text-rose-600 py-3">Não foi possível carregar novidades. Verifique as permissões da tabela notificacoes_portal no Supabase.</p>'; return; }
+      const { data: lidas, error: errL } = await sb.from('notificacoes_lidas').select('notificacao_id').eq('usuario_id', currentAuthUserId).limit(5000);
+      if (errL) console.warn('Falha ao ler notificacoes_lidas:', errL.message);
       novidadesPortal = notas || [];
-      novidadesLidas = new Set((lidas || []).map(x => String(x.notificacao_id)));
+      novidadesLidas = new Set([...(lidas || []).map(x => String(x.notificacao_id)), ..._lidasLocal()]);
       renderNovidadesPortal();
     }
 
@@ -1744,31 +1763,35 @@
       badge.textContent = naoLidas.length > 99 ? '99+' : String(naoLidas.length);
       badge.classList.toggle('hidden', naoLidas.length === 0);
       const lista = document.getElementById('listaNovidades');
-      if (!novidadesPortal.length) {
-        lista.innerHTML = '<p class="text-xs text-stone-500 py-3">Nenhuma novidade publicada ainda.</p>';
-        return;
-      }
-      if (!naoLidas.length) {
-        lista.innerHTML = '<p class="text-xs text-stone-500 py-3">Nenhuma novidade não visualizada.</p>';
-        return;
-      }
+      if (!novidadesPortal.length) { lista.innerHTML = '<p class="text-xs text-stone-500 py-3">Nenhuma novidade publicada ainda.</p>'; return; }
+      if (!naoLidas.length) { lista.innerHTML = '<p class="text-xs text-stone-500 py-3">Nenhuma novidade não visualizada.</p>'; return; }
       lista.innerHTML = naoLidas.map(n => {
         const data = n.criado_em ? new Date(n.criado_em).toLocaleDateString('pt-BR') : '';
-        return `<button type="button" onclick="abrirNovidadePortal('${esc(n.id)}')" class="w-full text-left py-2.5 px-1.5 rounded-lg hover:bg-stone-50"><div class="flex items-start gap-2"><span class="mt-1.5 w-2 h-2 rounded-full bg-amber-500 shrink-0"></span><span class="min-w-0 flex-1"><span class="block text-xs font-bold text-stone-900">${esc(n.titulo)}</span><span class="block text-[11px] text-stone-600 mt-0.5">${esc(n.descricao || '')}</span><span class="block text-[10px] text-stone-400 mt-1">${esc(data)}</span></span></div></button>`;
+        return `<button type="button" onclick="abrirNovidadePortal('${esc(n.id)}')" class="w-full text-left py-2.5 px-1.5 rounded-lg hover:bg-stone-50"><div class="flex items-start gap-2"><span class="mt-1.5 w-2 h-2 rounded-full bg-amber-500 shrink-0"></span><span class="min-w-0 flex-1"><span class="block text-xs font-bold text-[#1e3a2f]">${esc(n.titulo)}</span><span class="block text-xs text-stone-600 truncate">${esc(n.descricao || '')}</span><span class="block text-[10px] text-stone-400 mt-0.5">${esc(data)}</span></span></div></button>`;
       }).join('');
+    }
+
+    async function _gravarLidas(ids) {
+      const linhas = ids.map(id => ({ notificacao_id: id, usuario_id: currentAuthUserId }));
+      const { error } = await sb.from('notificacoes_lidas').upsert(linhas, { onConflict: 'notificacao_id,usuario_id', ignoreDuplicates: true });
+      if (error) console.warn('Falha ao gravar leitura no banco (mantida só neste aparelho):', error.message);
     }
 
     async function marcarNovidadeLida(id) {
       if (!currentAuthUserId || novidadesLidas.has(String(id))) return;
       novidadesLidas.add(String(id));
+      _salvarLidasLocal();
       renderNovidadesPortal();
-      const { error } = await sb.from('notificacoes_lidas').upsert({ notificacao_id: id, usuario_id: currentAuthUserId }, { onConflict: 'notificacao_id,usuario_id' });
-      if (error) console.warn('Falha ao gravar leitura da novidade:', error.message);
+      await _gravarLidas([id]);
     }
 
     async function marcarTodasNovidadesLidas() {
-      const pendentes = novidadesPortal.filter(n => !novidadesLidas.has(String(n.id)));
-      for (const n of pendentes) await marcarNovidadeLida(n.id);
+      const pendentes = novidadesPortal.filter(n => !novidadesLidas.has(String(n.id))).map(n => n.id);
+      if (!pendentes.length || !currentAuthUserId) return;
+      pendentes.forEach(id => novidadesLidas.add(String(id)));
+      _salvarLidasLocal();
+      renderNovidadesPortal();
+      await _gravarLidas(pendentes);
     }
 
     // Web Push: requer VAPID_PUBLIC_KEY configurada abaixo e Edge Function no Supabase.
@@ -1778,22 +1801,61 @@
       const raw = atob((base64String + padding).replace(/-/g, '+').replace(/_/g, '/'));
       return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
     }
+    const _mesmaChaveVapid = (sub) => {
+      try {
+        const k = sub.options && sub.options.applicationServerKey; if (!k) return true;
+        const a = new Uint8Array(k), b = base64UrlToUint8Array(VAPID_PUBLIC_KEY);
+        return a.length === b.length && a.every((v, i) => v === b[i]);
+      } catch (e) { return true; }
+    };
+    async function _salvarSubPush(sub) {
+      const { data: { session } } = await sb.auth.getSession();
+      return sb.from('push_dispositivos').upsert({
+        usuario_id: currentAuthUserId, email: (session && session.user && session.user.email) || null,
+        endpoint: sub.endpoint, subscription: sub.toJSON(), user_agent: navigator.userAgent.slice(0, 200), updated_at: new Date().toISOString()
+      }, { onConflict: 'endpoint' });
+    }
+    function _pushUI(texto, ativo) {
+      const st = document.getElementById('pushStatus'), bt = document.getElementById('btnAtivarPush');
+      if (st) st.textContent = texto;
+      if (bt && ativo !== undefined) { bt.textContent = ativo ? 'Push ativo' : 'Ativar push'; bt.disabled = !!ativo; bt.classList.toggle('opacity-60', !!ativo); }
+    }
     async function ativarPushPortal() {
-      const status = document.getElementById('pushStatus');
       try {
         if (!currentAuthUserId) throw new Error('Entre no portal primeiro.');
         if (!('serviceWorker' in navigator) || !('PushManager' in window)) throw new Error('Este navegador não oferece suporte a push.');
-        if (VAPID_PUBLIC_KEY.startsWith('COLE_')) throw new Error('Falta configurar a chave pública VAPID no HTML.');
+        const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+        if (ios && !(window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches))
+          throw new Error('No iPhone/iPad o push só funciona com o portal instalado: toque em Compartilhar > "Adicionar à Tela de Início", abra por esse ícone e ative o push.');
         const permission = await Notification.requestPermission();
-        if (permission !== 'granted') throw new Error('Permissão de notificação não concedida.');
+        if (permission !== 'granted') throw new Error('Permissão de notificação não concedida (libere nas configurações do navegador).');
         const reg = await navigator.serviceWorker.ready;
         let sub = await reg.pushManager.getSubscription();
+        if (sub && !_mesmaChaveVapid(sub)) { await sub.unsubscribe(); sub = null; }
         if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToUint8Array(VAPID_PUBLIC_KEY) });
-        const { error } = await sb.from('push_subscriptions').upsert({ usuario_id: currentAuthUserId, subscription: sub.toJSON(), updated_at: new Date().toISOString() }, { onConflict: 'usuario_id' });
+        const { error } = await _salvarSubPush(sub);
         if (error) throw error;
-        status.textContent = 'Push ativado neste dispositivo';
-        document.getElementById('btnAtivarPush').textContent = 'Push ativo';
-      } catch (e) { status.textContent = e.message; alert(e.message); }
+        _pushUI('Push ativo neste dispositivo', true);
+      } catch (e) { _pushUI(e.message); alert(e.message); }
+    }
+    // Ao entrar: reconhece push já ativado neste aparelho e renova o cadastro dele
+    async function sincronizarPushPortal() {
+      try {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) { _pushUI('Este navegador não oferece push.'); const b = document.getElementById('btnAtivarPush'); if (b) b.classList.add('hidden'); return; }
+        if (Notification.permission === 'denied') { _pushUI('Notificações bloqueadas neste navegador. Libere nas configurações do site.'); return; }
+        if (Notification.permission !== 'granted') return;
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub && _mesmaChaveVapid(sub)) { const { error } = await _salvarSubPush(sub); if (!error) _pushUI('Push ativo neste dispositivo', true); }
+      } catch (e) { console.warn('Sync push:', e.message); }
+    }
+    async function testarPushPortal() {
+      _pushUI('Enviando teste…');
+      try {
+        const { data, error } = await sb.functions.invoke('enviar-push-portal', { body: { teste: true } });
+        if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch (_) {} throw new Error(m); }
+        _pushUI(`Teste: ${data.enviados || 0} enviado(s), ${data.falhas || 0} falha(s)` + (data.enviados ? '' : ' — ative o push neste dispositivo.'));
+      } catch (e) { _pushUI('Falha no teste: ' + e.message); }
     }
 
     async function abrirNovidadePortal(id) {
@@ -1808,6 +1870,8 @@
         else switchTab('agenda');
       } else if (n.destino === 'comunicados') {
         abrirComunicadoNoPortal(n.destino_id || null, false);
+      } else if (n.destino === 'financeiro') {
+        switchTab('financeiro');
       } else if (n.destino === 'documentos') {
         switchTab('condominio');
         setCondSubtab('documentos');
@@ -1843,8 +1907,11 @@
       comunicadosList = resComs.data || [];
       if (resInstPub.data) {
         instData = { ...DEFAULT_INSTITUCIONAL, ...resInstPub.data };
-        aplicarOverrideRegulamento(resInstPub.data.regulamento_json);
+        aplicarOverrideRegulamento(resInstPub.data.regulamento_json);   // legado
       }
+      // Regulamento publicado pela gestão (leitura pública, inclusive para visitantes)
+      const resReg = await sb.from('regulamento_publico').select('secoes').eq('id', 1).maybeSingle();
+      if (resReg.data && Array.isArray(resReg.data.secoes) && resReg.data.secoes.length) aplicarOverrideRegulamento(resReg.data.secoes);
 
       renderHome();
       renderFarol();
@@ -2447,18 +2514,21 @@
 
     async function persistirRegulamento(novaLista) {
       const serializado = novaLista.map(({ id, tituloCurto, titulo, blocos }) => ({ id, tituloCurto, titulo, blocos }));
-      const payload = {
-        ...instData,
-        id: 1,
-        regulamento_json: JSON.stringify(serializado),
-        updated_at: new Date().toISOString()
-      };
-      const { error } = await sb.from('config_institucional').upsert(payload, { onConflict: 'id' });
+      const { error } = await sb.from('regulamento_publico').upsert({ id: 1, secoes: serializado, updated_at: new Date().toISOString() }, { onConflict: 'id' });
       if (error) throw error;
-      instData = payload;
-      aplicarOverrideRegulamento(payload.regulamento_json);
+      aplicarOverrideRegulamento(serializado);
       initRegulamentoFiltros();
       renderRegulamento();
+    }
+
+    async function restaurarRegulamentoPadrao() {
+      if (!confirm('Descartar todas as edições e voltar ao Regulamento original (resumo em PDF)?')) return;
+      try {
+        const { error } = await sb.from('regulamento_publico').upsert({ id: 1, secoes: [], updated_at: new Date().toISOString() }, { onConflict: 'id' });
+        if (error) throw error;
+        regulamentoSecoesAtivas = [...REGULAMENTO_SECOES];
+        initRegulamentoFiltros(); renderRegulamento();
+      } catch (err) { alert('Erro ao restaurar: ' + err.message); }
     }
 
     async function salvarSecaoRegulamento() {
@@ -3751,7 +3821,8 @@
       const mes = parseInt(document.getElementById('impMes').value, 10);
       if (!(ano >= 2000 && mes >= 1 && mes <= 12)) return alert('Informe ano e mês válidos.');
       if (window.__impChecksFail && !document.getElementById('impForcar').checked) return alert('Há divergências nas conferências. Revise os valores ou marque que conferiu manualmente.');
-      if (finList.some(m => m.ano === ano && m.mes === mes) && !confirm('Já existe balancete deste mês. Substituir os valores?')) return;
+      const jaExistia = finList.some(m => m.ano === ano && m.mes === mes);
+      if (jaExistia && !confirm('Já existe balancete deste mês. Substituir os valores?')) return;
       let arquivo_url = null;
 
       if (ultimoPdfBalanceteFile) {
@@ -3779,8 +3850,9 @@
       };
       if (arquivo_url) payload.arquivo_url = arquivo_url;
 
-      const { error } = await sb.from('financeiro_mensal').upsert(payload, { onConflict: 'ano,mes' });
+      const { data: salvo, error } = await sb.from('financeiro_mensal').upsert(payload, { onConflict: 'ano,mes' }).select('id').single();
       if (error) return alert(error.message);
+      if (!jaExistia) await registrarNotificacaoPortal('financeiro', 'Novo balancete publicado', 'Prestação de contas de ' + (payload.competencia_label || (mes + '/' + ano)), 'financeiro', salvo && salvo.id);
       ultimoPdfBalanceteFile = null;
       toggleForm('boxImportPDF');
       verificarAcessoFinanceiro();
