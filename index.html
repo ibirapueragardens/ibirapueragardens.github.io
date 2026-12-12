@@ -61,6 +61,29 @@
     html.dark .bg-white\/90, html.dark .bg-white\/95 { background-color: rgba(28,25,23,.96) !important; }
     html.dark .hover\:bg-stone-50:hover, html.dark .hover\:bg-stone-100:hover { background-color: #292524 !important; }
     html.dark button:disabled { opacity: .55; }
+    /* ---- Modo escuro: correções de contraste ---- */
+    html.dark .text-\[\#1e3a2f\], html.dark .group:hover .group-hover\:text-\[\#1e3a2f\] { color: #6ee7b7 !important; }
+    html.dark .bg-stone-200 { background-color: #3a3532 !important; }
+    html.dark .hover\:bg-stone-200:hover { background-color: #44403c !important; }
+    html.dark .hover\:bg-emerald-100:hover, html.dark .hover\:bg-emerald-200:hover { background-color: rgba(6, 95, 70, 0.55) !important; }
+    html.dark .hover\:bg-red-50:hover { background-color: rgba(127, 29, 29, 0.35) !important; }
+    html.dark .bg-amber-200, html.dark .bg-amber-50\/30, html.dark .bg-amber-50\/90 { background-color: rgba(120, 53, 15, 0.45) !important; }
+    html.dark .bg-orange-100 { background-color: rgba(124, 45, 18, 0.45) !important; }
+    html.dark .bg-rose-100, html.dark .bg-rose-50\/70 { background-color: rgba(136, 19, 55, 0.4) !important; }
+    html.dark .bg-sky-100, html.dark .bg-sky-50\/70 { background-color: rgba(8, 47, 73, 0.6) !important; }
+    html.dark .bg-indigo-100, html.dark .bg-indigo-50\/70 { background-color: rgba(49, 46, 129, 0.45) !important; }
+    html.dark .text-red-600, html.dark .text-red-800, html.dark .text-rose-600, html.dark .text-rose-900 { color: #fca5a5 !important; }
+    html.dark .text-amber-700 { color: #fcd34d !important; }
+    html.dark .text-indigo-900 { color: #c7d2fe !important; }
+    html.dark .text-sky-900 { color: #bae6fd !important; }
+    html.dark .text-stone-950 { color: #fafaf9 !important; }
+    html.dark .border-emerald-200, html.dark .border-emerald-300 { border-color: #065f46 !important; }
+    html.dark .border-amber-200, html.dark .border-amber-300 { border-color: #92400e !important; }
+    html.dark .border-orange-200, html.dark .border-orange-300 { border-color: #9a3412 !important; }
+    html.dark .border-sky-200, html.dark .border-sky-300 { border-color: #075985 !important; }
+    html.dark .border-rose-200, html.dark .border-rose-300, html.dark .border-red-200 { border-color: #9f1239 !important; }
+    html.dark .border-indigo-200, html.dark .border-indigo-300 { border-color: #3730a3 !important; }
+
 
   </style>
 </head>
@@ -225,7 +248,7 @@
             <h2 class="font-bold text-base text-stone-900">Agenda da semana</h2>
             <button onclick="switchTab('agenda')" class="shrink-0 bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-2xs transition">Ver +</button>
           </div>
-          <div id="homeAgendaResumo" class="divide-y divide-stone-100"></div>
+          <div id="homeAgendaResumo" class="space-y-2"></div>
         </div>
 
         <div class="bg-white p-5 rounded-xl border border-stone-200 shadow-xs space-y-3">
@@ -236,7 +259,7 @@
               <button onclick="abrirComunicadoNoPortal(null, false)" class="bg-[#1e3a2f] hover:bg-emerald-900 text-white text-xs font-semibold px-3 py-1.5 rounded-full shadow-2xs transition">Ver +</button>
             </div>
           </div>
-          <div id="homeComunicadosResumo" class="divide-y divide-stone-100"></div>
+          <div id="homeComunicadosResumo" class="space-y-2"></div>
         </div>
       </div>
 
@@ -411,7 +434,7 @@
             <span>Ocultar eventos passados</span>
           </label>
         </div>
-        <div id="listaEventosCompletos" class="divide-y divide-stone-100"></div>
+        <div id="listaEventosCompletos" class="space-y-2"></div>
       </div>
     </section>
 
@@ -623,6 +646,10 @@
                 </div>
               </div>
             </div>
+            <div id="docDataBox" class="max-w-xs">
+              <label class="block text-xs font-semibold text-stone-600 mb-1">Mês/ano do documento</label>
+              <input id="docMesAno" type="month" class="w-full border rounded-lg px-3 py-2 text-sm" />
+            </div>
             <input id="docDesc" placeholder="Breve descrição do arquivo..." class="w-full border rounded-lg px-3 py-2 text-sm" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-stone-50 p-3 rounded-lg border">
               <div>
@@ -657,6 +684,7 @@
             <button type="button" onclick="setFiltroComTipo('Edital / Convocação')" data-val="Edital / Convocação" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Edital / Convocação</button>
             <button type="button" onclick="setFiltroComTipo('Informe')" data-val="Informe" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Informe</button>
             <button type="button" onclick="setFiltroComTipo('Lembrete')" data-val="Lembrete" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Lembrete</button>
+            <button type="button" onclick="setFiltroComTipo('Manutenção')" data-val="Manutenção" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Manutenção</button>
           </div>
 
           <div id="formComunicado" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3 scroll-mt-32">
@@ -706,6 +734,7 @@
                     <button type="button" onclick="setComCat('Edital / Convocação')" data-val="Edital / Convocação" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-[#1e3a2f] text-white border-[#1e3a2f]">Edital / Convocação</button>
                     <button type="button" onclick="setComCat('Informe')" data-val="Informe" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Informe</button>
                     <button type="button" onclick="setComCat('Lembrete')" data-val="Lembrete" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Lembrete</button>
+                    <button type="button" onclick="setComCat('Manutenção')" data-val="Manutenção" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition bg-white text-stone-700 border-stone-300 hover:border-[#1e3a2f]">Manutenção</button>
                   </div>
                 </div>
                 <div>
@@ -1438,10 +1467,16 @@
         return;
       }
       if (comunicadoDestacadoId) {
+        const destId = comunicadoDestacadoId;       // destaque temporário: some sozinho após 4 s
         setTimeout(() => {
-          const el = document.getElementById('comunicado-item-' + comunicadoDestacadoId);
+          const el = document.getElementById('comunicado-item-' + destId);
           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 250);
+        setTimeout(() => {
+          if (comunicadoDestacadoId === destId) comunicadoDestacadoId = null;
+          const el = document.getElementById('comunicado-item-' + destId);
+          if (el) el.classList.remove('border-[#1e3a2f]', 'ring-2', 'ring-emerald-500/40');
+        }, 4000);
       }
     }
 
@@ -1958,7 +1993,7 @@
       const proximos = eventosList.filter(e => (e.data_fim || e.data_inicio) >= hojeStr).slice(0, 4);
       document.getElementById('homeAgendaResumo').innerHTML = proximos.length
         ? proximos.map(e => `
-            <div class="py-2.5 flex items-start justify-between gap-2 text-xs">
+            <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200 flex items-start justify-between gap-2 text-xs">
               <div>
                 <span class="font-bold text-stone-900">${esc(e.titulo)}</span>
                 <div class="text-stone-500">${esc(e.categoria)}${e.local_impacto ? ' • ' + esc(e.local_impacto) : ''}</div>
@@ -1977,7 +2012,7 @@
 
       document.getElementById('homeComunicadosResumo').innerHTML = comsOrdenadosHome.length
         ? comsOrdenadosHome.slice(0, 4).map(c => `
-            <button type="button" onclick="abrirComunicadoNoPortal('${esc(c.id)}', false)" class="w-full text-left py-2.5 px-1.5 -mx-1.5 rounded-lg hover:bg-stone-50 transition flex items-center justify-between gap-3 text-xs group">
+            <button type="button" onclick="abrirComunicadoNoPortal('${esc(c.id)}', false)" class="w-full text-left p-2.5 rounded-lg bg-stone-50 border border-stone-200 hover:bg-stone-100 transition flex items-center justify-between gap-3 text-xs group">
               <div class="min-w-0 flex-1 space-y-0.5">
                 <div class="flex items-center gap-1.5 flex-wrap text-[11px] text-stone-400">
                   <span class="font-semibold text-[#1e3a2f]">${esc(c.categoria || 'Informe')}</span>
@@ -2099,6 +2134,11 @@
           el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       }, 120);
+      setTimeout(() => {
+        if (String(agendaEventoDestacadoId) === String(eventoId)) agendaEventoDestacadoId = null;
+        const el = document.getElementById('agenda-ev-' + eventoId);
+        if (el) { el.classList.remove('bg-amber-50/90', 'ring-1', 'ring-amber-300'); el.classList.add('bg-stone-50'); }
+      }, 4000);
     }
 
     function abrirFormAcao(item = null) {
@@ -2429,7 +2469,7 @@
             const isPassado = fimEv < hojeIso;
             const acaoVinculada = (acoesList || []).find(a => String(a.evento_agenda_id) === String(ev.id));
             return `
-            <div id="agenda-ev-${esc(ev.id)}" class="py-3 flex items-start justify-between gap-3 text-xs transition ${isHighlighted ? 'bg-amber-50/90 ring-1 ring-amber-300 rounded-lg px-2.5 -mx-2.5' : ''} ${isPassado ? 'opacity-70' : ''}">
+            <div id="agenda-ev-${esc(ev.id)}" class="p-3 rounded-xl border border-stone-200 flex items-start justify-between gap-3 text-xs transition ${isHighlighted ? 'bg-amber-50/90 ring-1 ring-amber-300' : 'bg-stone-50'} ${isPassado ? 'opacity-70' : ''}">
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="inline-flex items-center gap-1.5 font-bold px-2 py-0.5 rounded-full border text-[11px] ${st.badge}">
@@ -3003,10 +3043,22 @@
       renderBiblioteca();
     }
 
+    // Categorias que levam data (mês/ano) e ordenam do mais recente; as demais ficam em ordem alfabética, sem data
+    const DOC_CATS_COM_DATA = ['Atas', 'Contratos', 'Orçamentos'];
+    const DOC_CAT_ORDEM = ['Atas', 'Contratos', 'Regras & Convenção', 'Obras', 'Orçamentos'];
+    const _MESES_ABREV = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    function docMesAnoISO(d) { return String(d.data_ref || d.created_at || '').slice(0, 7); }   // AAAA-MM
+    function docMesAnoLabel(d) {
+      const [a, m] = docMesAnoISO(d).split('-');
+      return a && m ? `${_MESES_ABREV[Number(m) - 1] || m}/${a}` : '';
+    }
+
     function setDocCat(val) {
       const inp = document.getElementById('docCat');
       if (inp) inp.value = val;
       atualizarPillsGrupo('docCatPills', val);
+      const box = document.getElementById('docDataBox');
+      if (box) box.classList.toggle('hidden', !DOC_CATS_COM_DATA.includes(val));
     }
 
     function setFiltroComTipo(val, reRender = true) {
@@ -3032,6 +3084,7 @@
       document.getElementById('docId').value = doc ? doc.id : '';
       document.getElementById('docTitulo').value = doc ? doc.titulo : '';
       setDocCat(doc ? doc.categoria : 'Atas');
+      document.getElementById('docMesAno').value = doc ? docMesAnoISO(doc) : dataHojeLocalISO().slice(0, 7);
       document.getElementById('docDesc').value = doc ? (doc.descricao || '') : '';
       document.getElementById('docUrl').value = doc ? (doc.arquivo_url || '') : '';
       document.getElementById('docFile').value = '';
@@ -3061,7 +3114,10 @@
           arquivo_url = 'storage:documentos/' + path;
         }
         if (!arquivo_url) throw new Error('Envie um arquivo PDF ou informe um link externo.');
-        const payload = { titulo, categoria, descricao, arquivo_url, restrito: true };
+        const mesAno = document.getElementById('docMesAno').value;
+        const comData = DOC_CATS_COM_DATA.includes(categoria);
+        if (comData && !mesAno) throw new Error('Informe o mês/ano do documento.');
+        const payload = { titulo, categoria, descricao, arquivo_url, restrito: true, data_ref: comData ? mesAno + '-01' : null };
         const res = id
           ? await sb.from('biblioteca_docs').update(payload).eq('id', id)
           : await sb.from('biblioteca_docs').insert(payload).select().single();
@@ -3096,12 +3152,20 @@
         (cat === 'todas' || d.categoria === cat) &&
         (!q || (d.titulo || '').toLowerCase().includes(q) || (d.descricao || '').toLowerCase().includes(q))
       );
+      filtrados.sort((a, b) => {
+        const ca = DOC_CAT_ORDEM.indexOf(a.categoria), cb = DOC_CAT_ORDEM.indexOf(b.categoria);
+        if (ca !== cb) return ca - cb;
+        if (DOC_CATS_COM_DATA.includes(a.categoria)) {
+          return docMesAnoISO(b).localeCompare(docMesAnoISO(a)) || String(b.created_at || '').localeCompare(String(a.created_at || ''));
+        }
+        return String(a.titulo || '').localeCompare(String(b.titulo || ''), 'pt-BR', { sensitivity: 'base' });
+      });
       document.getElementById('listaBiblioteca').innerHTML = filtrados.length
         ? filtrados.map(b => `
             <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs flex flex-col justify-between space-y-3">
               <div>
                 <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0"><span class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded">${esc(b.categoria)}</span>${b.created_at ? `<span class="text-[11px] text-stone-400 whitespace-nowrap">${esc(new Date(b.created_at).toLocaleDateString('pt-BR'))}</span>` : ''}</div>
+                  <div class="flex items-center gap-2 min-w-0"><span class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded">${esc(b.categoria)}</span>${DOC_CATS_COM_DATA.includes(b.categoria) && docMesAnoLabel(b) ? `<span class="text-[11px] text-stone-400 whitespace-nowrap">${esc(docMesAnoLabel(b))}</span>` : ''}</div>
                   ${isAdmin ? `
                     <div class="flex items-center gap-1 text-stone-500">
                       <button onclick="abrirFormDocumento(${esc(JSON.stringify(b))})" title="Editar" aria-label="Editar" class="p-1 rounded hover:bg-stone-100 hover:text-[#1e3a2f] transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
@@ -3233,7 +3297,7 @@
           const dataInput = document.getElementById('comData') || document.getElementById('comDataComunicado');
           if (dataInput) dataInput.value = res.data_comunicado;
         }
-        if (res.categoria && ['Edital / Convocação', 'Informe', 'Lembrete'].includes(res.categoria)) {
+        if (res.categoria && ['Edital / Convocação', 'Informe', 'Lembrete', 'Manutenção'].includes(res.categoria)) {
           setComCat(res.categoria);
         }
         if (res.conteudo) document.getElementById('comTexto').value = res.conteudo;
