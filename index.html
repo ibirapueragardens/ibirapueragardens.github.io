@@ -1748,18 +1748,22 @@
         lista.innerHTML = '<p class="text-xs text-stone-500 py-3">Nenhuma novidade publicada ainda.</p>';
         return;
       }
-      lista.innerHTML = novidadesPortal.map(n => {
-        const lida = novidadesLidas.has(String(n.id));
+      if (!naoLidas.length) {
+        lista.innerHTML = '<p class="text-xs text-stone-500 py-3">Nenhuma novidade não visualizada.</p>';
+        return;
+      }
+      lista.innerHTML = naoLidas.map(n => {
         const data = n.criado_em ? new Date(n.criado_em).toLocaleDateString('pt-BR') : '';
-        return `<button type="button" onclick="abrirNovidadePortal('${esc(n.id)}')" class="w-full text-left py-2.5 px-1.5 rounded-lg hover:bg-stone-50 ${lida ? 'opacity-60' : ''}"><div class="flex items-start gap-2"><span class="mt-1.5 w-2 h-2 rounded-full ${lida ? 'bg-stone-300' : 'bg-amber-500'} shrink-0"></span><span class="min-w-0 flex-1"><span class="block text-xs font-bold text-stone-900">${esc(n.titulo)}</span><span class="block text-[11px] text-stone-600 mt-0.5">${esc(n.descricao || '')}</span><span class="block text-[10px] text-stone-400 mt-1">${esc(data)}</span></span></div></button>`;
+        return `<button type="button" onclick="abrirNovidadePortal('${esc(n.id)}')" class="w-full text-left py-2.5 px-1.5 rounded-lg hover:bg-stone-50"><div class="flex items-start gap-2"><span class="mt-1.5 w-2 h-2 rounded-full bg-amber-500 shrink-0"></span><span class="min-w-0 flex-1"><span class="block text-xs font-bold text-stone-900">${esc(n.titulo)}</span><span class="block text-[11px] text-stone-600 mt-0.5">${esc(n.descricao || '')}</span><span class="block text-[10px] text-stone-400 mt-1">${esc(data)}</span></span></div></button>`;
       }).join('');
     }
 
     async function marcarNovidadeLida(id) {
       if (!currentAuthUserId || novidadesLidas.has(String(id))) return;
-      const { error } = await sb.from('notificacoes_lidas').upsert({ notificacao_id: id, usuario_id: currentAuthUserId }, { onConflict: 'notificacao_id,usuario_id' });
-      if (!error) novidadesLidas.add(String(id));
+      novidadesLidas.add(String(id));
       renderNovidadesPortal();
+      const { error } = await sb.from('notificacoes_lidas').upsert({ notificacao_id: id, usuario_id: currentAuthUserId }, { onConflict: 'notificacao_id,usuario_id' });
+      if (error) console.warn('Falha ao gravar leitura da novidade:', error.message);
     }
 
     async function marcarTodasNovidadesLidas() {
@@ -1795,15 +1799,36 @@
     async function abrirNovidadePortal(id) {
       const n = novidadesPortal.find(x => String(x.id) === String(id));
       if (!n) return;
-      await marcarNovidadeLida(id);
       document.getElementById('painelNovidades').classList.add('hidden');
-      if (n.destino === 'farol') switchTab('farol');
-      else if (n.destino === 'agenda') switchTab('agenda');
-      else if (n.destino === 'documentos' || n.destino === 'comunicados') {
+      await marcarNovidadeLida(id);
+      if (n.destino === 'farol') {
+        abrirFarolLimpo();
+      } else if (n.destino === 'agenda') {
+        if (n.destino_id) abrirEventoNaAgenda(n.destino_id);
+        else switchTab('agenda');
+      } else if (n.destino === 'comunicados') {
+        abrirComunicadoNoPortal(n.destino_id || null, false);
+      } else if (n.destino === 'documentos') {
         switchTab('condominio');
-        setCondSubtab(n.destino);
+        setCondSubtab('documentos');
       }
     }
+
+    document.addEventListener('click', (event) => {
+      const painel = document.getElementById('painelNovidades');
+      const btn = document.getElementById('btnNovidades');
+      if (!painel || painel.classList.contains('hidden')) return;
+      if (!painel.contains(event.target) && (!btn || !btn.contains(event.target))) {
+        painel.classList.add('hidden');
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        const painel = document.getElementById('painelNovidades');
+        if (painel) painel.classList.add('hidden');
+      }
+    });
 
     async function carregarDadosIniciais() {
       const [resAcoes, resEventos, resComs, resInstPub] = await Promise.all([
