@@ -76,6 +76,10 @@
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7v4.29l-1.71 1.7A1 1 0 0 0 4 17h16a1 1 0 0 0 .71-1.71L19 13.29V9a7 7 0 0 0-7-7zm0 20a3 3 0 0 0 2.83-2H9.17A3 3 0 0 0 12 22z"/></svg>
             <span id="pendenciasAlertCount">0</span>
           </button>
+          <button id="btnNovidades" onclick="togglePainelNovidades()" title="Novidades não visualizadas" aria-label="Novidades não visualizadas" class="relative inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-600/60 text-emerald-100 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <span id="novidadesCount" class="hidden absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-400 text-stone-950 text-[9px] leading-[15px] font-extrabold">0</span>
+          </button>
           <button id="btnThemeToggle" onclick="toggleTheme()" title="Alternar modo claro/escuro" aria-label="Alternar modo claro/escuro" class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-600/60 text-emerald-100 transition">
             <svg id="iconSun" class="hidden w-3.5 h-3.5 text-amber-300" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 5.64a1 1 0 0 1 1.42 0l1.41 1.41a1 1 0 1 1-1.41 1.42L4.22 7.05a1 1 0 0 1 0-1.41zm12.73 12.72a1 1 0 0 1 1.41 0l1.42 1.42a1 1 0 1 1-1.42 1.41l-1.41-1.41a1 1 0 0 1 0-1.42zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM5.64 19.78a1 1 0 0 1 0-1.42l1.41-1.41a1 1 0 0 1 1.42 1.41l-1.42 1.42a1 1 0 0 1-1.41 0zM18.36 7.05a1 1 0 0 1 0-1.41l1.42-1.42a1 1 0 1 1 1.41 1.42l-1.41 1.41a1 1 0 0 1-1.42 0z"/></svg>
             <svg id="iconMoon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.1 22c-5.5 0-10-4.5-10-10 0-4.8 3.4-8.9 8.1-9.8.5-.1 1 .2 1.1.7.1.3 0 .6-.2.8-1.5 1.8-2.1 4.2-1.5 6.5.8 3.2 3.7 5.5 7 5.5.9 0 1.8-.2 2.6-.5.5-.2 1.1 0 1.3.5.1.3.1.6-.1.9-1.8 2.7-4.9 4.4-8.3 4.4z"/></svg>
@@ -85,6 +89,14 @@
           </button>
         </div>
       </div>
+    </div>
+
+    <div id="painelNovidades" class="hidden fixed z-50 top-[88px] right-3 sm:right-6 w-[min(92vw,390px)] max-h-[70vh] overflow-y-auto bg-white border border-stone-200 rounded-xl shadow-xl p-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-stone-100">
+        <strong class="text-sm text-[#1e3a2f]">Novidades do portal</strong>
+        <button onclick="marcarTodasNovidadesLidas()" class="text-[10px] font-semibold text-emerald-800 hover:underline">Marcar todas como vistas</button>
+      </div>
+      <div id="listaNovidades" class="divide-y divide-stone-100"><p class="text-xs text-stone-500 py-3">Entre no portal para consultar as novidades.</p></div>
     </div>
 
     <!-- NAVEGAÇÃO PRINCIPAL (00 a 06) -->
@@ -319,31 +331,16 @@
           <h2 class="font-bold text-base text-stone-900">Agenda do Condomínio</h2>
           <button onclick="toggleForm('info-agenda')" title="Informações da seção" aria-label="Informações" class="w-5 h-5 rounded-full bg-stone-200 hover:bg-[#1e3a2f] hover:text-white text-stone-700 text-[11px] font-bold inline-flex items-center justify-center transition">i</button>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <select id="filtroAgendaCat" onchange="renderAgenda()" class="border border-stone-300 rounded-full px-3 py-1.5 text-xs bg-white">
-            <option value="todas">Todas as categorias</option>
-            <option value="Obra">Obra</option>
-            <option value="Manutenção">Manutenção</option>
-            <option value="Parada Programada">Parada Programada</option>
-            <option value="Assembleia">Assembleia</option>
-            <option value="Aviso Geral">Aviso Geral</option>
-          </select>
-          <button id="btnNovoEvento" onclick="abrirFormEvento()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full">
-            + Agendar
-          </button>
-        </div>
+
       </div>
       <div id="info-agenda" class="hidden bg-emerald-50/80 border border-emerald-200 text-emerald-950 text-xs px-3.5 py-2.5 rounded-xl">
         Programação semanal de obras, manutenções preventivas, paradas e assembleias. (Reservas de Salão de Festas e Churrasqueira seguem no livro físico da portaria.)
       </div>
 
-      <div class="bg-white p-3.5 rounded-xl border border-stone-200 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <button onclick="mudarSemana(-1)" title="Semana anterior" aria-label="Semana anterior" class="px-2.5 py-1 text-xs font-bold border border-stone-300 rounded-lg hover:bg-stone-100 transition">←</button>
-          <button onclick="irSemanaAtual()" class="px-3 py-1 text-xs bg-emerald-50 text-emerald-900 font-semibold border border-emerald-200 rounded-lg hover:bg-emerald-100 transition">Semana atual</button>
-          <button onclick="mudarSemana(1)" title="Próxima semana" aria-label="Próxima semana" class="px-2.5 py-1 text-xs font-bold border border-stone-300 rounded-lg hover:bg-stone-100 transition">→</button>
-        </div>
-        <div id="labelSemana" class="text-xs sm:text-sm font-bold text-[#1e3a2f]"></div>
+      <div class="bg-white p-3.5 rounded-xl border border-stone-200 flex items-center justify-center gap-3">
+        <button onclick="mudarSemana(-1)" title="Semana anterior" aria-label="Semana anterior" class="px-2 py-1 hover:bg-stone-100 rounded-full font-bold text-stone-700">◀</button>
+        <div id="labelSemana" class="text-xs sm:text-sm font-bold text-[#1e3a2f] min-w-[145px] text-center"></div>
+        <button onclick="mudarSemana(1)" title="Próxima semana" aria-label="Próxima semana" class="px-2 py-1 hover:bg-stone-100 rounded-full font-bold text-stone-700">▶</button>
       </div>
 
       <div id="formEvento" class="hidden bg-white p-4 rounded-xl border border-stone-200 shadow-sm space-y-3 scroll-mt-32">
@@ -379,6 +376,17 @@
       </div>
 
       <div id="gridSemana" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <select id="filtroAgendaCat" onchange="renderAgenda()" class="border border-stone-300 rounded-full px-3 py-1.5 text-xs bg-white">
+          <option value="todas">Todas as categorias</option>
+          <option value="Obra">Obra</option>
+          <option value="Manutenção">Manutenção</option>
+          <option value="Parada Programada">Parada Programada</option>
+          <option value="Assembleia">Assembleia</option>
+          <option value="Aviso Geral">Aviso Geral</option>
+        </select>
+        <button id="btnNovoEvento" onclick="abrirFormEvento()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-1.5 rounded-full">+ Agendar</button>
+      </div>
 
       <div class="bg-white p-4 rounded-xl border border-stone-200 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -720,6 +728,10 @@
               <input id="funcNome" placeholder="Nome completo" class="border rounded-lg px-3 py-2 text-sm" />
               <input id="funcCargo" placeholder="Função (ex: Zelador, Porteiro Diurno)" class="border rounded-lg px-3 py-2 text-sm" />
               <input id="funcTurno" placeholder="Escala / Horário (ex: Seg a Sex, 08h–17h)" class="border rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Descrição de tarefas</label>
+              <textarea id="funcTarefas" rows="3" placeholder="Descreva as principais responsabilidades e tarefas deste colaborador..." class="w-full border rounded-lg px-3 py-2 text-sm"></textarea>
             </div>
             <div>
               <label class="block text-xs font-semibold text-stone-700 mb-1">Foto do colaborador (opcional)</label>
@@ -1097,6 +1109,7 @@
       }
     }
     let currentUserProfile = null;
+    let currentAuthUserId = null;
     let isAdmin = false;
     let finChart = null;
     let saldosChart = null;
@@ -1459,6 +1472,7 @@
     async function initAuth() {
       const { data: { session } } = await sb.auth.getSession();
       if (session?.user?.email) {
+        currentAuthUserId = session.user.id;
         const userEmail = session.user.email.trim().toLowerCase();
         const meta = session.user.user_metadata || {};
 
@@ -1518,6 +1532,7 @@
           const unidPart = unidadeExibicao ? ` • ${unidadeExibicao}` : '';
           badge.textContent = `${primeiroNome}${unidPart}${perfilSufixo}`;
           badge.classList.remove('hidden');
+          carregarNovidadesPortal();
 
           document.querySelectorAll('.lock-badge').forEach(el => el.classList.add('hidden'));
           document.getElementById('bannerAtendimentoLogin').classList.add('hidden');
@@ -1675,6 +1690,76 @@
       }
     }
 
+    let novidadesPortal = [];
+    let novidadesLidas = new Set();
+
+    function togglePainelNovidades() {
+      const painel = document.getElementById('painelNovidades');
+      painel.classList.toggle('hidden');
+      if (!painel.classList.contains('hidden')) carregarNovidadesPortal();
+    }
+
+    async function registrarNotificacaoPortal(tipo, titulo, descricao, destino, destinoId) {
+      if (!isAdmin) return;
+      const { error } = await sb.from('notificacoes_portal').insert({
+        tipo, titulo, descricao: descricao || '', destino, destino_id: String(destinoId || '')
+      });
+      if (error) console.warn('Não foi possível registrar a novidade:', error.message);
+      else if (currentAuthUserId) await carregarNovidadesPortal();
+    }
+
+    async function carregarNovidadesPortal() {
+      if (!currentAuthUserId) return;
+      const { data: notas, error } = await sb.from('notificacoes_portal').select('*').order('criado_em', { ascending: false }).limit(60);
+      if (error) { console.warn('Falha ao carregar novidades:', error.message); return; }
+      const { data: lidas } = await sb.from('notificacoes_lidas').select('notificacao_id').eq('usuario_id', currentAuthUserId);
+      novidadesPortal = notas || [];
+      novidadesLidas = new Set((lidas || []).map(x => String(x.notificacao_id)));
+      renderNovidadesPortal();
+    }
+
+    function renderNovidadesPortal() {
+      const naoLidas = novidadesPortal.filter(n => !novidadesLidas.has(String(n.id)));
+      const badge = document.getElementById('novidadesCount');
+      badge.textContent = naoLidas.length > 99 ? '99+' : String(naoLidas.length);
+      badge.classList.toggle('hidden', naoLidas.length === 0);
+      const lista = document.getElementById('listaNovidades');
+      if (!novidadesPortal.length) {
+        lista.innerHTML = '<p class="text-xs text-stone-500 py-3">Nenhuma novidade publicada ainda.</p>';
+        return;
+      }
+      lista.innerHTML = novidadesPortal.map(n => {
+        const lida = novidadesLidas.has(String(n.id));
+        const data = n.criado_em ? new Date(n.criado_em).toLocaleDateString('pt-BR') : '';
+        return `<button type="button" onclick="abrirNovidadePortal('${esc(n.id)}')" class="w-full text-left py-2.5 px-1.5 rounded-lg hover:bg-stone-50 ${lida ? 'opacity-60' : ''}"><div class="flex items-start gap-2"><span class="mt-1.5 w-2 h-2 rounded-full ${lida ? 'bg-stone-300' : 'bg-amber-500'} shrink-0"></span><span class="min-w-0 flex-1"><span class="block text-xs font-bold text-stone-900">${esc(n.titulo)}</span><span class="block text-[11px] text-stone-600 mt-0.5">${esc(n.descricao || '')}</span><span class="block text-[10px] text-stone-400 mt-1">${esc(data)}</span></span></div></button>`;
+      }).join('');
+    }
+
+    async function marcarNovidadeLida(id) {
+      if (!currentAuthUserId || novidadesLidas.has(String(id))) return;
+      const { error } = await sb.from('notificacoes_lidas').upsert({ notificacao_id: id, usuario_id: currentAuthUserId }, { onConflict: 'notificacao_id,usuario_id' });
+      if (!error) novidadesLidas.add(String(id));
+      renderNovidadesPortal();
+    }
+
+    async function marcarTodasNovidadesLidas() {
+      const pendentes = novidadesPortal.filter(n => !novidadesLidas.has(String(n.id)));
+      for (const n of pendentes) await marcarNovidadeLida(n.id);
+    }
+
+    async function abrirNovidadePortal(id) {
+      const n = novidadesPortal.find(x => String(x.id) === String(id));
+      if (!n) return;
+      await marcarNovidadeLida(id);
+      document.getElementById('painelNovidades').classList.add('hidden');
+      if (n.destino === 'farol') switchTab('farol');
+      else if (n.destino === 'agenda') switchTab('agenda');
+      else if (n.destino === 'documentos' || n.destino === 'comunicados') {
+        switchTab('condominio');
+        setCondSubtab(n.destino);
+      }
+    }
+
     async function carregarDadosIniciais() {
       const [resAcoes, resEventos, resComs, resInstPub] = await Promise.all([
         sb.from('acoes_gestao').select('*').order('updated_at', { ascending: false }),
@@ -1803,6 +1888,7 @@
     ];
 
     let farolCategoriaAtiva = 'todas';
+    let farolColunasExpandidas = { concluido: false, execucao: false, planejamento: false };
     let agendaEventoDestacadoId = null;
 
     function normalizarCategoriaFarol(raw) {
@@ -1926,8 +2012,9 @@
 
       const res = id
         ? await sb.from('acoes_gestao').update(payload).eq('id', id)
-        : await sb.from('acoes_gestao').insert(payload);
+        : await sb.from('acoes_gestao').insert(payload).select().single();
       if (res.error) return alert(res.error.message);
+      if (!id && res.data) await registrarNotificacaoPortal('farol', 'Nova frente no Farol', payload.titulo, 'farol', res.data.id);
       document.getElementById('formAcao').classList.add('hidden');
       await carregarDadosIniciais();
     }
@@ -1950,6 +2037,11 @@
         if (ordA !== ordB) return ordA - ordB;
         return new Date(b.updated_at || 0) - new Date(a.updated_at || 0);
       });
+    }
+
+    function toggleFarolColuna(status) {
+      farolColunasExpandidas[status] = !farolColunasExpandidas[status];
+      renderFarol();
     }
 
     function renderFarol() {
@@ -1987,15 +2079,15 @@
         const items = ordenarAcoesColuna(listaFiltrada.filter(a => a.status === c.key));
         return `
           <div class="p-3.5 rounded-xl border ${c.boxClass} space-y-3">
-            <div class="flex items-center justify-between">
+            <button type="button" onclick="toggleFarolColuna('${c.key}')" aria-expanded="${farolColunasExpandidas[c.key]}" class="w-full flex items-center justify-between text-left">
               <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-stone-800">
                 <span class="w-2.5 h-2.5 rounded-full ${c.dotClass}"></span>
                 <span>${esc(c.titulo)}</span>
               </span>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${c.badgeClass}">${items.length}</span>
-            </div>
-            <div class="space-y-2.5">
-              ${items.length ? items.map(item => {
+              <span class="flex items-center gap-2"><span class="text-xs font-bold px-2 py-0.5 rounded-full ${c.badgeClass}">${items.length}</span><span class="text-stone-500 text-sm">${farolColunasExpandidas[c.key] ? '−' : '+'}</span></span>
+            </button>
+            ${farolColunasExpandidas[c.key] ? `<div class="space-y-2.5">` : ''}
+              ${farolColunasExpandidas[c.key] ? (items.length ? items.map(item => {
                 const catMeta = getCategoriaFarolMeta(item.categoria);
                 const evVinculado = item.evento_agenda_id
                   ? (eventosList || []).find(e => String(e.id) === String(item.evento_agenda_id))
@@ -2041,8 +2133,8 @@
                     </div>` : ''}
                 </div>
               `;
-              }).join('') : '<p class="text-xs text-stone-400 italic py-2">Nenhuma frente neste status.</p>'}
-            </div>
+              }).join('') : '<p class="text-xs text-stone-400 italic py-2">Nenhuma frente neste status.</p>') : ''}
+            ${farolColunasExpandidas[c.key] ? `</div>` : ''}
           </div>
         `;
       }).join('');
@@ -2109,8 +2201,9 @@
       if (!payload.titulo || !payload.data_inicio) return alert('Informe o título e a data de início.');
       const res = id
         ? await sb.from('eventos_predio').update(payload).eq('id', id)
-        : await sb.from('eventos_predio').insert(payload);
+        : await sb.from('eventos_predio').insert(payload).select().single();
       if (res.error) return alert(res.error.message);
+      if (!id && res.data) await registrarNotificacaoPortal('agenda', 'Novo agendamento', payload.titulo, 'agenda', res.data.id);
       document.getElementById('formEvento').classList.add('hidden');
       await carregarDadosIniciais();
     }
@@ -2137,8 +2230,10 @@
       const diasSemana = getInicioFimSemana(semanaOffset);
       const nomesDias = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
+      const fmtDia = d => String(d.getDate()).padStart(2, '0');
+      const fmtMesAno = d => `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
       document.getElementById('labelSemana').textContent =
-        `${diasSemana[0].toLocaleDateString('pt-BR')} a ${diasSemana[6].toLocaleDateString('pt-BR')}`;
+        `${fmtDia(diasSemana[0])} a ${fmtDia(diasSemana[6])}/${fmtMesAno(diasSemana[6])}`;
 
       document.getElementById('gridSemana').innerHTML = diasSemana.map((dia, idx) => {
         const iso = dia.toISOString().slice(0, 10);
@@ -2815,8 +2910,9 @@
         const payload = { titulo, categoria, descricao, arquivo_url, restrito: true };
         const res = id
           ? await sb.from('biblioteca_docs').update(payload).eq('id', id)
-          : await sb.from('biblioteca_docs').insert(payload);
+          : await sb.from('biblioteca_docs').insert(payload).select().single();
         if (res.error) throw res.error;
+        if (!id && res.data) await registrarNotificacaoPortal('documentos', 'Novo documento publicado', titulo, 'documentos', res.data.id);
 
         document.getElementById('docId').value = '';
         document.getElementById('docTitulo').value = '';
@@ -3058,8 +3154,9 @@
         };
         const res = id
           ? await sb.from('comunicados').update(payload).eq('id', id)
-          : await sb.from('comunicados').insert(payload);
+          : await sb.from('comunicados').insert(payload).select().single();
         if (res.error) throw res.error;
+        if (!id && res.data) await registrarNotificacaoPortal('comunicados', 'Novo comunicado publicado', titulo, 'comunicados', res.data.id);
 
         document.getElementById('formComunicado').classList.add('hidden');
         await carregarDadosIniciais();
@@ -3134,6 +3231,7 @@
       document.getElementById('funcNome').value = f ? f.nome : '';
       document.getElementById('funcCargo').value = f ? f.funcao : '';
       document.getElementById('funcTurno').value = f?.turno || '';
+      document.getElementById('funcTarefas').value = f?.descricao_tarefas || '';
       document.getElementById('funcFotoFile').value = '';
       document.getElementById('formFuncHeader').textContent = f ? 'Editar Colaborador' : 'Cadastrar Colaborador';
       document.getElementById('formFunc').classList.remove('hidden');
@@ -3144,6 +3242,7 @@
       const nome = document.getElementById('funcNome').value.trim();
       const funcao = document.getElementById('funcCargo').value.trim();
       const turno = document.getElementById('funcTurno').value.trim();
+      const descricao_tarefas = document.getElementById('funcTarefas').value.trim();
       const fileInput = document.getElementById('funcFotoFile');
       let foto_url = document.getElementById('funcFotoAtual').value;
 
@@ -3159,7 +3258,7 @@
           if (upErr) throw upErr;
           foto_url = 'storage:documentos/' + path;
         }
-        const payload = { nome, funcao, turno, foto_url, ativo: true };
+        const payload = { nome, funcao, turno, descricao_tarefas, foto_url, ativo: true };
         const res = id
           ? await sb.from('funcionarios_condominio').update(payload).eq('id', id)
           : await sb.from('funcionarios_condominio').insert(payload);
@@ -3191,7 +3290,8 @@
 
       document.getElementById('gridFuncionarios').innerHTML = filtrados.length
         ? filtrados.map(f => `
-            <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs flex items-center gap-3.5">
+            <div class="bg-white p-4 rounded-xl border border-stone-200 shadow-xs flex flex-col gap-2.5">
+              <div class="flex items-center gap-3.5">
               ${f.foto_url
                 ? `<img src="" data-psrc="${esc(safeUrl(f.foto_url))}" alt="${esc(f.nome)}" class="w-14 h-14 rounded-full object-cover border border-stone-200 shrink-0" />`
                 : `<div class="w-14 h-14 rounded-full bg-emerald-100 text-[#1e3a2f] font-bold flex items-center justify-center text-lg shrink-0">${esc((f.nome || '?').charAt(0).toUpperCase())}</div>`}
@@ -3205,6 +3305,8 @@
                   <button onclick="abrirFormFuncionario(${esc(JSON.stringify(f))})" title="Editar" aria-label="Editar" class="p-1 rounded hover:bg-stone-100 hover:text-[#1e3a2f] transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
                   <button onclick="excluirFuncionario('${esc(f.id)}')" title="Excluir" aria-label="Excluir" class="p-1 rounded hover:bg-red-50 hover:text-red-600 transition"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>
                 </div>` : ''}
+              </div>
+              ${f.descricao_tarefas ? `<details class="pt-2 border-t border-stone-100"><summary class="cursor-pointer text-[11px] font-semibold text-[#1e3a2f] hover:underline">Ver descrição de tarefas</summary><p class="mt-2 text-xs text-stone-600 leading-relaxed whitespace-pre-line">${esc(f.descricao_tarefas)}</p></details>` : ''}
             </div>
           `).join('')
         : '<p class="text-xs text-stone-500 col-span-full">Nenhum colaborador cadastrado ou encontrado para este filtro.</p>';
