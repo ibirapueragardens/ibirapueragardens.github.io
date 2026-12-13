@@ -1659,6 +1659,7 @@
 
           reg = inserted || novoPedido;
           notificarGestaoNovoCadastro(userEmail, reg.nome, reg.unidade);
+          sb.functions.invoke('enviar-push-portal', { body: { modo: 'novo_cadastro' } }).catch(() => {});   // push p/ gestão/conselho
         }
 
         document.getElementById('btnAuth').classList.add('hidden');
@@ -1822,6 +1823,7 @@
     }
 
     async function fazerLogout() {
+      await _removerPushDispositivoAtual();   // este aparelho deixa de receber push da conta que saiu
       await sb.auth.signOut();
       window.location.reload();
     }
@@ -1959,12 +1961,19 @@
         return a.length === b.length && a.every((v, i) => v === b[i]);
       } catch (e) { return true; }
     };
+    // O aparelho (endpoint) pertence a quem está logado agora. Feito por RPC no servidor porque a linha pode
+    // estar em nome de OUTRA conta que já usou este mesmo celular/navegador (RLS não permite editar linha alheia).
     async function _salvarSubPush(sub) {
-      const { data: { session } } = await sb.auth.getSession();
-      return sb.from('push_dispositivos').upsert({
-        usuario_id: currentAuthUserId, email: (session && session.user && session.user.email) || null,
-        endpoint: sub.endpoint, subscription: sub.toJSON(), user_agent: navigator.userAgent.slice(0, 200), updated_at: new Date().toISOString()
-      }, { onConflict: 'endpoint' });
+      return sb.rpc('registrar_push_dispositivo', {
+        p_endpoint: sub.endpoint, p_subscription: sub.toJSON(), p_user_agent: navigator.userAgent.slice(0, 200)
+      });
+    }
+    async function _removerPushDispositivoAtual() {
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        const sub = await reg.pushManager.getSubscription();
+        if (sub) await sb.from('push_dispositivos').delete().eq('endpoint', sub.endpoint);
+      } catch (e) { /* melhor esforço */ }
     }
     function _pushUI(texto, ativo) {
       const st = document.getElementById('pushStatus'), bt = document.getElementById('btnAtivarPush');
@@ -2793,6 +2802,7 @@
         p_anonimo: anonimo
       });
       if (error || !protocolo) return alert('Erro ao registrar protocolo: ' + (error ? error.message : 'tente novamente'));
+      sb.functions.invoke('enviar-push-portal', { body: { modo: 'novo_protocolo', protocolo } }).catch(() => {});   // push p/ gestão/conselho
 
       const emailPayload = {
         access_key: WEB3FORMS_KEY,
@@ -2908,6 +2918,7 @@
       if (!resp) return;
       const { error } = await sb.from('chamados_atendimento').update({ resposta_gestao: resp, status: 'respondido' }).eq('id', id);
       if (error) return alert(error.message);
+      sb.functions.invoke('enviar-push-portal', { body: { modo: 'protocolo_atualizado', chamado_id: id } }).catch(() => {});   // push p/ moradores da unidade
       await carregarChamados();
       if (isAdmin) atualizarPendenciasGestao();
     }
@@ -2915,6 +2926,7 @@
     async function marcarChamadoResolvido(id) {
       const { error } = await sb.from('chamados_atendimento').update({ status: 'resolvido' }).eq('id', id);
       if (error) return alert(error.message);
+      sb.functions.invoke('enviar-push-portal', { body: { modo: 'protocolo_atualizado', chamado_id: id } }).catch(() => {});
       await carregarChamados();
       if (isAdmin) atualizarPendenciasGestao();
     }
