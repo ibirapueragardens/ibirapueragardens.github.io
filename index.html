@@ -583,21 +583,21 @@
         </div>
 
         <div class="flex flex-wrap gap-1.5 border-b border-stone-200 pb-3">
-          <button onclick="setCondSubtab('documentos')" id="subtab-documentos" class="subtab-active text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
-            <span>Documentos</span>
-          </button>
-          <button onclick="setCondSubtab('comunicados')" id="subtab-comunicados" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
+          <button onclick="setCondSubtab('comunicados')" id="subtab-comunicados" class="subtab-active text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4a1 1 0 0 0 1 1h2l4 4V5L6 9H4a1 1 0 0 0-1 1zm13.5 2A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
             <span>Comunicados</span>
-          </button>
-          <button onclick="setCondSubtab('funcionarios')" id="subtab-funcionarios" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.42 0-8 2-8 4.5V20h16v-1.5c0-2.5-3.58-4.5-8-4.5z"/></svg>
-            <span>Funcionários</span>
           </button>
           <button onclick="setCondSubtab('institucional')" id="subtab-institucional" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/></svg>
             <span>Contatos</span>
+          </button>
+          <button onclick="setCondSubtab('documentos')" id="subtab-documentos" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>
+            <span>Documentos</span>
+          </button>
+          <button onclick="setCondSubtab('funcionarios')" id="subtab-funcionarios" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-4.42 0-8 2-8 4.5V20h16v-1.5c0-2.5-3.58-4.5-8-4.5z"/></svg>
+            <span>Funcionários</span>
           </button>
           <button onclick="setCondSubtab('procuracao')" id="subtab-procuracao" class="bg-white text-stone-700 hover:border-[#1e3a2f] text-xs font-semibold px-3.5 py-1.5 rounded-full border border-stone-300 inline-flex items-center gap-1.5 transition">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
@@ -610,7 +610,7 @@
           </button>
         </div>
 
-        <div id="cond-sub-documentos" class="space-y-4">
+        <div id="cond-sub-documentos" class="hidden space-y-4">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <input id="filtroDocBusca" oninput="renderBiblioteca()" placeholder="Buscar documento..." class="border rounded-lg px-3 py-1.5 text-xs bg-white w-full sm:w-64" />
             <button id="btnNovoDoc" onclick="abrirFormDocumento()" class="hidden bg-[#1e3a2f] text-white text-xs font-semibold px-3.5 py-2 rounded-lg shrink-0">
@@ -671,7 +671,7 @@
           <div id="listaBiblioteca" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <div id="cond-sub-comunicados" class="hidden space-y-4">
+        <div id="cond-sub-comunicados" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <input id="filtroComBusca" oninput="renderComunicados()" placeholder="Buscar por título ou palavra..." class="border rounded-lg px-2.5 py-1.5 text-xs bg-white" />
@@ -1828,18 +1828,25 @@
       window.location.reload();
     }
 
-    let regulamentoSecoesAtivas = [...REGULAMENTO_SECOES];
+    let regulamentoSecoesAtivas = _ordenarSecoesReg(REGULAMENTO_SECOES);
 
     // Dados do regulamento vêm do banco: nunca confiar em HTML/ids vindos de lá
+    // Seções em ordem alfabética; as que começam com "Guia" (Guia Geral) ficam por último
+    function _ordenarSecoesReg(lista) {
+      const guia = (x) => (/^guia/i.test(String(x.tituloCurto || x.titulo || '').trim()) ? 1 : 0);
+      return [...lista].sort((a, b) => (guia(a) - guia(b)) ||
+        String(a.tituloCurto || a.titulo || '').localeCompare(String(b.tituloCurto || b.titulo || ''), 'pt-BR', { sensitivity: 'base' }));
+    }
+
     function aplicarOverrideRegulamento(rawJson) {
-      regulamentoSecoesAtivas = [...REGULAMENTO_SECOES];
+      regulamentoSecoesAtivas = _ordenarSecoesReg(REGULAMENTO_SECOES);
       if (!rawJson) return;
       try {
         const parsed = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
         if (!Array.isArray(parsed) || !parsed.length) return;
         const defaultIcone = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h11a3 3 0 0 1 3 3v15a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm1 4v2h9V6H7zm0 4v2h9v-2H7zm-1 7a1 1 0 0 0 0 2h12v-2H6z"/></svg>';
         const txt = (v, n) => String(v == null ? '' : v).slice(0, n);
-        regulamentoSecoesAtivas = parsed.filter(x => x && typeof x === 'object').slice(0, 60).map((sec, i) => {
+        regulamentoSecoesAtivas = _ordenarSecoesReg(parsed.filter(x => x && typeof x === 'object').slice(0, 60).map((sec, i) => {
           const id = txt(sec.id, 60).replace(/[^A-Za-z0-9_-]/g, '') || ('sec-' + i);
           const orig = REGULAMENTO_SECOES.find(o => o.id === id);
           return {
@@ -1850,8 +1857,8 @@
               itens: (Array.isArray(b && b.itens) ? b.itens : []).slice(0, 100).map(x => txt(x, 600))
             }))
           };
-        });
-      } catch (e) { regulamentoSecoesAtivas = [...REGULAMENTO_SECOES]; }
+        }));
+      } catch (e) { regulamentoSecoesAtivas = _ordenarSecoesReg(REGULAMENTO_SECOES); }
     }
 
     let novidadesPortal = [];
@@ -2100,18 +2107,27 @@
         </div>
       `;
 
-      const hojeStr = new Date().toISOString().slice(0, 10);
-      const proximos = eventosList.filter(e => (e.data_fim || e.data_inicio) >= hojeStr).slice(0, 4);
+      const hojeStr = dataHojeLocalISO();
+      // dia relevante do evento: hoje, se já começou; senão, a data de início
+      const diaRelevante = (e) => (e.data_inicio > hojeStr ? e.data_inicio : hojeStr);
+      const proximos = eventosList
+        .filter(e => (e.data_fim || e.data_inicio) >= hojeStr && !(e.data_fim && e.data_fim < e.data_inicio))
+        .sort((x, y) => diaRelevante(x).localeCompare(diaRelevante(y)) || String(x.data_inicio).localeCompare(String(y.data_inicio)))
+        .slice(0, 4);
       document.getElementById('homeAgendaResumo').innerHTML = proximos.length
-        ? proximos.map(e => `
+        ? proximos.map(e => {
+            const dia = diaRelevante(e);
+            const rotulo = dia === hojeStr ? 'Hoje · ' + formatarDataBR(dia).slice(0, 5) : formatarDataBR(dia);
+            const periodo = e.data_fim && e.data_fim !== e.data_inicio ? ` • ${formatarDataBR(e.data_inicio).slice(0, 5)} a ${formatarDataBR(e.data_fim)}` : '';
+            return `
             <div class="p-2.5 rounded-lg bg-stone-50 border border-stone-200 flex items-start justify-between gap-2 text-xs">
               <div>
                 <span class="font-bold text-stone-900">${esc(e.titulo)}</span>
-                <div class="text-stone-500">${esc(e.categoria)}${e.local_impacto ? ' • ' + esc(e.local_impacto) : ''}</div>
+                <div class="text-stone-500">${esc(e.categoria)}${e.local_impacto ? ' • ' + esc(e.local_impacto) : ''}${esc(periodo)}</div>
               </div>
-              <span class="shrink-0 font-semibold text-[#1e3a2f] bg-emerald-50 px-2 py-0.5 rounded">${formatarDataBR(e.data_inicio)}</span>
+              <span class="shrink-0 font-semibold text-[#1e3a2f] bg-emerald-50 px-2 py-0.5 rounded">${esc(rotulo)}</span>
             </div>
-          `).join('')
+          `; }).join('')
         : '<p class="text-xs text-stone-500 py-3">Nenhum evento futuro cadastrado na agenda.</p>';
 
       const comsOrdenadosHome = [...comunicadosList].sort((a, b) => {
@@ -2475,8 +2491,11 @@
       document.getElementById('evId').value = ev ? ev.id : '';
       document.getElementById('evTitulo').value = ev ? ev.titulo : '';
       document.getElementById('evCat').value = ev ? ev.categoria : 'Obra';
-      document.getElementById('evInicio').value = ev ? ev.data_inicio : new Date().toISOString().slice(0, 10);
+      document.getElementById('evInicio').value = ev ? ev.data_inicio : dataHojeLocalISO();
       document.getElementById('evFim').value = ev?.data_fim || '';
+      const _ini = document.getElementById('evInicio'), _fim = document.getElementById('evFim');
+      _fim.min = _ini.value;
+      _ini.onchange = () => { _fim.min = _ini.value; if (_fim.value && _fim.value < _ini.value) _fim.value = ''; };
       document.getElementById('evHorario').value = ev?.horario || '';
       document.getElementById('evLocal').value = ev?.local_impacto || '';
       document.getElementById('evDesc').value = ev?.descricao || '';
@@ -2501,6 +2520,7 @@
         descricao: document.getElementById('evDesc').value.trim()
       };
       if (!payload.titulo || !payload.data_inicio) return alert('Informe o título e a data de início.');
+      if (payload.data_fim && payload.data_fim < payload.data_inicio) return alert(`A data de término (${formatarDataBR(payload.data_fim)}) é anterior à data de início (${formatarDataBR(payload.data_inicio)}). Confira o ano.`);
       const res = id
         ? await sb.from('eventos_predio').update(payload).eq('id', id)
         : await sb.from('eventos_predio').insert(payload).select().single();
@@ -2520,7 +2540,7 @@
     function renderAgenda() {
       const catFiltro = document.getElementById('filtroAgendaCat').value;
       const ocultarPassados = Boolean(document.getElementById('chkOcultarPassados')?.checked);
-      const hojeIso = new Date().toISOString().slice(0, 10);
+      const hojeIso = dataHojeLocalISO();
 
       const filtradosSemana = eventosList.filter(e => catFiltro === 'todas' || e.categoria === catFiltro);
       const filtradosLista = filtradosSemana.filter(e => {
@@ -2538,7 +2558,7 @@
         `${fmtDia(diasSemana[0])} a ${fmtDia(diasSemana[6])}/${fmtMesAno(diasSemana[6])}`;
 
       document.getElementById('gridSemana').innerHTML = diasSemana.map((dia, idx) => {
-        const iso = dia.toISOString().slice(0, 10);
+        const iso = `${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`;
         const isHoje = iso === hojeIso;
         const doDia = filtradosSemana.filter(e => {
           const fim = e.data_fim || e.data_inicio;
@@ -2588,7 +2608,7 @@
                     ${esc(ev.categoria)}
                   </span>
                   <span class="font-bold text-sm text-stone-900">${esc(ev.titulo)}</span>
-                  ${isPassado ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-stone-100 text-stone-500">Concluído</span>' : ''}
+                  ${ev.data_fim && ev.data_fim < ev.data_inicio ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200">Término antes do início — edite e corrija o ano</span>' : (isPassado ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-stone-100 text-stone-500">Concluído</span>' : '')}
                 </div>
                 <p class="text-stone-600">${esc(ev.descricao || '')}</p>
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-stone-500">
@@ -2691,7 +2711,7 @@
       try {
         const { error } = await sb.from('regulamento_publico').upsert({ id: 1, secoes: [], updated_at: new Date().toISOString() }, { onConflict: 'id' });
         if (error) throw error;
-        regulamentoSecoesAtivas = [...REGULAMENTO_SECOES];
+        regulamentoSecoesAtivas = _ordenarSecoesReg(REGULAMENTO_SECOES);
         initRegulamentoFiltros(); renderRegulamento();
       } catch (err) { alert('Erro ao restaurar: ' + err.message); }
     }
